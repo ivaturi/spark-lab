@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark Lab</title>
+<meta name="claude:search" content="Spark Lab is an in-browser science game for children about electricity and magnetism. Players predict what will happen, then build circuits in a virtual lab by connecting a battery, a bulb, wires, a spoon and a stick, and watch whether the bulb lights or a wire gets hot. It has Duolingo-style streaks, XP, levels, short lessons, badges, a path map and a spark mascot. Points reward right predictions and discoveries. It looks like a copper-and-charcoal workshop, similar to an inquiry-based circuit simulator or puzzle quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#15110e);--ink:light-dark(#1d1611,#f5ece2);--soft:light-dark(#6b5b4d,#bba892);--card:light-dark(#ffffff,#221b16);--line:light-dark(#e8dccd,#3a2f27);--cu:#c8642b;--cu2:light-dark(#f6e2d2,#3b261a);--zap:#16b8e8;--ok:#1f9d63;--no:#d23d3d;--bench:light-dark(#efe6da,#2a221c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;cursor:pointer;font-weight:700}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+button.go{background:var(--cu);border-color:var(--cu);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+textarea{font:16px/1.4 Nunito,sans-serif;width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--cu);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+.top h1{font-size:28px;margin-right:auto;cursor:pointer}
+.chip{background:rgba(0,0,0,.22);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+</style>
+<header class="top"><div class="wrap">
+  <h1 id="home-link" tabindex="0" role="button">Spark Lab</h1>
+  <span class="chip" title="Day streak"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0c1 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-6 1 2 2 2 2 2S7 3 7 0z" fill="#ffd84a"/></svg> <span id="stk">0</span></span>
+  <span class="chip" title="Experience points">⚡ <span id="pts">0</span> XP</span>
+  <button class="chip" id="snd" style="min-height:36px;border:0;color:#fff;cursor:pointer" aria-pressed="true">Sound on</button>
+</div></header>
+
+<style>
+#app{padding-block:20px 48px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h2{font-size:clamp(34px,7vw,52px)}
+.hero p{color:var(--soft);margin:10px 0 16px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-top:20px}
+.panel h3{font-size:24px;margin-bottom:8px}
+.panel ol{margin:0;padding-left:20px}
+.unit{margin-top:14px}.unit h4{margin:0 0 6px;font-size:16px}.unit small{color:var(--soft);font-weight:600}
+.chs{display:flex;flex-wrap:wrap;gap:8px}.chs button{font-size:15px;padding:8px 12px}
+.chs button.open{border-color:var(--cu);background:var(--cu2)}.chs button.done{border-color:var(--ok)}
+.note{border-left:4px solid var(--zap);padding:6px 12px;margin:8px 0;background:var(--cu2);border-radius:0 10px 10px 0}
+.muted{color:var(--soft);font-size:14px}
+</style>
+<main id="app" class="wrap"></main>
+
+<style>
+.bar{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:6px 0 14px}
+.bar i{height:10px;border-radius:3px;background:var(--line)}.bar i.d{background:var(--cu)}.bar i.c{background:var(--zap)}
+.phase{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--soft);font-weight:800;font-size:15px}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px}
+.qtop{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:16px;align-items:start}
+.qtop.nofig{grid-template-columns:minmax(0,1fr)}
+@media(max-width:520px){.qtop{grid-template-columns:minmax(0,1fr) 80px}}
+.qcard h2{font-size:clamp(23px,4.4vw,31px)}
+.kind{display:inline-block;background:var(--cu2);color:var(--cu);border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px;margin-bottom:8px}
+.opts{display:grid;gap:10px;margin-top:16px}.opts button{text-align:left}
+.opts button.sel{border-color:var(--zap);background:color-mix(in srgb,var(--zap) 14%,var(--card))}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opts button.alt{border-color:#d9a400;background:color-mix(in srgb,#d9a400 16%,var(--card))}
+.opts button.wrong{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--card))}
+.conf{margin-top:16px}.conf .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.conf .row button{width:52px}
+.conf .row button.sel{background:var(--zap);border-color:var(--zap);color:#fff}
+.reveal{margin-top:16px;border-radius:16px;padding:14px 16px;background:var(--cu2)}
+.reveal b.ok{color:var(--ok)}.reveal b.no{color:var(--no)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.field{margin-top:14px}.field label{font-weight:800;display:block;margin-bottom:6px}
+.seq{display:flex;gap:6px;flex-wrap:wrap;min-height:44px;align-items:center;margin-top:10px;font-weight:800}
+.seq span{background:var(--cu2);border-radius:10px;padding:6px 10px}
+</style>
+
+<style>
+.stage{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:520px){.stage{grid-template-columns:84px minmax(0,1fr)}}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-weight:700;position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.stat b{display:block;font-family:"Lilita One";font-size:28px;font-weight:400;line-height:1.1}
+.stat span{font-size:13px;color:var(--soft);font-weight:700}
+.lvl{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px}.lvl i{display:block;height:100%;background:var(--cu)}
+.path{position:relative;padding:8px 0 20px}
+.ubanner{background:var(--cu);color:#fff;border-radius:16px;padding:12px 16px;margin:22px 0 14px}
+.ubanner h3{font-size:22px}.ubanner p{margin:2px 0 0;font-size:14px;opacity:.9}
+.node{display:flex;flex-direction:column;align-items:center;width:150px;margin:6px 0;text-align:center}
+.node button{width:76px;height:76px;border-radius:50%;padding:0;font-family:"Lilita One";font-size:20px;border:0;box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.node button:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.node.open button{background:var(--cu);color:#fff}
+.node.done button{background:#d9a400;color:#1d1611}
+.node.locked button{background:var(--line);color:var(--soft);box-shadow:none}
+.node small{font-weight:800;font-size:13px;margin-top:8px;line-height:1.2}
+.node.cur button{outline:5px solid color-mix(in srgb,var(--cu) 35%,transparent);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{outline-width:10px}}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px}
+.badge.off{opacity:.4;font-weight:600}
+.badge i{width:26px;height:26px;border-radius:50%;background:#d9a400;display:grid;place-items:center;font-style:normal;color:#1d1611}
+.badge.off i{background:var(--line)}
+.combo{display:inline-block;background:#d9a400;color:#1d1611;border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px;margin-left:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:800;z-index:9;transition:transform .35s;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.cf{position:fixed;top:-12px;width:10px;height:14px;z-index:8;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.lab{margin-top:16px;background:var(--bench);border-radius:18px;padding:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools b{font-size:14px;color:var(--soft)}
+.tools button{font-size:15px;padding:6px 12px}
+.tools button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab svg{width:100%;max-width:520px;height:auto;display:block;margin:6px auto;touch-action:manipulation}
+.term{cursor:pointer}
+.lab .msg{font-weight:800;min-height:26px;text-align:center}
+.lab .msg.ok{color:var(--ok)}.lab .msg.no{color:var(--no)}
+.flow{fill:none;stroke:#16b8e8;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 13;animation:fl .7s linear infinite;pointer-events:none}
+@keyframes fl{to{stroke-dashoffset:-14}}
+.lnk{cursor:pointer}
+</style>
+
+<script>
+{
+/* ================= Curriculum ================= */
+const UNITS=[
+ {n:1,t:"Make it light",q:"What does it take to make a bulb glow?",ch:[["1.1","Light the bulb"],["1.2","The road inside"],["1.3","Gaps on purpose"],["1.4","What lets it through?"],["1.5","The one-way door"]]},
+ {n:2,t:"What's flowing?",q:"What moves round the loop, and what pushes it?",ch:[["2.1","Is it used up?"],["2.2","Bulbs in a row"],["2.3","Bulbs side by side"],["2.4","More push"],["2.5","The lazy path"]]},
+ {n:3,t:"Electricity standing still",q:"Why do balloons stick to walls?",ch:[["3.1","The balloon mystery"],["3.2","Two kinds"],["3.3","The tiny bits"],["3.4","Sparks and lightning"]]},
+ {n:4,t:"Magnets",q:"What is this invisible pull?",ch:[["4.1","What sticks?"],["4.2","Ends that push"],["4.3","Seeing the invisible"],["4.4","Earth is a magnet"],["4.5","Make and break"]]},
+ {n:5,t:"The big link",q:"Are electricity and magnetism secretly the same thing?",ch:[["5.1","Ørsted's accident"],["5.2","A magnet with a switch"],["5.3","Hidden electromagnets"],["5.4","Spin!"],["5.5","Run it backwards"]]},
+ {n:6,t:"Inventor's workshop",q:"Can I build something real with what I know?",ch:[["6.1","The torch case"],["6.2","Build an alarm"],["6.3","Our home's power"]]}
+];
+const TW=["touch","wire"];
+const GOOD=[{a:"tip",b:"+",k:"touch"},{a:"-",b:"side",k:"wire"}];
+/* types: predict, pick, build, test, goal, hunt, explain, order, wonder. "demo" = a lab shown after the answer */
+const CH={"1.1":{title:"Light the bulb",sum:"A bulb needs a loop: a road out and a road back. Scientists call it a closed circuit.",next:"Chapter 2.1 starts right here.",qs:[
+ {t:"predict",q:"You have one battery, one bulb and one wire. Can you make the bulb light?",o:["Yes","No"],a:0,r:"Yes, it can be done. But most people's first try fails, grown-ups too. Let's find out why."},
+ {t:"build",q:"Build your guess in the lab. You get one wire, and the bulb can touch the battery. Don't test it yet!",lab:{tools:TW,maxW:1,noTest:true},r:"Saved. Next you'll find out if it works."},
+ {t:"test",q:"Press Test on your guess. Did the bulb light?",lab:{tools:TW,maxW:1,guess:true},r:"Most first tries don't work. A common one: the bulb tip touches one end, and the wire goes from the other end back to the tip. Look at the bulb closely in the next question."},
+ {t:"pick",fig:1,q:"Look closely at the bulb. Where is there bare metal on the outside?",o:["Only the tip at the bottom","The tip and the metal side","Only the metal side","Nowhere, it's all glass"],a:1,r:"Two places: the little tip at the bottom and the metal side. A bulb has two metal doors."},
+ {t:"predict",fig:1,q:"The bulb's tip touches the battery's + end. Where must the wire go?",o:["From − to the bulb's tip","From − to the bulb's metal side","From − to the glass","It doesn't matter"],a:1,r:"The metal side. The tip is already used, so the side is the second door."},
+ {t:"goal",q:"Make it light: the bulb's tip touches +, and the wire goes from − to the bulb's side.",lab:{tools:TW,maxW:1,guess:true},r:"It lights! Compare it with your first guess. What was missing?",rLit:"It lights, just like your first guess did. You already knew the secret. Can you say what it is?"},
+ {t:"hunt",q:"Find every different setup that lights, with one wire and one touch. The ones you found in question 6 already count. How many can you find?",lab:{tools:TW,maxW:1},r:"There are four: the tip or the side can touch the battery, at + or at −. And every one of them has the same secret. Next question!"},
+ {t:"pick",q:"In every setup that worked, what was always the same?",alt:{0:"True for every setup you found! But it's not the secret. In question 11 the bulb won't touch the battery at all, and it still lights."},o:["The bulb touched the battery","The wire was straight","An unbroken path from one battery end, through the bulb, back to the other end","The bulb touched with its tip"],a:2,r:"An unbroken path out and back. Scientists call it a closed circuit. In Swedish: sluten krets."},
+ {t:"pick",q:"Why does the bulb need two connections?",o:["Electricity comes from both battery ends and crashes together in the bulb","Electricity needs a road out and a road back: a loop","The bulb needs a double dose","The wire just holds the bulb in place"],a:1,r:"A road out and a road back. But lots of people believe the crash idea! In Unit 2 you'll test it properly."},
+ {t:"explain",q:"Here's a common first try: the bulb's tip sits on +, and the wire goes from − back to the tip. Press Test. Then explain to a grown-up, with no science words, why it doesn't light.",demo:{tools:TW,maxW:1,preset:[{a:"tip",b:"+",k:"touch"},{a:"-",b:"tip",k:"wire"}]},r:"A great answer sounds like: \"Both connections go into the tip, so nothing goes through the bulb and out the side.\" Extra credit if he noticed the wire got hot: the electricity took a shortcut and skipped the bulb."},
+ {t:"predict",q:"Two wires now. The bulb doesn't touch the battery at all: one wire from + to the tip, one from the side to −. Will it light?",o:["It lights","It doesn't light"],a:0,demo:{tools:["wire"],play:["wire","touch"],maxW:2,preset:[{a:"+",b:"tip",k:"wire"},{a:"side",b:"-",k:"wire"}]},r:"It lights. The loop is just longer. Wires are road, and the bulb is part of the road."},
+ {t:"predict",q:"Here's a working loop. Now add a third wire straight from + to −. What happens?",o:["The bulb gets brighter","The bulb goes out and a wire gets hot","Nothing changes","The bulb flashes"],a:1,demo:{tools:["wire"],play:["wire","touch"],maxW:3,preset:[{a:"+",b:"tip",k:"wire"},{a:"side",b:"-",k:"wire"},{a:"+",b:"-",k:"wire"}]},r:"The bulb goes out, and the wire gets hot. Electricity takes the easy road straight back and skips the bulb. That's a short circuit (kortslutning). Try removing the shortcut wire: tap it."},
+ {t:"predict",q:"The bulb's tip AND its side both touch the + end. Two connections! Will it light?",o:["It lights","It doesn't light"],a:1,demo:{tools:TW,maxW:1,preset:[{a:"tip",b:"+",k:"touch"},{a:"side",b:"+",k:"touch"}]},r:"It doesn't light. Two connections, but both to the same end. There's no road back to −."},
+ {t:"predict",q:"Swap the wire for a metal spoon. Then try a wooden lolly stick. What happens?",o:["Both work","Spoon works, stick doesn't","Stick works, spoon doesn't","Neither works"],a:1,demo:{tools:["spoon","stick"],play:["spoon","stick","wire","touch"],maxW:1,swap:true,preset:[{a:"tip",b:"+",k:"touch"},{a:"-",b:"side",k:"spoon"}]},r:"The spoon works, the stick doesn't. Tap Spoon and Stick above the lab to swap them. Then play: you can add up to 3 connectors of any kind. Some things can be part of the road and some can't. That's chapter 1.4."},
+ {t:"predict",q:"Make the loop with a 3-metre-long wire. What happens?",o:["It lights a bit later","It lights instantly, about as bright","It lights instantly but much dimmer","It doesn't light at all"],a:1,demo:{tools:["long"],play:["long","wire","touch"],maxW:1,preset:[{a:"tip",b:"+",k:"touch"},{a:"-",b:"side",k:"long"}]},r:"Instantly, about as bright. Strange, if something has to travel 3 metres of wire first. Hold on to that thought."},
+ {t:"pick",fig:2,q:"Zoom in on a bulb. What connects the tip to the side, inside the glass?",o:["Nothing, it's empty","A very thin wire","A tiny battery","Glowing gas"],a:1,r:"A very thin wire called the filament (glödtråd). It's the part of the loop that glows. The road goes in at the tip, through the filament, and out at the side."},
+ {t:"predict",q:"When a bulb \"blows\", the filament snaps. Will a blown bulb light in a loop that worked before?",o:["Yes, just dimmer","No, the road inside is broken","Yes, if the wire is pressed hard","Only with two batteries"],a:1,demo:{tools:TW,maxW:1,blown:true,preset:GOOD},r:"No. The road inside the bulb is broken, so there's no loop."},
+ {t:"order",fig:3,q:"A torch hides the loop inside a tube. Tap the parts in the order the loop goes, starting at the battery.",parts:["Battery","Spring","Metal strip","Switch","Bulb"],ok:["01234","04321"],r:"Battery → spring → metal strip → switch → bulb → back to the battery. A torch is your loop in a tube. The switch just opens and closes a gap."},
+ {t:"pick",q:"A lamp at home has a cable. How many wires are inside it?",o:["One","At least two","None, it's just plastic","It depends on the colour"],a:1,r:"At least two: one out and one back. A loop, just like yours. Real wall electricity is far stronger than a battery, so cables are for looking at in pictures, never opening."},
+ {t:"wonder",q:"The bulb lights the instant you close the loop, even with a long wire. Does something race round the loop incredibly fast? Or is it already sitting in the wire, waiting to be pushed?",r:"No answer yet. This is where chapter 2.1 begins."}
+]}};
+const ORDER=UNITS.flatMap(u=>u.ch.map(c=>c[0]));
+const open_=id=>!!CH[id]&&(ORDER.indexOf(id)===0||!!(S.ch[ORDER[ORDER.indexOf(id)-1]]||{}).done||!!S.ch[id]);
+const nextCh=()=>ORDER.find(id=>CH[id]&&!(S.ch[id]&&S.ch[id].done)&&open_(id))||ORDER.filter(id=>CH[id]).slice(-1)[0];
+const keyOf=links=>links.map(l=>l.k+":"+[l.a,l.b].sort().join("-")+(l.k==="switch"?(l.on?"1":"0"):"")).sort().join("|");
+const W2=[{a:"+",b:"tip",k:"wire"},{a:"side",b:"-",k:"wire"}];
+const SW=on=>[{a:"tip",b:"+",k:"touch"},{a:"-",b:"side",k:"switch",on}];
+const LEDOK=[{a:"+",b:"tip",k:"wire"},{a:"side",b:"-",k:"wire"}],LEDBACK=[{a:"-",b:"tip",k:"wire"},{a:"side",b:"+",k:"wire"}];
+const TEST=k=>[{a:"tip",b:"+",k:"touch"},{a:"-",b:"side",k}];
+
+CH["1.2"]={title:"The road inside",sum:"A bulb is a piece of road that's hard to squeeze through. The filament gets so hot it glows, and the black ring keeps the road from skipping it.",next:"Chapter 1.3 starts right here.",qs:[
+ {t:"predict",q:"The wires in your loop and the filament in the bulb are both metal. Why does only the filament glow?",o:["The filament is made of a special glowing metal","The filament is so thin that squeezing through it makes it very hot","The battery sends extra electricity to the bulb","The glass makes the light"],a:1,alt:{0:"Partly true! The filament is tungsten, a metal that can get white-hot without melting. But even copper glows if it's thin enough."},r:"It's very thin. Pushing electricity through a thin wire is like a crowd squeezing through a narrow door: everyone rubs and pushes, and it gets hot. Hot enough to glow."},
+ {t:"pick",fig:1,q:"Look at the bottom of the bulb. Which part keeps the tip and the side apart?",o:["The glass","The black ring between the tip and the metal side","The filament","Nothing, they touch"],a:1,r:"The black ring. It's made of something electricity can't get through, so the tip and the side stay separate."},
+ {t:"predict",q:"Here's a faulty bulb: inside, the tip and the side touch, so the road skips the filament. Will it light?",o:["It lights normally","It lights brighter","No light, and a wire gets hot","No light, nothing else happens"],a:2,demo:{tools:TW,play:["touch","wire"],maxW:1,shorted:true,preset:GOOD},r:"No light, and a wire gets hot. The electricity found a shortcut inside the bulb and skipped the filament. That's a short circuit hiding inside the bulb."},
+ {t:"pick",q:"So why is the black ring there?",o:["To make the bulb look nice","To stop the road skipping the filament","To hold the glass on","To keep the bulb cool"],a:1,alt:{2:"True, it does help hold things together. But its big job is to stop a shortcut."},r:"To stop a shortcut. It forces the electricity to go the long way, through the filament."},
+ {t:"predict",q:"Old bulbs had air inside, and the filament burned out in seconds. Engineers took the air out. Why did that help?",o:["Without air, the hot filament can't burn up","It made the bulb lighter","Light moves faster without air","It saved glass"],a:0,r:"Burning needs oxygen from the air. No air, no burning, so the white-hot filament can last for months."},
+ {t:"pick",fig:2,q:"The filament is a very long wire, but the bulb is tiny. How does it fit?",o:["It's coiled up like a spring","It's folded in a box","It's very short really","It's made of light, not wire"],a:0,r:"It's coiled, and often the coil is coiled again. Unwound, the filament in a normal lamp can be longer than you are tall."},
+ {t:"order",fig:2,q:"Trace the road through the bulb. Tap the parts in order, starting at the tip.",parts:["Tip","Support wire","Filament","Other support wire","Metal side"],ok:["01234"],r:"Tip → support wire → filament → other support wire → metal side. The road goes in, squeezes through the filament, and comes out."},
+ {t:"pick",q:"Put it together. What is a bulb, really?",o:["A tiny battery","A piece of road that's hard to get through, so it glows","A box that stores light","A magnet"],a:1,r:"A hard bit of road. Everything else, the glass, the ring, the empty space, is there to help that hard bit of road glow safely."},
+ {t:"pick",q:"When a bulb “blows”, what has happened?",o:["The filament snapped, so the road is broken","It ran out of light","The glass got dirty","The battery broke it"],a:0,r:"The filament snapped. A bulb never runs out of light, it just loses its road."},
+ {t:"explain",q:"This bulb won't light. Press Test. Then explain to a grown-up, with no science words, what's wrong inside it.",demo:{tools:TW,maxW:1,blown:true,preset:GOOD},r:"A great answer sounds like: “The thin wire inside broke, so there's a gap and nothing can get through.”"},
+ {t:"predict",q:"A blown bulb. You add a wire from its tip to its side, to bridge the broken filament. What happens?",o:["The bulb lights again","No light, and a wire gets hot","No light, nothing else","The bulb gets fixed"],a:1,demo:{tools:["wire","touch"],maxW:2,blown:true,preset:[...GOOD,{a:"tip",b:"side",k:"wire"}]},r:"A wire gets hot! Your bridge is an easy road, so electricity rushes from + to − without anything hard in the way. That's a short circuit, not a fix."},
+ {t:"predict",q:"A toaster has long thin wires inside that glow orange. Why do they glow?",o:["Same as a filament: thin, hard road, gets hot","The bread makes them glow","They're painted orange","Magnets inside"],a:0,r:"Same reason. A toaster is a bulb that's designed to make heat instead of light. Look in from above, never poke inside."},
+ {t:"predict",q:"The wires that carry electricity to a lamp are thick, not thin. Why?",o:["So they stay cool: an easy road","To look nice","So they don't break","Because thin wire is expensive"],a:0,alt:{2:"True, thick wires are harder to break. But the main reason is heat."},r:"An easy road doesn't get hot. You want the wire cool and only the filament hot."},
+ {t:"predict",q:"A lit bulb's glass cracks and air gets in. What happens?",o:["Nothing changes","It glows brighter for a second, then the filament burns out","It turns off safely","It starts making sparks forever"],a:1,r:"The oxygen lets the white-hot filament burn, and it snaps very quickly."},
+ {t:"predict",q:"An LED lamp has no glowing filament, but it still lights. Does an LED still need a loop?",o:["Yes, a road out and a road back","No, LEDs are wireless","Only sometimes","Only outdoors"],a:0,r:"Yes. Every electric thing needs a loop. Chapter 1.5 has an LED surprise waiting."},
+ {t:"pick",q:"Old bulbs got very hot. Out of 10 parts of the battery's energy, how many became light?",o:["About 1","About 5","About 9","All 10"],a:0,r:"About 1 part in 10. The other 9 became heat. That's why old bulbs were replaced by LEDs, which waste much less."},
+ {t:"pick",q:"The filament reaches about 2,500 °C without melting. Which metal is it?",o:["Iron","Tungsten","Copper","Gold"],a:1,r:"Tungsten, or volfram in Swedish. The name tungsten comes from Swedish: tung sten, “heavy stone”."},
+ {t:"pick",q:"Who made the first long-lasting light bulbs, around 1880?",o:["Thomas Edison, and Joseph Swan in England","Isaac Newton","Albert Einstein","Marie Curie"],a:0,r:"Edison and Swan, at about the same time. Edison's team tested thousands of materials for the filament. That's predicting and testing, just like you."},
+ {t:"pick",q:"Bulbs usually blow at the exact moment you switch them on. Why then?",o:["A cold filament is an easier road, so a big rush goes through at first","Switches are bad luck","The bulb gets scared","The glass is coldest then"],a:0,r:"Cold metal is an easier road than hot metal. So the first instant gets a big rush, and the weakest spot snaps."},
+ {t:"wonder",q:"A switch on the wall turns a lamp on and off, far from the lamp itself. What do you think is inside a switch?",r:"Keep your guess. Chapter 1.3 opens it up."}
+]};
+
+CH["1.3"]={title:"Gaps on purpose",sum:"A switch is a gap you can open and close. Switches in a row all need closing. Switches side by side need just one.",next:"Chapter 1.4 starts right here.",qs:[
+ {t:"predict",q:"How could you turn the bulb off without touching the bulb or the battery?",o:["Make a gap in the loop that opens and closes","Turn the battery around","Shake the wires","Cover the bulb"],a:0,alt:{3:"Ha, true, it would look off! But the bulb would still be on and still using the battery."},r:"Break the loop on purpose. No loop, no light. A gap you can open and close is called a switch (strömbrytare)."},
+ {t:"goal",q:"Build a working loop that has a switch in it. Tap the switch to close it, then press Test.",lab:{tools:["switch","wire","touch"],maxW:2,preset:[]},target:SW(true),ok:(r,l)=>r.lit&&l.some(x=>x.k==="switch"),r:"Your switch is part of the road. Closed, the road is whole."},
+ {t:"predict",q:"The switch is closed and the bulb is on. Tap the switch to open it. What happens?",o:["The bulb goes off","The bulb gets dimmer","Nothing","The switch gets hot"],a:0,demo:{tools:["switch","wire"],maxW:2,preset:SW(true)},r:"Off. One gap anywhere breaks the whole loop. Tap the switch a few times and watch."},
+ {t:"predict",q:"Does it matter if the switch is before the bulb or after it?",o:["Yes, it must be before","Yes, it must be after","No, a gap anywhere breaks the loop","Only for LEDs"],a:2,demo:{tools:["switch","wire"],maxW:2,preset:[{a:"+",b:"tip",k:"switch",on:true},{a:"side",b:"-",k:"wire"}]},r:"Anywhere works. A loop is like a bike chain: break any link and the whole chain stops."},
+ {t:"pick",q:"So a switch is really just...",o:["A gap you can open and close","A tiny battery","A light","A magnet"],a:0,r:"A gap on purpose. Every switch in your house does exactly this."},
+ {t:"predict",q:"Two switches, one after the other. One open, one closed. Will it light?",o:["It lights","It doesn't light"],a:1,demo:{tools:["switch","wire"],maxW:2,preset:[{a:"+",b:"tip",k:"switch",on:true},{a:"side",b:"-",k:"switch",on:false}]},r:"No light. The open one breaks the loop. Tap it closed and see."},
+ {t:"predict",q:"Two switches side by side, both joining the same two points. One open, one closed. Will it light?",o:["It lights","It doesn't light"],a:0,demo:{tools:["switch","wire"],maxW:3,preset:[{a:"tip",b:"+",k:"touch"},{a:"-",b:"side",k:"switch",on:false},{a:"-",b:"side",k:"switch",on:true}]},r:"It lights! There are two roads across the gap, and one is open for business. Try opening both."},
+ {t:"pick",q:"Switches in a row, one after the other. What do they need to light the bulb?",o:["All of them closed","Any one closed","None closed","Half closed"],a:0,r:"All closed. Like a row of doors you walk through: every door must be open."},
+ {t:"pick",q:"Switches side by side. What do they need?",o:["All closed","Any one closed","None closed","Exactly two closed"],a:1,r:"Any one. Like a room with two doors: one open door is enough to get in."},
+ {t:"explain",q:"Explain to a grown-up: how can a switch on the wall turn off a lamp on the other side of the room?",r:"A great answer sounds like: “The switch is part of the loop. Open it and the loop has a gap, so nothing goes round, not even to the lamp.”"},
+ {t:"pick",fig:3,q:"Look at the torch. When you slide its switch, what moves?",o:["A metal strip touches or leaves a contact, closing or opening the gap","The battery turns round","The bulb moves closer","Nothing moves"],a:0,r:"The metal strip. Slide one way: it touches and the loop closes. Slide back: gap."},
+ {t:"predict",q:"A paper-clip switch: a paper clip pinned at one end. You swing it onto a second metal pin. Will it light?",o:["It lights","It doesn't light"],a:0,r:"It lights. A paper clip is metal, so it closes the gap. Swing it off and it opens."},
+ {t:"predict",q:"You make the switch's lever out of a wooden stick instead. Will the bulb light when it's “closed”?",o:["It lights","It doesn't light"],a:1,demo:{tools:["switch","stick"],swap:true,maxW:1,preset:TEST("stick")},r:"No. Wood never closes the gap, however hard you press. Tap Switch and Wooden stick to compare."},
+ {t:"pick",q:"A fridge light goes off when you close the door. Where's the switch?",o:["Pressed by the door when it closes","Inside the bulb","On the roof","There isn't one"],a:0,r:"A little button the door presses. Door closed: button pushed in, gap open. Clever and simple."},
+ {t:"pick",q:"A factory machine only starts if a worker presses TWO buttons, one with each hand, so fingers can't get caught. How are the buttons connected?",o:["In a row: both needed","Side by side: either one works","Not connected","To a magnet"],a:0,r:"In a row. Both hands must be on the buttons, so neither is near the danger."},
+ {t:"pick",q:"Stair lights can be switched from the top AND the bottom of the stairs. Is that possible?",o:["Yes, with special two-way switches","No, a lamp can have only one switch","Only with two lamps","Only with batteries"],a:0,r:"Yes. Two-way switches (trappkoppling) give the loop two possible roads, and each switch picks one."},
+ {t:"pick",q:"Inside a computer there are billions of tiny switches. What flips them?",o:["Electricity itself","Tiny fingers","Magnets you turn","Air"],a:0,r:"Electricity. They're called transistors: switches flipped by other switches, billions of times a second. That's what computing is."},
+ {t:"pick",q:"Why are wall switches covered in plastic?",o:["Electricity can't get through plastic, so fingers stay safe","Plastic is shiny","It makes them click","For the colour"],a:0,r:"Plastic doesn't let electricity through. That's what chapter 1.4 is about."},
+ {t:"pick",q:"In computer language, a closed switch is 1 and an open one is…",o:["0","2","10","off-1"],a:0,r:"0. Everything on a computer, games, photos, this page, is billions of 1s and 0s: closed and open switches."},
+ {t:"wonder",q:"Metal lets electricity through, wood doesn't. What do you think is different inside them?",r:"Hold on to your guess. Chapter 1.4 tests lots of materials."}
+]};
+
+CH["1.4"]={title:"What lets it through?",sum:"Conductors (ledare) let electricity through: metals and pencil lead. Insulators (isolatorer) don't. It's not just yes or no: some roads are easy, some hard, some almost a wall.",next:"Chapter 1.5 starts right here.",qs:[
+ {t:"predict",q:"Which do you think will light the bulb if it's part of the loop: a coin, a rubber eraser, a key, a strip of paper?",o:["The coin and the key","All four","Only the coin","None of them"],a:0,r:"The coin and the key. Let's test a whole pile of things."},
+ {t:"survey",q:"Put each thing in the gap and press Test. Test all of them.",items:["coin","foil","key","pencil","eraser","ruler","paper","painted","scratched"],r:"Look at your table. What do the ones that lit have in common?"},
+ {t:"pick",q:"What do all the ones that lit have in common?",o:["They're all shiny","They're all metal, except the pencil lead","They're all heavy","They're all hard"],a:1,r:"Metal, plus pencil lead. Pencil lead is graphite (grafit), a kind of carbon, and it's one of the few non-metals that let electricity through."},
+ {t:"predict",q:"A painted can didn't light. The same can with the paint scratched off did. Why?",o:["The paint is a wall on top of the metal road","Scratching makes the can magnetic","The paint was wet","It's random"],a:0,r:"Paint doesn't let electricity through. The metal was a great road all along: the paint was a wall on top."},
+ {t:"pick",q:"Things that let electricity through are conductors (ledare). Things that don't are…",o:["Insulators (isolatorer)","Batteries","Magnets","Switches"],a:0,r:"Insulators. Remember: insulate = keep in, like a warm jacket keeps the heat in."},
+ {t:"predict",q:"Hold one end of the gap in each hand, so the loop goes through your body. Will the bulb light?",o:["It lights","It doesn't light"],a:1,demo:{tools:["hands","coin"],swap:true,maxW:1,preset:TEST("hands")},r:"No. With a small battery, you're too hard a road and you won't feel a thing. But wall electricity pushes about 50 times harder, and it CAN go through you. That's why it's dangerous."},
+ {t:"predict",q:"A cup of tap water in the gap. Will the bulb light?",o:["It lights","It doesn't light"],a:1,demo:{tools:["water","key"],swap:true,maxW:1,preset:TEST("water")},r:"Not with this battery. A tiny bit gets through, too little for a bulb. But wall electricity uses water as a road, so never touch switches or plugs with wet hands."},
+ {t:"pick",q:"So is “conductor or insulator” a yes-or-no thing?",o:["No: some things are easy roads, some hard, some nearly a wall","Yes, always","Only for metals","Only in water"],a:0,r:"It's a scale, from easy road to nearly a wall. Water and your body are somewhere in the hard-road middle."},
+ {t:"pick",q:"Why is a cable copper inside and plastic outside?",o:["Copper carries the electricity, plastic keeps it in","Plastic carries it, copper decorates","To make it bendy","So it floats"],a:0,alt:{2:"True, the plastic makes it nice and bendy. But its big job is keeping the electricity in."},r:"Copper is the road, plastic is the wall around the road."},
+ {t:"explain",q:"Explain to a grown-up why the painted can didn't light the bulb, but the scratched one did.",r:"A great answer sounds like: “The can is metal, which is a road. The paint sat on top like a wall, so scratching it off opened the road.”"},
+ {t:"predict",q:"A gold ring in the gap. Will it light?",o:["It lights","It doesn't light"],a:0,r:"Yes, gold is a metal, and a great conductor. Some phone parts use gold for exactly that reason."},
+ {t:"predict",q:"A pencil sharpened at both ends, the lead touching both sides of the gap?",o:["It lights","It doesn't light"],a:0,demo:{tools:["pencil","ruler"],swap:true,maxW:1,preset:TEST("pencil")},r:"Yes! The wood is an insulator, but the graphite inside is a road."},
+ {t:"predict",q:"Foil wrapped around a plastic ruler, the foil touching both sides of the gap?",o:["It lights","It doesn't light"],a:0,demo:{tools:["foil","ruler"],swap:true,maxW:1,preset:TEST("foil")},r:"Yes. Electricity takes the foil road and ignores the plastic. Only the road matters."},
+ {t:"predict",q:"A wire with its plastic coating still on at both ends. Will it light?",o:["It lights","It doesn't light"],a:1,demo:{tools:["coated","wire"],swap:true,maxW:1,preset:TEST("coated")},r:"No. The copper is in there, but the plastic blocks the doors at each end. That's why electricians strip the ends."},
+ {t:"predict",q:"Why do electricians' tools have rubber or plastic handles?",o:["Insulators keep electricity away from their hands","To grip better","To look nice","They're cheaper"],a:0,alt:{1:"True, they grip well. But the big reason is safety."},r:"Insulators between the metal and the hand. Safety first."},
+ {t:"pick",q:"Birds sit on power lines without getting hurt. Why?",o:["There's no loop through the bird: both feet are on the same wire","Birds are insulators","Power lines are switched off","Feathers are rubber"],a:0,r:"No loop. Electricity has an easy road along the wire, so it has no reason to go through the bird. Touch the wire and the ground at once, and there IS a loop through you."},
+ {t:"pick",q:"Why must you never fly a kite near power lines?",o:["A wet kite string can make a road from the wire, through you, to the ground","Kites scare the birds","The wind is stronger there","Kites block the signal"],a:0,r:"The string can become part of a loop, and you'd be in it."},
+ {t:"pick",q:"Which is the best conductor of all?",o:["Silver","Copper","Iron","Gold"],a:0,r:"Silver, just ahead of copper. Wires use copper because silver is far too expensive."},
+ {t:"pick",q:"Ceramic and glass are used to hang power lines on their poles. Why?",o:["They're insulators, so the electricity stays in the wire","They're pretty","They're magnets","They're cheap and soft"],a:0,r:"Insulators keep the electricity on its road and out of the pole."},
+ {t:"wonder",q:"A bulb lights whichever way round you connect it. Do you think anything only lets electricity through ONE way?",r:"Good guess or not, chapter 1.5 has the answer."}
+]};
+
+CH["1.5"]={title:"The one-way door",sum:"An LED is a one-way door: the long leg must go towards +. A bulb works both ways because it doesn't care, not because there's no direction.",next:"Unit 2 starts with this question.",qs:[
+ {t:"predict",q:"An LED is a tiny light. Will it work both ways round, like the bulb?",o:["Yes, both ways","No, only one way"],a:1,r:"Only one way. Let's see it."},
+ {t:"goal",q:"Light the LED with two wires. Each wire joins a leg to a battery end.",lab:{tools:["wire"],maxW:2,led:true,preset:[]},target:LEDOK,any:true,r:"It lights! Now remember which leg went where."},
+ {t:"predict",q:"Swap the two wires so the LED is the other way round. Will it light?",o:["It lights","It doesn't light"],a:1,demo:{tools:["wire"],maxW:2,led:true,preset:LEDBACK},r:"Nothing. Same loop, same battery, other way round: no light. A one-way door."},
+ {t:"pick",fig:4,q:"Look at the LED's legs. What's different about them?",o:["One is longer","One is gold","One is bendier","Nothing"],a:0,r:"One leg is longer. That's the clue to which way round it goes."},
+ {t:"predict",q:"Which leg has to connect to the + end?",o:["The long leg","The short leg","Either one"],a:0,demo:{tools:["wire"],maxW:2,led:true,preset:LEDOK},r:"The long leg goes towards +. Long = plus, both have more."},
+ {t:"hunt",need:1,q:"Find every way to light the LED with two wires.",lab:{tools:["wire"],maxW:2,led:true},r:"Just one! With a bulb there were more. The LED cuts the choices in half, because the direction matters."},
+ {t:"pick",q:"What does the LED tell us about the loop?",o:["Something goes round it in one particular direction","Nothing moves at all","It goes both ways at once","It goes up and down"],a:0,r:"There's a direction. Scientists agreed long ago to say electricity flows out of + and round to −. (The tiny bits that actually move go the other way. That's Unit 3.)"},
+ {t:"pick",q:"So why did the bulb work both ways?",o:["A bulb doesn't care which way through, it's just a road","There's no direction for bulbs","Bulbs are magic","The bulb was broken"],a:0,r:"The bulb doesn't care. A road works whichever way you drive along it."},
+ {t:"pick",q:"Did the bulb working both ways prove there's no direction?",o:["No, it just couldn't show the direction","Yes, it proved it","Only on Tuesdays","Yes, for big bulbs"],a:0,r:"No! A test that can't tell the difference can't prove there isn't one. That's a big scientist idea."},
+ {t:"explain",q:"Explain to a grown-up how to tell which way round an LED goes, and why it matters.",r:"A great answer sounds like: “Long leg goes to plus. It's a one-way door, so the wrong way nothing gets through.”"},
+ {t:"predict",q:"A bike light has 3 LEDs. You put the batteries in backwards. What happens?",o:["Nothing lights","They light dimly","They light in a different colour","They light brighter"],a:0,r:"Nothing. Every LED is now facing the wrong way. Turn the batteries round and they'll work."},
+ {t:"predict",q:"An LED and an old bulb, both on for an hour. Which is hotter to touch?",o:["The bulb","The LED","Both the same"],a:0,r:"The bulb, by far. The LED turns much more of its energy into light, and much less into heat."},
+ {t:"predict",q:"The LED the right way round, but one wire is a wooden stick. Will it light?",o:["It lights","It doesn't light"],a:1,demo:{tools:["stick","wire"],swap:true,maxW:2,led:true,preset:[{a:"+",b:"tip",k:"wire"},{a:"side",b:"-",k:"stick"}]},r:"No. The right direction doesn't help if there's no road. It needs a loop AND the right way round."},
+ {t:"predict",q:"The LED the right way round with a 3 m wire. Will it light?",o:["It lights","It doesn't light"],a:0,demo:{tools:["long","wire"],maxW:2,led:true,preset:[{a:"+",b:"tip",k:"long"},{a:"side",b:"-",k:"wire"}]},r:"Yes. Length doesn't matter. Direction and a whole loop do."},
+ {t:"pick",q:"Remote controls show you which way to put the batteries in. Why does it matter?",o:["Parts inside are one-way, like LEDs","It doesn't, it's just a picture","Batteries are heavier at one end","So it looks neat"],a:0,r:"Lots of parts inside are one-way doors. Backwards batteries mean nothing works."},
+ {t:"pick",q:"LED stands for Light-Emitting Diode. What's a diode?",o:["A one-way door for electricity","A kind of glass","A tiny battery","A magnet"],a:0,r:"A diode is a one-way door. An LED is a one-way door that glows."},
+ {t:"pick",q:"A Raspberry Pi has tiny lights on its board, a red one and a green one. What are they?",o:["LEDs showing power and activity","Bulbs","Decorations","Lasers"],a:0,r:"LEDs. Red means power is on, green flickers when it's busy. Later you can make your own LEDs blink from code."},
+ {t:"pick",q:"Why did homes switch from old bulbs to LED lamps?",o:["LEDs use much less electricity for the same light","LEDs are brighter at night only","Bulbs were too heavy","LEDs are wireless"],a:0,r:"Much less electricity, and they last for years."},
+ {t:"pick",q:"Which colour of LED was so hard to invent that its inventors won a Nobel Prize in 2014?",o:["Blue","Red","Green","Yellow"],a:0,r:"Blue. Red and green came first. With blue, scientists could finally make white LED light, the kind in your lamps today."},
+ {t:"wonder",q:"Something goes round the loop in one direction. Is there the same amount of it all the way round? Or does the bulb use some up?",r:"This is the big question of Unit 2. Keep your guess."}
+]};
+
+const PH=i=>i===0?"Hook":i<=6?"Predict and test":i<=9?"Explain":i<=14?"Test your idea":i<=18?"Explore":"Wonder";
+const QK={survey:"Investigate",predict:"Predict",pick:"Think",build:"Build",test:"Test",goal:"Build",hunt:"Investigate",explain:"Explain it",order:"Trace",wonder:"Wonder"};
+
+/* ================= State ================= */
+const KEY="sparklab-v2";
+const FRESH=()=>({pts:0,ch:{},wonders:[],days:[],badges:[],combo:0,sure:0,sound:true});
+let S=FRESH();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const app=$("app");
+let cur=null,ui={};
+const stats=()=>{$("pts").textContent=S.pts;$("stk").textContent=streak();const b=$("snd");b.textContent=S.sound?"Sound on":"Sound off";b.setAttribute("aria-pressed",S.sound)};
+const add=n=>{S.pts+=n;save();stats()};
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=()=>dkey(new Date());
+function streak(){const set=new Set(S.days);let d=new Date(),n=0;if(!set.has(dkey(d)))d.setDate(d.getDate()-1);while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+const LV=["Spark","Wire wizard","Circuit scout","Loop master","Current captain","Volt hero","Inventor"];
+const level=()=>{const n=Math.floor(S.pts/40);return {n:n+1,name:LV[Math.min(n,LV.length-1)],pct:(S.pts%40)/40*100,left:40-S.pts%40}};
+const BADGES={first:["First light","Lit a bulb in the lab"],hot:["Hot wire","Made a short circuit"],disc:["Discoverer","Found an answer nobody asked for"],four:["All four","Found every way to light the bulb"],sure:["Sure shot","5 confident right predictions"],talk:["Explainer","Explained it to a grown-up"],wonder:["Wonderer","Pinned a wonder"],streak3:["On fire","3-day streak"],case:["Case closed","Finished a chapter"]};
+function badge(id){if(S.badges.includes(id))return;S.badges.push(id);save();sfx("badge");toast(`Badge unlocked: ${BADGES[id][0]}!`)}
+let tt;function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}
+ el.textContent=t;requestAnimationFrame(()=>el.classList.add("show"));clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),2600)}
+let AC=null;function sfx(kind){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const seq={right:[660,880],wrong:[300,220],badge:[523,659,784,1047],lesson:[523,659,784,659,1047],tap:[880]}[kind]||[440];
+ seq.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+  const t=AC.currentTime+i*.11;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.start(t);o.stop(t+.2)})}catch(e){}}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cs=["#c8642b","#d9a400","#16b8e8","#1f9d63"];
+ for(let k=0;k<40;k++){const c=document.createElement("i");c.className="cf";c.style.left=Math.random()*100+"vw";c.style.background=cs[k%4];c.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
+const LINES={right:["Yes! You're thinking like a scientist.","Nailed it!","That's the one!","Your brain is a live wire."],wrong:["Not quite, and that's how you learn!","Ooh, interesting! Read why.","Scientists get it wrong all the time. Then they find out why."],start:["Ready to crack a case?","Let's make something glow.","I'm Volt. Let's find out how electricity works!"]};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function volt(size,mood){const m=mood==="wow"?`<ellipse cx="50" cy="70" rx="7" ry="8" fill="#1d1611"/>`:`<path d="M40 66 q10 10 20 0" fill="none" stroke="#1d1611" stroke-width="4" stroke-linecap="round"/>`;
+ return `<svg viewBox="0 0 100 110" width="${size}" role="img" aria-label="Volt, the spark mascot"><path d="M58 2 L18 62 h26 l-8 46 l46-64 h-28z" fill="#ffd84a" stroke="#c8642b" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="52" r="6" fill="#1d1611"/><circle cx="60" cy="50" r="6" fill="#1d1611"/><circle cx="42" cy="50" r="2" fill="#fff"/><circle cx="62" cy="48" r="2" fill="#fff"/>${m}</svg>`}
+function markDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);save()}if(streak()>=3)badge("streak3")}
+
+/* ================= Virtual lab ================= */
+const PT={"+":[78,48],"-":[78,232],tip:[268,214],side:[316,168]};
+/* every kind of connector: name, colour, does it carry electricity? */
+const KIND={
+ wire:{n:"Wire",c:1},touch:{n:"Touch (on battery)",c:1},spoon:{n:"Metal spoon",col:"#a7b0b8",c:1},stick:{n:"Wooden stick",col:"#c9a06a",c:0},
+ long:{n:"3 m wire",c:1},switch:{n:"Switch",c:1},
+ coin:{n:"Coin",col:"#c99b3b",c:1},foil:{n:"Foil",col:"#cfd4d9",c:1},key:{n:"Key",col:"#b59f6d",c:1},pencil:{n:"Pencil lead",col:"#555",c:1},
+ eraser:{n:"Eraser",col:"#ec8fa5",c:0},ruler:{n:"Plastic ruler",col:"#5aa9e6",c:0},paper:{n:"Paper strip",col:"#efe6cf",c:0},
+ painted:{n:"Painted can",col:"#c23b3b",c:0},scratched:{n:"Scratched can",col:"#9aa1a8",c:1},hands:{n:"Your two hands",col:"#e0ac85",c:0},
+ water:{n:"Tap water",col:"#7cc7e8",c:0},coated:{n:"Wire, plastic on",col:"#3a8f5c",c:0}
+};
+const TOOL=Object.fromEntries(Object.entries(KIND).map(([k,v])=>[k,v.n]));
+const cond=l=>l.k==="switch"?!!l.on:!!KIND[l.k].c;
+function solve(links,cfg){
+ cfg=cfg||{};
+ const p={};const f=x=>{while(p[x]&&p[x]!==x)x=p[x];return x};const u=(a,b)=>{p[f(a)]=f(b)};
+ Object.keys(PT).forEach(k=>p[k]=k);
+ links.forEach(l=>{if(cond(l))u(l.a,l.b)});
+ if(cfg.shorted)u("tip","side");
+ const short=f("+")===f("-");
+ const fwd=f("tip")===f("+")&&f("side")===f("-"),back=f("tip")===f("-")&&f("side")===f("+");
+ const lit=!cfg.blown&&!short&&(cfg.led?fwd:(fwd||back));
+ return {lit,short,f};
+}
+function linkPath(l,i){
+ const [x1,y1]=PT[l.a],[x2,y2]=PT[l.b];
+ if(l.k==="touch"||KIND[l.k].col)return `M${x1} ${y1}L${x2} ${y2}`;
+ const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+ const bend=(i%2?-1:1)*(50+18*Math.floor(i/2));
+ if(l.k==="long"){let d=`M${x1} ${y1}`;for(let s=1;s<=60;s++){const t=s/60,w=Math.sin(t*Math.PI*14)*12+Math.sin(t*Math.PI)*bend*.8;d+=`L${(x1+dx*t+nx*w).toFixed(1)} ${(y1+dy*t+ny*w).toFixed(1)}`}return d}
+ const cx=(x1+x2)/2+nx*bend,cy=(y1+y2)/2+ny*bend;return `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`;
+}
+function Lab(el,cfg){
+ let links=(cfg.preset||[]).map(l=>({...l}));
+ let tool=cfg.tools[0],sel=null,res=null,msg="";
+ const NM={"+":"battery +","-":"battery −",tip:cfg.led?"long leg":"bulb tip",side:cfg.led?"short leg":"bulb side"};
+ const conn=()=>links.filter(l=>l.k!=="touch").length;
+ function tap(id){
+  if(!sel){sel=id;msg=`Now tap where the other end goes.`;return draw()}
+  if(sel===id){sel=null;msg="";return draw()}
+  const a=sel,b=id;sel=null;res=null;
+  const bat=k=>k==="+"||k==="-",bulb=k=>k==="tip"||k==="side";
+  if(tool==="touch"){
+   if(!((bat(a)&&bulb(b))||(bat(b)&&bulb(a)))){msg=`Touch means the ${cfg.led?"LED":"bulb"} sits on the battery. Connect it to a battery end.`;return draw()}
+   const end=bat(a)?a:b;
+   if(links.some(l=>l.k==="touch"&&![l.a,l.b].includes(end))){msg="It can't sit on both battery ends at once!";return draw()}
+  }else if(conn()>=cfg.maxW){msg=`You only have ${cfg.maxW} ${cfg.maxW>1?"connectors":"connector"}. Tap one to take it away.`;return draw()}
+  if(links.some(l=>l.k===tool&&((l.a===a&&l.b===b)||(l.a===b&&l.b===a)))){msg="That's already connected.";return draw()}
+  links.push(tool==="switch"?{a,b,k:tool,on:false}:{a,b,k:tool});
+  msg=tool==="switch"?"Switch added. It's open: tap it to close it.":`Connected ${NM[a]} to ${NM[b]}.`;cfg.onChange&&cfg.onChange(links);draw();
+ }
+ function test(){res=solve(links,cfg);if(cur&&!cfg.quiet){if(res.lit)badge("first");if(res.short)badge("hot")}
+  msg=res.lit?(cfg.led?"The LED lights!":"It lights!"):res.short?"No light, and a wire is getting hot!":"No light.";draw();cfg.onTest&&cfg.onTest(res,links)}
+ function seg(l,i,r,hotG,live){
+  const d=linkPath(l,i),[x1,y1]=PT[l.a],[x,y]=PT[l.b],hot=hotG&&cond(l)&&r.f(l.a)===hotG,K=KIND[l.k];
+  let body;
+  if(l.k==="switch"){
+   const p1=[x1+(x-x1)*.4,y1+(y-y1)*.4],p2=[x1+(x-x1)*.6,y1+(y-y1)*.6],len=Math.hypot(x-x1,y-y1),nx=-(y-y1)/len,ny=(x-x1)/len;
+   const tipx=l.on?p2[0]:p1[0]+(p2[0]-p1[0])*.8+nx*26,tipy=l.on?p2[1]:p1[1]+(p2[1]-p1[1])*.8+ny*26;
+   const col=hot?"#d23d3d":"#c8642b";
+   body=`<path d="M${x1} ${y1}L${p1[0]} ${p1[1]}M${p2[0]} ${p2[1]}L${x} ${y}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${p1[0]} ${p1[1]}L${tipx} ${tipy}" stroke="#1d1611" stroke-width="7" stroke-linecap="round"/><circle cx="${p1[0]}" cy="${p1[1]}" r="6" fill="#1d1611"/><circle cx="${p2[0]}" cy="${p2[1]}" r="6" fill="#1d1611"/>
+    <text x="${(p1[0]+p2[0])/2+nx*40}" y="${(p1[1]+p2[1])/2+ny*40}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${l.on?"closed":"open"}</text>`;
+  }else{
+   const st=l.k==="touch"?`stroke="#d9a400" stroke-width="10" stroke-dasharray="3 5"`:K.col?`stroke="${K.col}" stroke-width="12"`:`stroke="${hot?"#d23d3d":"#c8642b"}" stroke-width="${hot?7:5}"`;
+   body=`<path d="${d}" ${st} stroke-linecap="round" fill="none"/>${l.k==="spoon"?`<ellipse cx="${x}" cy="${y}" rx="11" ry="7" fill="#a7b0b8"/>`:""}${K.col&&l.k!=="spoon"&&l.k!=="stick"?`<text x="${(x1+x)/2}" y="${(y1+y)/2-12}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${K.n}</text>`:""}`;
+  }
+  const hotT=hot&&l.k!=="touch"?`<text x="${(x1+x)/2-60}" y="${(y1+y)/2}" fill="#d23d3d" font-weight="800" font-size="16">HOT!</text>`:"";
+  return `<g class="lnk" data-l="${i}" role="button" aria-label="${K.n} from ${NM[l.a]} to ${NM[l.b]}. ${l.k==="switch"?"Tap to open or close.":"Tap to remove."}"><path d="${d}" fill="none" stroke="transparent" stroke-width="26"/>${body}${hotT}${live&&cond(l)?`<path class="flow" d="${d}"/>`:""}</g>`;
+ }
+ function device(live){
+  if(cfg.led)return `${live?`<circle cx="268" cy="96" r="70" fill="#ff5a4a" opacity=".35"/>`:""}
+   <path d="M240 140 V100 a28 28 0 0 1 56 0 V140z" fill="${live?"#ff6b5b":"#f2c4bd"}" stroke="#b5483c" stroke-width="3"/><rect x="234" y="138" width="68" height="10" rx="3" fill="#b5483c"/>
+   <path d="M258 148 L268 214" stroke="#9a8f84" stroke-width="5" stroke-linecap="round"/><path d="M280 148 L316 168" stroke="#9a8f84" stroke-width="5" stroke-linecap="round"/>
+   <text x="268" y="250" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">long leg</text>
+   <text x="330" y="195" font-size="13" font-weight="800" fill="currentColor">short leg</text>`;
+  return `${live?`<circle cx="268" cy="96" r="78" fill="#ffd84a" opacity=".45"/>`:""}
+   <circle cx="268" cy="96" r="44" fill="${live?"#ffe27a":"#eae5de"}" stroke="#8b7f73" stroke-width="3"/>
+   ${cfg.blown?`<path d="M256 140 V112 q6-18 10-6 M280 140 V112 q-6-18 -10-4" fill="none" stroke="#8b7f73" stroke-width="3"/>`:cfg.shorted?`<path d="M256 140 V112 h24 V140" fill="none" stroke="#d23d3d" stroke-width="3"/>`:`<path d="M256 140 V112 q6-18 12 0 q6-18 12 0 V140" fill="none" stroke="${live?"#c8642b":"#8b7f73"}" stroke-width="3"/>`}
+   <rect x="244" y="136" width="48" height="56" rx="5" fill="#b8ada1"/><path d="M244 150h48M244 164h48M244 178h48" stroke="#8b7f73" stroke-width="2"/>
+   <path d="M254 192h28l-7 14h-14z" fill="#1d1611"/>
+   <text x="268" y="250" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">tip</text>
+   <text x="346" y="173" font-size="13" font-weight="800" fill="currentColor">side</text>
+   ${cfg.blown?`<text x="268" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="#d23d3d">blown bulb</text>`:cfg.shorted?`<text x="268" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="#d23d3d">faulty bulb: tip and side touch inside</text>`:""}`;
+ }
+ function draw(){
+  const r=res,live=r&&r.lit,hotG=r&&r.short?r.f("+"):null;
+  const segs=links.map((l,i)=>seg(l,i,r,hotG,live)).join("");
+  const term=k=>{const [x,y]=PT[k];return `<g class="term" data-t="${k}" role="button" tabindex="0" aria-label="${NM[k]}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="10" fill="${sel===k?"#16b8e8":"#fff"}" stroke="#1d1611" stroke-width="3"/></g>`};
+  el.innerHTML=`${cfg.view?"":`<div class="tools"><b>${cfg.swap?"Put in the gap:":"Connect with:"}</b>`+cfg.tools.map(t=>`<button data-tool="${t}" class="${t===tool?"on":""}">${TOOL[t]}</button>`).join("")+"</div>"}
+  <svg viewBox="0 0 400 280" role="img" aria-label="Virtual lab bench with a battery and a ${cfg.led?"LED":"bulb"}">
+   <rect x="48" y="62" width="60" height="156" rx="8" fill="#1d1611"/><rect x="48" y="62" width="60" height="40" rx="8" fill="#c8642b"/>
+   <rect x="66" y="48" width="24" height="14" rx="3" fill="#9a8f84"/><rect x="66" y="218" width="24" height="12" rx="3" fill="#9a8f84"/>
+   <text x="78" y="90" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">+</text>
+   <text x="78" y="200" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">−</text>
+   <text x="78" y="150" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">${cfg.led?"3 V":"4.5 V"}</text>
+   ${device(live)}
+   ${segs}${Object.keys(PT).map(term).join("")}
+  </svg>
+  ${links.some(l=>l.k==="touch")?`<p class="muted" style="text-align:center;margin:0">Yellow = touching directly · copper = wire</p>`:""}
+  ${cfg.view?`<div class="msg">What will happen? Answer below.</div>`:`<div class="msg ${r?(r.lit?"ok":"no"):""}" aria-live="polite">${msg||(links.some(l=>l.k==="switch")?"Tap the switch to open or close it. Then press Test.":"Tap one dot, then another, to connect them. Tap a connection to remove it.")}</div>
+  <div class="acts" style="justify-content:center">${cfg.noTest?"":`<button class="go" data-a="test">Test</button>`}<button data-a="clear">Clear</button></div>`}`;
+  if(cfg.view)return;
+  el.querySelectorAll("[data-t]").forEach(g=>{g.onclick=()=>tap(g.dataset.t);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(g.dataset.t)}}});
+  el.querySelectorAll("[data-l]").forEach(g=>g.onclick=()=>{const l=links[+g.dataset.l];
+   if(l.k==="switch"){l.on=!l.on;msg=l.on?"Switch closed.":"Switch open.";if(res)return test();res=null;return draw()}
+   links.splice(+g.dataset.l,1);res=null;msg="Removed.";cfg.onChange&&cfg.onChange(links);draw()});
+  el.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{tool=b.dataset.tool;sel=null;
+   const cs=links.filter(l=>l.k!=="touch");if(cfg.swap&&cs.length===1&&tool!=="touch"){cs[0].k=tool;if(tool==="switch")cs[0].on=true;test();return}draw()});
+  const tb=el.querySelector('[data-a="test"]');if(tb)tb.onclick=test;
+  el.querySelector('[data-a="clear"]').onclick=()=>{links=[];res=null;sel=null;msg="";cfg.onChange&&cfg.onChange(links);draw()};
+ }
+ draw();if(cfg.auto)test();
+ return {links:()=>links,load:p=>{links=p.map(l=>({...l}));res=null;msg="Loaded.";draw()}};
+}
+
+/* ================= Small pictures ================= */
+function bulbFig(fil){return `<svg viewBox="0 0 120 170" role="img" aria-label="A bulb with its metal tip and side labelled" style="width:100%;height:auto">
+ <circle cx="60" cy="52" r="40" fill="none" stroke="#8b7f73" stroke-width="3"/>
+ ${fil?`<path d="M48 98 V70 q6-18 12 0 q6-18 12 0 V98" fill="none" stroke="#c8642b" stroke-width="3"/>`:""}
+ <rect x="40" y="92" width="40" height="40" rx="4" fill="#b8ada1"/><path d="M40 102h40M40 112h40M40 122h40" stroke="#8b7f73" stroke-width="2"/>
+ <path d="M50 132h20l-6 14h-8z" fill="#1d1611"/><circle cx="60" cy="150" r="5" fill="#b8ada1"/>
+ <text x="2" y="118" font-size="12" font-weight="800" fill="currentColor">side</text><text x="70" y="166" font-size="12" font-weight="800" fill="currentColor">tip</text></svg>`}
+function ledFig(){return `<svg viewBox="0 0 120 170" role="img" aria-label="An LED with one long leg and one short leg" style="width:100%;height:auto">
+ <path d="M34 80 V44 a26 26 0 0 1 52 0 V80z" fill="#ff6b5b" stroke="#b5483c" stroke-width="3"/><rect x="28" y="78" width="64" height="9" rx="3" fill="#b5483c"/>
+ <path d="M48 87 V164" stroke="#9a8f84" stroke-width="5" stroke-linecap="round"/><path d="M72 87 V134" stroke="#9a8f84" stroke-width="5" stroke-linecap="round"/></svg>`}
+function torchFig(){return `<svg viewBox="0 0 120 170" role="img" aria-label="Cut-away torch" style="width:100%;height:auto">
+ <rect x="30" y="30" width="60" height="130" rx="10" fill="none" stroke="#8b7f73" stroke-width="3"/>
+ <circle cx="60" cy="20" r="14" fill="#ffe27a" stroke="#8b7f73" stroke-width="2"/>
+ <rect x="42" y="52" width="36" height="80" rx="5" fill="#1d1611"/>
+ <path d="M48 150 l6-8 l6 8 l6-8 l6 8" fill="none" stroke="#9a8f84" stroke-width="3"/>
+ <path d="M84 150 V40 H66" fill="none" stroke="#c8642b" stroke-width="3"/><rect x="80" y="86" width="12" height="16" rx="3" fill="#c8642b"/></svg>`}
+
+/* ================= Home ================= */
+function home(){
+ cur=null;stats();
+ const L=level(),st=streak(),doneToday=S.days.includes(today());
+ const cid=nextCh(),p=S.ch[cid],started=p&&p.i>0&&!p.done,lesson=p&&!p.done?Math.floor(p.i/5)+1:1;
+ let k=0;const zig=[0,60,90,60,0,-60,-90,-60];
+ app.innerHTML=`
+ <section class="stage"><div>${volt(110)}</div>
+  <div class="bubble">${doneToday?`Great work today! Your streak is ${st} ${st===1?"day":"days"}. Come back tomorrow to keep it going.`:st?`Keep your ${st}-day streak alive: finish one lesson today.`:pick(LINES.start)}</div></section>
+ <div class="stats">
+  <div class="stat"><b>${st}</b><span>day streak</span></div>
+  <div class="stat"><b>${doneToday?"Done":"0 / 1"}</b><span>today's lesson</span></div>
+  <div class="stat"><b>${L.n}</b><span>level: ${L.name}</span></div>
+ </div>
+ <div class="lvl" title="${L.left} XP to the next level"><i style="width:${L.pct}%"></i></div>
+ <p class="muted" style="margin:4px 0 0">${L.left} XP to level ${L.n+1}</p>
+ <div class="acts"><button class="go" id="play">${started?`Continue ${cid}: lesson ${lesson} of 4`:p&&p.done?`Replay ${cid}: ${CH[cid].title}`:`Start ${cid}: ${CH[cid].title}`}</button></div>
+ <section class="path">
+  ${UNITS.map(u=>`<div class="ubanner"><h3>Unit ${u.n}: ${u.t}</h3><p>${u.q}</p></div>${u.ch.map(([id,t])=>{
+    const ok=open_(id),d=S.ch[id]&&S.ch[id].done,isCur=ok&&!d&&id===cid,x=zig[k++%zig.length];
+    return `<div class="node ${d?"done":ok?"open":"locked"} ${isCur?"cur":""}" style="margin-left:calc(50% - 75px + ${x}px)">
+     <button data-ch="${id}" ${ok?"":"disabled"} aria-label="Chapter ${id}: ${t}${ok?"":CH[id]?" (locked)":" (coming soon)"}">${d?"✓":id}</button><small>${t}${ok?"":`<br><span class='muted'>${CH[id]?"finish the one before":"coming soon"}</span>`}</small></div>`}).join("")}`).join("")}
+ </section>
+ <section class="panel"><h3>Badges</h3><div class="badges">${Object.entries(BADGES).map(([id,[n,d]])=>`<div class="badge ${S.badges.includes(id)?"":"off"}" title="${d}"><i>${S.badges.includes(id)?"★":"?"}</i>${n}</div>`).join("")}</div></section>
+ ${S.wonders.length?`<section class="panel"><h3>Wonder wall</h3>${S.wonders.map(w=>`<div class="note"><b>${esc(w.ch)}:</b> ${esc(w.text)}</div>`).join("")}</section>`:""}
+ <section class="panel"><h3>Grown-ups</h3><p class="muted">Progress is saved in this browser only. A lesson is 5 questions, about 8 minutes. One lesson a day keeps the streak.</p><div class="acts" id="resetbox"><button id="reset">Start over</button></div></section>`;
+ $("play").onclick=()=>start(cid);
+ app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>start(b.dataset.ch));
+ $("reset").onclick=()=>{$("resetbox").innerHTML=`<span>Delete all XP, streaks and answers?</span><button class="go" id="yes">Yes, start over</button><button id="keep">Keep them</button>`;
+  $("yes").onclick=()=>{S=FRESH();save();home()};$("keep").onclick=home};
+ scrollTo(0,0);
+}
+
+/* ================= Chapter ================= */
+function start(id){
+ if(!open_(id))return;
+ S.ch[id]=S.ch[id]||{i:0,done:false,notes:{},guess:[]};
+ if(S.ch[id].done){S.ch[id].i=0;S.ch[id].done=false}
+ cur=id;save();show();
+}
+function show(){
+ const C=CH[cur],P=S.ch[cur],i=P.i,q0=C.qs[i],q=P.firstLit?{...q0,q:q0.qLit||q0.q,r:q0.rLit||q0.r}:q0;
+ ui={sel:null,conf:null,locked:false,fails:0,found:new Set(),seq:""};
+ if(i%5===0||P.lx===undefined)P.lx=S.pts;
+ const fig=q.fig===1?bulbFig(false):q.fig===2?bulbFig(true):q.fig===3?torchFig():q.fig===4?ledFig():"";
+ app.innerHTML=`
+ <div class="phase"><span>Chapter ${cur}: ${C.title}</span><span>Lesson ${Math.floor(i/5)+1} of 4 · ${PH(i)}${S.combo>=3?`<span class="combo">${S.combo} in a row!</span>`:""}</span></div>
+ <div class="bar" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[0,1,2,3,4].map(k=>{const q=Math.floor(i/5)*5+k;return `<i class="${q<i?"d":q===i?"c":""}"></i>`}).join("")}</div>
+ <article class="qcard">
+  <div class="qtop ${fig?"":"nofig"}"><div><span class="kind">${QK[q.t]}</span><h2>${q.q}</h2></div>${fig?`<div>${fig}</div>`:""}</div>
+  <div id="body"></div><div id="rev"></div><div id="demo"></div><div class="acts" id="acts"></div>
+ </article>`;
+ body(q,P);scrollTo(0,0);
+}
+function body(q,P){
+ const b=$("body"),acts=$("acts");
+ if(q.t==="predict"||q.t==="pick"){
+  b.innerHTML=`${q.demo?'<div class="lab" id="pre"></div>':""}<div class="opts">${q.o.map((o,k)=>`<button data-o="${k}">${o}</button>`).join("")}</div>
+   ${q.t==="predict"?`<div class="conf"><b>How sure are you?</b><div class="row">${[1,2,3,4,5].map(n=>`<button data-c="${n}">${n}</button>`).join("")}</div><span class="muted">1 = wild guess, 5 = totally sure</span></div>`:""}`;
+  acts.innerHTML=`<button class="go" id="lock" disabled>Lock in my answer</button>`;
+  if(q.demo)Lab($("pre"),{...q.demo,view:true});
+  const ready=()=>{$("lock").disabled=ui.sel===null||(q.t==="predict"&&ui.conf===null)};
+  b.querySelectorAll("[data-o]").forEach(x=>x.onclick=()=>{if(ui.locked)return;ui.sel=+x.dataset.o;b.querySelectorAll("[data-o]").forEach(y=>y.classList.toggle("sel",y===x));ready()});
+  b.querySelectorAll("[data-c]").forEach(x=>x.onclick=()=>{if(ui.locked)return;ui.conf=+x.dataset.c;b.querySelectorAll("[data-c]").forEach(y=>y.classList.toggle("sel",y===x));ready()});
+  $("lock").onclick=()=>{
+   ui.locked=true;const right=ui.sel===q.a,alt=!right&&q.alt&&q.alt[ui.sel];
+   b.querySelectorAll("[data-o]").forEach(y=>{const k=+y.dataset.o;if(k===q.a)y.classList.add("right");else if(k===ui.sel)y.classList.add(alt?"alt":"wrong");y.disabled=true});
+   if(alt){add(1);sfx("right");badge("disc");reveal(`<b class="ok">Also true! +1 ⚡ for a discovery.</b><br>${alt}<br><br><b>The answer this question was after:</b> ${q.o[q.a]}. ${q.r}`);return}
+   b.querySelectorAll("[data-c]").forEach(y=>y.disabled=true);
+   let g=right?1:0,bonus="";
+   if(q.t==="predict"&&((right&&ui.conf>=4)||(!right&&ui.conf<=2))){g++;bonus=" +1 for knowing how sure you were."}
+   if(right){S.combo++;if(S.combo>=3){g++;bonus+=` +1 combo: ${S.combo} in a row!`}if(q.t==="predict"&&ui.conf>=4&&++S.sure>=5)badge("sure")}else S.combo=0;
+   add(g);sfx(right?"right":"wrong");
+   reveal(`<b class="${right?"ok":"no"}">${right?pick(LINES.right):pick(LINES.wrong)}</b> ${g?`+${g} ⚡${bonus}`:""}<br>${q.r}`);
+   if(q.demo){$("pre").remove();$("demo").innerHTML=`<div class="lab" id="dl"></div>`;Lab($("dl"),{...q.demo,maxW:Math.max(q.demo.maxW,3),tools:q.demo.play||q.demo.tools,auto:true})}
+  };
+ }
+ else if(q.t==="build"){
+  b.innerHTML=`<div class="lab" id="lab"></div>`;
+  acts.innerHTML=`<button class="go" id="savebtn" disabled>Save my guess</button>`;
+  const L=Lab($("lab"),{...q.lab,preset:P.guess,onChange:l=>{$("savebtn").disabled=!l.length}});
+  $("savebtn").disabled=!L.links().length;
+  $("savebtn").onclick=()=>{P.guess=L.links().map(l=>({...l}));add(1);$("savebtn").disabled=true;reveal(`<b class="ok">+1 ⚡</b> ${q.r}`)};
+ }
+ else if(q.t==="test"){
+  b.innerHTML=`<div class="lab" id="lab"></div>`;
+  Lab($("lab"),{...q.lab,preset:P.guess,onTest:r=>{if(ui.locked)return;ui.locked=true;P.firstLit=r.lit;add(1);
+   reveal(`<b class="${r.lit?"ok":"no"}">${r.lit?"It lit! Nice guess.":"It didn't light."}</b> +1 ⚡ for testing<br>${r.lit?"You got it first time! Most people don't. Look at the bulb closely in the next question to see why it worked.":q.r}`)}});
+ }
+ else if(q.t==="goal"){
+  b.innerHTML=`<div class="lab" id="lab"></div><div id="disc"></div>`;
+  P.found=P.found||[];
+  const T=q.target||GOOD,pass=(r,l)=>q.ok?q.ok(r,l):q.any?r.lit:r.lit&&keyOf(l)===keyOf(T);
+  const L=Lab($("lab"),{...q.lab,preset:q.lab.preset||P.guess,onTest:(r,links)=>{if(ui.locked)return;
+   const k=keyOf(links);
+   if(pass(r,links)){ui.locked=true;if(!P.found.includes(k))P.found.push(k);const g=ui.fails?1:2;add(g);reveal(`<b class="ok">+${g} ⚡</b> ${q.r}`)}
+   else if(r.lit&&!q.ok&&!q.any){
+    if(!P.found.includes(k)){P.found.push(k);add(1);save();badge("disc");
+     $("disc").innerHTML=`<div class="reveal"><b class="ok">It lights! +1 ⚡ for a discovery.</b><br>That's a different way from the one I asked for, and it works! It's saved for question 7. Now can you build the exact one in the question?</div>`}
+    else $("disc").innerHTML=`<div class="reveal">You already found that one. Read the question again: which part touches, and where does the wire go?</div>`}
+   else if(++ui.fails>=2&&!$("hint")){acts.innerHTML=`<button id="hint">Show me</button>`;$("hint").onclick=()=>{L.load(T);acts.innerHTML=""}}}});
+ }
+ else if(q.t==="hunt"){
+  b.innerHTML=`<div class="lab" id="lab"></div><p style="text-align:center;font-weight:800">Found: <span id="fc">0</span></p>`;
+  acts.innerHTML=`<button class="go" id="donebtn" disabled>I've found them all</button>`;
+  (P.found||[]).forEach(k=>ui.found.add(k));$("fc").textContent=ui.found.size;$("donebtn").disabled=!ui.found.size;
+  Lab($("lab"),{...q.lab,onTest:(r,links)=>{if(!r.lit||ui.locked)return;
+   const key=keyOf(links);
+   if(!ui.found.has(key)){ui.found.add(key);P.found=[...ui.found];save();sfx("right");$("fc").textContent=ui.found.size;$("donebtn").disabled=false}}});
+  $("donebtn").onclick=()=>{ui.locked=true;const need=q.need||4,n=ui.found.size,g=n>=need?3:n>=2?2:1;add(g);if(need===4&&n>=4)badge("four");
+   reveal(`<b class="${n>=need?"ok":"no"}">You found ${n}.</b> +${g} ⚡<br>${q.r}`)};
+ }
+ else if(q.t==="survey"){
+  ui.res={};
+  b.innerHTML=`<div class="lab" id="lab"></div><table style="width:100%;border-collapse:collapse;margin-top:10px" id="tbl"></table>`;
+  acts.innerHTML=`<button class="go" id="donebtn" disabled>I've tested them all</button>`;
+  const paint=()=>{$("tbl").innerHTML=q.items.map(k=>`<tr style="border-bottom:1px solid var(--line)"><td style="padding:6px 4px;font-weight:700">${TOOL[k]}</td><td style="text-align:right;padding:6px 4px;font-weight:800;color:${ui.res[k]===undefined?"var(--soft)":ui.res[k]?"var(--ok)":"var(--no)"}">${ui.res[k]===undefined?"not tested":ui.res[k]?"lights":"no light"}</td></tr>`).join("");
+   $("donebtn").disabled=Object.keys(ui.res).length<q.items.length};
+  Lab($("lab"),{tools:q.items,maxW:1,swap:true,preset:[{a:"tip",b:"+",k:"touch"},{a:"-",b:"side",k:q.items[0]}],onTest:(r,links)=>{const m=links.find(l=>l.k!=="touch"&&q.items.includes(l.k));
+   if(m&&links.length===2){ui.res[m.k]=r.lit;paint()}}});
+  paint();
+  $("donebtn").onclick=()=>{ui.locked=true;add(3);sfx("right");$("donebtn").disabled=true;reveal(`<b class="ok">+3 ⚡ for a full survey.</b><br>${q.r}`)};
+ }
+ else if(q.t==="explain"){
+  b.innerHTML=`${q.demo?'<div class="lab" id="lab"></div>':""}<div class="field"><label for="note">Say it out loud, or write it here</label><textarea id="note" rows="3"></textarea></div><p class="muted">Grown-up: did it make sense, in plain words?</p>`;
+  if(q.demo)Lab($("lab"),{...q.demo});
+  acts.innerHTML=`<button class="go" id="good">Grown-up: nailed it</button><button id="again">Grown-up: have another go</button>`;
+  $("good").onclick=()=>{P.notes[P.i]=$("note").value.trim();add(2);sfx("right");badge("talk");$("note").disabled=true;reveal(`<b class="ok">+2 ⚡</b> ${q.r}`)};
+  $("again").onclick=()=>{$("rev").innerHTML=`<div class="reveal">Try a different way. Imagine explaining it to a 6-year-old. What happened, and why?</div>`;$("note").focus()};
+ }
+ else if(q.t==="order"){
+  const sh=q.parts.map((p,k)=>k).sort(()=>Math.random()-.5);
+  b.innerHTML=`<div class="opts">${sh.map(k=>`<button data-p="${k}">${q.parts[k]}</button>`).join("")}</div><div class="seq" id="seq"><span class="muted">Your loop: tap the parts above</span></div>`;
+  acts.innerHTML=`<button class="go" id="chk" disabled>Check my loop</button><button id="undo">Undo</button>`;
+  const paint=()=>{$("seq").innerHTML=ui.seq?[...ui.seq].map(k=>`<span>${q.parts[+k]}</span>`).join("→")+(ui.seq.length===q.parts.length?"→<span>back to battery</span>":""):`<span class="muted">Your loop: tap the parts above</span>`;
+   b.querySelectorAll("[data-p]").forEach(x=>x.disabled=ui.locked||ui.seq.includes(x.dataset.p));$("chk").disabled=ui.locked||ui.seq.length<q.parts.length};
+  b.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{ui.seq+=x.dataset.p;paint()});
+  $("undo").onclick=()=>{if(!ui.locked){ui.seq=ui.seq.slice(0,-1);paint()}};
+  $("chk").onclick=()=>{ui.locked=true;const right=q.ok.includes(ui.seq);add(right?2:0);paint();
+   reveal(`<b class="${right?"ok":"no"}">${right?"Yes! +2 ⚡":"Not quite."}</b><br>${q.r}`)};
+ }
+ else if(q.t==="wonder"){
+  b.innerHTML=`<div class="field"><label for="note">Your best guess. There's no wrong answer.</label><textarea id="note" rows="4"></textarea></div>`;
+  acts.innerHTML=`<button class="go" id="pin">Pin it to the wonder wall</button>`;
+  $("pin").onclick=()=>{const t=$("note").value.trim();if(!t){$("note").focus();return}
+   S.wonders.push({ch:cur,text:t});add(2);badge("wonder");$("note").disabled=true;reveal(`<b class="ok">+2 ⚡</b> ${q.r}`)};
+ }
+}
+function reveal(html){
+ const P=S.ch[cur];
+ $("rev").innerHTML=`<div class="reveal">${html}</div>`;
+ const last=P.i===19;
+ $("acts").innerHTML=`<button class="go" id="next">${last?"Finish the case":"Next question"}</button>`;
+ $("next").onclick=()=>{if(last){P.done=true;markDay();save();finish()}else if((P.i+1)%5===0){P.i++;markDay();save();lessonDone(P)}else{P.i++;save();show()}};
+}
+function lessonDone(P){
+ const n=P.i/5,xp=S.pts-(P.lx??S.pts),st=streak();sfx("lesson");confetti();
+ app.innerHTML=`<section class="stage" style="margin-top:12px"><div>${volt(110,"wow")}</div><div class="bubble">Lesson ${n} of 4 done! ${st>1?`That's a ${st}-day streak.`:"Your streak has started."}</div></section>
+  <div class="stats"><div class="stat"><b>+${xp}</b><span>XP this lesson</span></div><div class="stat"><b>${st}</b><span>day streak</span></div><div class="stat"><b>${level().n}</b><span>level</span></div></div>
+  <div class="acts"><button class="go" id="more">Next lesson</button><button id="stop">Stop for today</button></div>`;
+ $("more").onclick=show;$("stop").onclick=home;scrollTo(0,0);
+}
+function finish(){
+ badge("case");sfx("lesson");confetti();
+ const P=S.ch[cur],w=S.wonders.filter(x=>x.ch===cur).slice(-1)[0];
+ app.innerHTML=`<section class="hero"><div><h2>Case closed!</h2><p>${CH[cur].sum}</p>
+  <p><b>⚡ ${S.pts} XP · level ${level().n} (${level().name})</b></p><button class="go" id="back">Back to the map</button></div><div id="fl" class="lab"></div></section>
+  ${w?`<section class="panel"><h3>Your wonder</h3><div class="note">${esc(w.text)}</div><p class="muted">${CH[cur].next}</p></section>`:""}
+  <section class="panel"><h3>Your lab notes</h3>${Object.entries(P.notes).filter(([k,v])=>v&&k[0]!=="s").map(([k,v])=>`<div class="note"><b>Q${+k+1}:</b> ${esc(v)}</div>`).join("")||`<p class="muted">No notes this time.</p>`}</section>`;
+ Lab($("fl"),{tools:TW,maxW:1,preset:GOOD,auto:true,quiet:true});
+ $("back").onclick=home;scrollTo(0,0);
+}
+
+$("home-link").onclick=home;
+$("snd").onclick=()=>{S.sound=!S.sound;save();stats();sfx("tap")};
+$("home-link").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();home()}};
+home();
+}
+</script>
+</body>
+</html>
