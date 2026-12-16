@@ -3,6 +3,11 @@
 Newest first. Each release says what's new for him, what we're testing, and what's not there yet.
 A release is `dev` merged into `main`; see "Preview and releases" in the README.
 
+## Unreleased
+
+**Behind the scenes**
+- The code is restructured to be easy to read: each step is split into its layout, its look, its picture cards and its story, the shared toolkit is five small files with one job each, names are spelled out, and comments explain why. Nothing changes for him: a scripted play-through of every step gives the same screens and the same saved progress before and after. Type checking runs on every pull request, with no build step. See "How the code is organised" in the README.
+
 ## v0.2 · Sketchbook look, remembered guesses, and the marble run · 2026-12-16
 
 **What's new for him**

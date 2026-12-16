@@ -1,0 +1,22 @@
+# Type-checks the lab's JavaScript on every pull request and push.
+# There is no build: the browser runs the .js files as they are. This only
+# reads the JSDoc type comments (see jsconfig.json) and fails if a type is wrong.
+name: Check types
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check types
+        run: npx --yes -p typescript@5 tsc -p jsconfig.json

@@ -1,181 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The marble run</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sketch.css">
-<style>
-#stage .hint{font-family:"Patrick Hand",system-ui,sans-serif;font-size:17px;z-index:1}
-#lens .blk i{animation:none}
-#lens .row{grid-template-columns:120px 1fr}
-.blk b.more{grid-column:auto;font:400 12px/1 system-ui;color:var(--faint);align-self:center;white-space:nowrap}
-</style>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The marble run</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../shared/sketch.css" />
+    <link rel="stylesheet" href="style.css" />
 
-<link rel="stylesheet" href="../shared/lab.css">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../shared/icon.svg">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-</head>
-<body>
-<header><a class="lab-home" href="../" aria-label="Back to all steps"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div><div class="eyebrow">Spark lab · Step 4</div><h1>The marble run</h1></div><button class="quiet" id="gchip" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>My guesses</span></button><button id="breset" class="quiet" style="margin-left:0" aria-label="Start over"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Start over</button></header>
-<main>
-<div id="volt"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8683a"/><stop offset="1" stop-color="#c4441a"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#vg)"/><path d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
-<div id="say" aria-live="polite"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><p id="sayt"></p><span id="sayb"></span></div></div>
-<div id="stage" class="glass"><svg id="sv" viewBox="0 -30 640 430" role="img" aria-label="A loop of marble track with a lift, a crank and a bumpy patch"></svg><span class="hint">Tap Crank to turn the handle. Tap again to stop.</span><div id="tools" role="toolbar"><button id="bcrank"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M10 14l7-7"/><circle cx="18" cy="6" r="2"/></svg><span>Crank</span></button><button id="bfeel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"/></svg>Feel bumps</button><button id="blens" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1"/></svg>Energy lens</button></div></div>
-<aside>
-<div class="box glass" id="lens" hidden><h2>Energy lens</h2>
-<div class="row"><b>you cranked in</b><span class="blk" id="lc"></span></div>
-<div class="row"><b>riding on marbles</b><span class="blk" id="lr"></span></div>
-<div class="row"><b>warmth at the bumps</b><span class="blk" id="lw"></span></div>
-<div class="lab">Blocks in all: <b id="ltot"></b>. The blocks are just our way of counting go-power.</div>
-</div>
-<div class="box glass" id="disc" hidden><h2>More to discover</h2><div id="discl"></div><button id="discall" class="quiet" hidden style="margin:4px 0 0 -8px;padding:4px 8px;min-height:32px;font-size:14px">See all</button></div>
-<div id="chips"></div>
-</aside>
-</main>
-<div class="box" id="ask" hidden role="dialog" aria-label="Make a guess"><h2 id="askq"></h2><div class="cards" id="askc"></div></div>
-<script src="../shared/sketch.js"></script>
-<script>
-{
-const E='#3d7fd6',GOLD='#f2b740',WARM='#ef5b3a',N=12,R=9,GAP=21;
-const ib='stroke="currentColor" stroke-width="2"';
-const mb=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="${E}" ${ib}/>`;
-Object.assign(ICON,{
- upround:`<path d="M10 40V8h40v30H14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><path d="M10 14l-4 6h8z" fill="currentColor"/>${mb(10,30)}${mb(30,8)}${mb(50,24)}`,
- uponly:`<path d="M14 40V6" stroke="currentColor" stroke-width="2"/><path d="M14 4l-5 7h10z" fill="currentColor"/>${mb(14,18)}${mb(14,32)}`,
- nothing:`<path d="M6 38h52" stroke="currentColor" stroke-width="2.4"/>${mb(18,32)}${mb(30,32)}${mb(42,32)}`,
- unsure:'<text x="32" y="34" text-anchor="middle" font-size="32" font-family="Patrick Hand, cursive" fill="currentColor">?</text>',
- forever:`<path d="M12 22a20 12 0 1 0 40 0a20 12 0 1 0-40 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M52 18l2 6-6-1" fill="none" stroke="currentColor" stroke-width="2"/>${mb(32,10)}`,
- stop:`<path d="M6 38h52" stroke="currentColor" stroke-width="2.4"/>${mb(40,32)}${mb(51,32)}<path d="M14 30h12M10 24h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>`,
- vanish:`<circle cx="32" cy="22" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M46 8l5-4M48 22h7M46 36l5 4M18 8l-5-4M16 22H9M18 36l-5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
- rub:`<path d="M6 34q5-8 10 0t10 0 10 0 10 0 10 0" fill="none" stroke="currentColor" stroke-width="2.4"/>${mb(30,24)}<path d="M20 16q3-4 0-8M40 16q3-4 0-8" stroke="${WARM}" stroke-width="2" fill="none"/>`,
- crank:`<circle cx="26" cy="26" r="12" fill="none" ${ib}/><path d="M26 26l10-10" ${ib}/><circle cx="38" cy="14" r="4" fill="${GOLD}" ${ib}/>`,
- air:'<path d="M8 14h30a6 6 0 1 0-6-6M8 24h42a6 6 0 1 1-6 6M8 34h22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
- same12:`<text x="32" y="30" text-anchor="middle" font-size="22" font-family="Patrick Hand, cursive" fill="currentColor">12</text>${mb(12,36)}${mb(52,36)}`,
- fewer:`${mb(22,22)}${mb(36,22)}<g fill="none" ${ib} stroke-dasharray="2 2"><circle cx="50" cy="22" r="5"/></g>`,
- more:`${mb(12,22)}${mb(24,22)}${mb(36,22)}${mb(48,22)}<path d="M56 16v12M50 22h12" ${ib}/>`,
- marbles:`${mb(20,22)}${mb(32,22)}${mb(44,22)}`,
- crankpower:`<circle cx="22" cy="24" r="10" fill="none" ${ib}/><path d="M22 24l8-8" ${ib}/><rect x="40" y="16" width="14" height="14" fill="${GOLD}" ${ib}/>`,
- none:'<circle cx="32" cy="22" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M23 31l18-18" stroke="currentColor" stroke-width="2.4"/>',
- drop:`<path d="M6 36q5-8 10 0t10 0 10 0 10 0 10 0" fill="none" stroke="currentColor" stroke-width="2.4"/>${mb(44,22)}<rect x="22" y="22" width="9" height="9" fill="${GOLD}" ${ib}/>`,
- keep:`${mb(30,28)}<rect x="25" y="8" width="10" height="10" fill="${GOLD}" ${ib}/><path d="M12 28a18 18 0 0 1 36 0" fill="none" stroke="currentColor" stroke-dasharray="3 3"/>`
-});
-// the loop: up the lift on the left, gently downhill along the top, down the right, back along the bottom over the bumps
-const PTS=[[90,340],[90,60],[540,100],[580,140],[580,290],[540,320],[90,340]];
-const SEG=[];let P=0;for(let i=0;i<PTS.length-1;i++){const[a,b]=[PTS[i],PTS[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push([a,b,P,l]);P+=l}
-const LIFT=SEG[0][3],BUMP=[SEG[5][2]+90,SEG[5][2]+260],BUMPMID=(BUMP[0]+BUMP[1])/2;
-const mod=s=>((s%P)+P)%P;
-function pt(s){s=mod(s);for(const[a,b,s0,l] of SEG)if(s<=s0+l){const u=(s-s0)/l;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}return PTS[0]}
-function off(s,d){const[x,y]=pt(s),[x2,y2]=pt(s+1);let nx=-(y2-y),ny=x2-x;const m=Math.hypot(nx,ny)||1;nx/=m;ny/=m;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}if(mod(s)<LIFT){nx=1;ny=0}return[x+nx*d,y+ny*d]}
-let S,M=[],mG,crankG,chain,heatG,tag,tagT,lastT=performance.now(),lastDraw=0,stillT=0;
-keep(()=>S,['asked','counted','lensUnlocked','lensDone','finished']);
-function reset(){S={cranking:false,crankIn:0,warmth:0,lens:false,asked:{},counted:false,lensUnlocked:false,lensDone:false,finished:false,stopped:true};restore(S);
- M=[];for(let i=0;i<N;i++)M.push({s:mod(-i*GAP-1),carry:false});
- build();setLens();$('bcrank').classList.remove('on');$('blens').disabled=!S.lensUnlocked;$('lens').hidden=true;$('blens').classList.remove('on');
- say("Here's a marble run. All the marbles are waiting at the bottom. Tap Crank to turn the handle.")}
-function build(){sv.innerHTML='';sketchDefs();
- el('rect',{x:-20,y:-40,width:680,height:460,fill:'var(--paper)'});el('rect',{x:-20,y:-40,width:680,height:460,fill:'url(#ruled)'});el('line',{x1:34,y1:-40,x2:34,y2:420,stroke:'var(--margin)','stroke-width':1.2});
- const d='M'+PTS.map(p=>p.join(' ')).join(' L')+'Z';const tg=el('g',{filter:'url(#wob)'});
- // the track: two rails
- for(const k of [-R-3,R+3]){const ps=[];for(let s=LIFT;s<=P;s+=6)ps.push(off(s,k));el('path',{d:'M'+ps.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L'),fill:'none',stroke:INK,'stroke-width':2.6,'stroke-linejoin':'round'},tg)}
- // the lift: a frame with a moving chain
- el('rect',{x:70,y:48,width:40,height:300,rx:6,fill:'var(--paper)',stroke:INK,'stroke-width':2.6},tg);
- el('rect',{x:70,y:48,width:40,height:300,rx:6,fill:'url(#tone2)',opacity:.3},tg);
- chain=el('line',{x1:90,y1:344,x2:90,y2:52,stroke:INK,'stroke-width':2,'stroke-dasharray':'6 8',opacity:.55});
- // bumps along the bottom
- const bp=[];for(let s=BUMP[0];s<=BUMP[1];s+=3){const k=Math.sin((s-BUMP[0])/170*Math.PI*8)*-4;bp.push(off(s,R+3+Math.max(0,k)))}
- el('path',{d:'M'+bp.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L'),fill:'none',stroke:INK,'stroke-width':3.2,'stroke-linejoin':'round'},tg);
- const[bx,by]=pt(BUMPMID);inkTxt(bx,by+46,'bumpy patch',{'font-size':18,fill:'var(--soft)'});
- // the crank
- crankG=el('g',{filter:'url(#wob)',transform:'translate(90 372)'});el('circle',{r:17,fill:'#f3e6c8',stroke:INK,'stroke-width':2.6},crankG);
- S.handle=el('g',{},crankG);el('line',{x1:0,y1:0,x2:0,y2:-26,stroke:INK,'stroke-width':4,'stroke-linecap':'round'},S.handle);el('circle',{cx:0,cy:-28,r:6,fill:'var(--accbg)',stroke:INK,'stroke-width':2},S.handle);
- inkTxt(130,384,'crank',{'font-size':18,fill:'var(--soft)','text-anchor':'start'});
- inkTxt(90,30,'lift',{'font-size':18,fill:'var(--soft)'});
- heatG=el('g',{});
- mG=el('g',{});for(const m of M){m.g=el('g',{},mG);el('circle',{r:R,fill:E},m.g);el('circle',{cx:2,cy:2,r:R-1,fill:'url(#tone)',opacity:.4},m.g);el('circle',{r:R,fill:'none',stroke:INK,'stroke-width':2},m.g);el('path',{d:'M-4 -3q1-3 4-4',fill:'none',stroke:'#fff','stroke-width':2,'stroke-linecap':'round'},m.g);
-  m.b=el('rect',{x:-5,y:-R-13,width:10,height:10,fill:GOLD,stroke:INK,'stroke-width':1.6,opacity:0},m.g)}
- tag=el('g',{opacity:0});el('rect',{x:bx-70,y:by-90,width:140,height:32,rx:16,fill:'var(--card2)',stroke:INK,'stroke-width':2},tag);S.tagT=inkTxt(bx,by-68,'',{'font-size':19},tag);
- fxG=el('g',{'pointer-events':'none'});draw();
-}
-function speedAt(s){s=mod(s);if(s<LIFT)return S.cranking?95:0;if(s>=BUMP[0]&&s<=BUMP[1])return 90;return 220}
-function step(dt){let moving=false;
- const order=M.slice().sort((a,b)=>b.s-a.s);
- for(let it=0;it<2;it++)for(const m of order){const want=speedAt(m.s)*dt;if(!want)continue;
-  let gapAhead=1e9;for(const o of M){if(o===m)continue;const g=mod(o.s-m.s);if(g>0&&g<gapAhead)gapAhead=g}
-  const mv=Math.max(0,Math.min(want/2,gapAhead-GAP));if(mv<=0)continue;
-  // a marble at the bottom only enters the lift while the crank turns
-  const ns=m.s+mv;if(!S.cranking&&m.s<P&&ns>=P&&mod(ns)<LIFT){m.s=P-0.01;continue}
-  const before=mod(m.s);m.s=mod(ns);moving=true;
-  if(before<LIFT&&m.s>=LIFT){m.carry=true;S.crankIn++;setLens()}
-  if(m.carry&&before<BUMPMID&&m.s>=BUMPMID){m.carry=false;S.warmth++;warmPuff(m.s);setLens();if(S.warmth===1&&!S.asked.felt)S.hintDue=1}}
- return moving}
-function warmPuff(s){const[x,y]=off(s,R+8),g=el('path',{d:`M${x} ${y} q5 -7 0 -14 q-5 -7 0 -14`,fill:'none',stroke:WARM,'stroke-width':2.4,'stroke-linecap':'round'},heatG);
- const t0=performance.now();(function k(n){const u=Math.min(1,Math.floor((n-t0)/FPS2)*FPS2/900);g.setAttribute('transform',`translate(0 ${-u*14})`);g.setAttribute('opacity',1-u);if(u<1)requestAnimationFrame(k);else g.remove()})(t0)}
-function draw(){for(const m of M){const[x,y]=pt(m.s);m.g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);m.b.setAttribute('opacity',S.lens&&m.carry?1:0)}}
-let ang=0;
-function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
- const moving=step(dt);if(S.cranking){ang+=dt*240;chain.setAttribute('stroke-dashoffset',(-ang/3).toFixed(1))}
- if(now-lastDraw>=FPS2){lastDraw=now;draw();S.handle.setAttribute('transform',`rotate(${Math.round(ang/30)*30})`)}
- if(S.hintDue&&!busy){S.hintDue=0;if(!S.asked.felt)say("They're rolling over the bumpy patch now. Tap Feel bumps.")}
- if(!S.cranking&&!S.stopped){if(!moving){stillT+=dt;if(stillT>.6)allStopped()}else stillT=0}
- requestAnimationFrame(loop)}
-function setLens(){const rid=M.filter(m=>m.carry).length;setRow('lc',S.crankIn,GOLD);setRow('lr',rid,GOLD);setRow('lw',S.warmth,WARM);$('ltot').textContent=S.crankIn}
-function setRow(id,n,col){const r=$(id),cap=20;let em=r.querySelector('em');const is=r.getElementsByTagName('i');const k=Math.min(n,cap);
- while(is.length>k)is[is.length-1].remove();while(is.length<k){const i=document.createElement('i');i.style.background=col;r.insertBefore(i,r.querySelector('b'))}
- let more=r.querySelector('b');if(n>cap){if(!more){more=document.createElement('b');more.className='more';r.appendChild(more)}more.textContent='+'+(n-cap)}else if(more)more.remove();
- if(!n&&!em){em=document.createElement('em');em.textContent='none';r.appendChild(em)}else if(n&&em)em.remove()}
-function crank(){if(busy)return nudge();
- if(!S.cranking){const go=()=>{S.cranking=true;S.stopped=false;$('bcrank').classList.add('on');sfx(150,350,'CRANK!',-8,26);
-   if(!S.asked.feelHint){S.asked.feelHint=1;say("Crank, crank, crank… Watch where the marbles go.")}
-   else say("Cranking again.")};
-  if(!S.asked.p1){S.asked.p1=1;return ask("What will the marbles do when you turn the crank?",[['upround','go up, then roll round'],['uponly','just go up'],['nothing','nothing'],['unsure','not sure']],'Turned the crank',go)}
-  return go()}
- const stop=()=>{S.cranking=false;stillT=0;$('bcrank').classList.remove('on');say("You've stopped cranking. Watch.")};
- if(!S.asked.p2){S.asked.p2=1;return ask("If you stop cranking, what will the marbles do?",[['forever','keep rolling forever'],['stop','slow down and stop'],['vanish','disappear'],['unsure','not sure']],'Stopped cranking',stop)}
- stop()}
-function allStopped(){S.stopped=true;
- if(!S.counted)say("They've all stopped, at the bottom of the lift.",[['Count the marbles',count,1]]);
- else say("All stopped again. Feel the bumps, or crank some more.")}
-function count(){if(busy)return nudge();
- think("Count them.","How many marbles are there now?",[
-  ['same12','12, same as before',"There are 12, same as at the start."],['fewer','fewer than before',"Count once more, one by one. There are 12, same as at the start."],['more','more than before',"Count once more, one by one. There are 12, same as at the start."],['unsure','not sure',"Count them one by one. There are 12, same as at the start."]],'How many marbles?',()=>{S.counted=true;
-  think("None of the marbles got used up.","So what did get used up?",[
-   ['marbles','the marbles',"Count again: still 12! "+lensHint("Try the energy lens and watch what each marble carries."),lensBtn()],
-   ['crankpower','your cranking go-power',"Ooh. "+lensHint("Try the energy lens and watch where it goes."),lensBtn()],
-   ['none','nothing',"Hmm! Then where did the warmth at the bumps come from? "+lensHint("Try the energy lens."),lensBtn()],
-   ['unsure','not sure yet',lensHint("Try the energy lens and watch a marble go round."),lensBtn()]],'What got used up?',()=>{unlockLens();if(S.lensDone)finish()})})}
-function lensBtn(){return S.lensDone?[]:[['Show me the energy lens',()=>lensOn(true),1]]}
-function lensHint(t){return S.lensDone?"Look at the energy lens: blocks you cranked in, and warmth at the bumps.":t}
-function unlockLens(){S.lensUnlocked=true;$('blens').disabled=false}
-function feel(){if(busy)return nudge();
- const w=S.warmth;S.tagT.textContent=w===0?'cool':w<6?'a bit warm':w<15?'warm':'really warm';tag.setAttribute('opacity',1);clearTimeout(tagT);tagT=setTimeout(()=>tag.setAttribute('opacity',0),3500);
- if(!w)return say("Still cool. Crank for a while first.");
- if(!S.asked.felt){S.asked.felt=1;queueAside('coaster','Real world',"Roller coasters do this! A chain lift hauls the cars up the first hill. After that they just roll, and at the end the brakes turn what's left into warmth.");
-  return think("The bumps are getting warm!","Where's that warmth coming from?",[
-   ['rub','marbles rubbing on the bumps',"Try this: stop cranking, wait, then feel again. Does it keep getting warmer?"],
-   ['crank','your cranking',"Hmm! Stop cranking, wait, then feel again. Does it keep getting warmer?"],
-   ['air','the air',"Try stopping the crank, wait, then feel again."],
-   ['unsure','not sure yet',"Try stopping the crank, wait, then feel again."]],'Where does the warmth at the bumps come from?',()=>{if(!S.lensUnlocked){unlockLens();say("Want to see the go-power? Here's the energy lens from the ramp.",lensBtn())}})}
- say(S.cranking?`${S.tagT.textContent[0].toUpperCase()+S.tagT.textContent.slice(1)}. Still cranking, still warming.`:`${S.tagT.textContent[0].toUpperCase()+S.tagT.textContent.slice(1)}. Not getting any warmer now you've stopped.`)}
-function lensOn(v){if(!S.lensUnlocked)return;S.lens=v===undefined?!S.lens:v;$('lens').hidden=!S.lens;$('blens').classList.toggle('on',S.lens);draw();setLens();
- if(S.lens&&!S.lensDone){say(S.cranking?"Each marble picks up a go-power block at the top of the lift. Watch one go round.":"Each marble picks up a go-power block at the top of the lift. Crank, and watch one go round.");
-  const ask2=()=>{if(busy||!S.cranking||!M.some(m=>m.carry&&mod(m.s)<BUMPMID-120))return setTimeout(ask2,800);if(S.lensDone)return;S.lensDone=true;
-   think("Follow one marble.","What happens to its yellow block?",[
-    ['drop','it drops it at the bumps',"Keep watching. Then compare: blocks you cranked in, and warmth at the bumps plus the ones still riding."],
-    ['keep','it keeps it forever',"Watch one closely as it rolls over the bumpy patch."],
-    ['vanish','it just vanishes',"Watch the warmth row on the energy lens as a marble crosses the bumps."],
-    ['unsure','not sure yet',"Watch one closely as it rolls over the bumpy patch."]],'What happens to the block?',()=>{if(S.counted)finish();else later(3500,()=>{if(!busy&&S.cranking)say("Now try this: stop cranking and watch.")})})};setTimeout(ask2,5000)}}
-function finish(){if(S.finished)return;queueAside('wheel','Back in time · about 2,000 years ago',"People built water wheels by rivers. Water from high up flows down and turns the wheel, and the wheel grinds grain. Go-power stored up high, carried by something that moves, used somewhere else.");
- const go=()=>{if(busy)return setTimeout(go,600);S.finished=true;say("Hold on to this picture: a lift, things going round and never used up, and warmth where they rub. The next step looks a lot like it.",[['Next step',()=>{location.href='../glow/'},1]])};setTimeout(go,4000)}
-$('bcrank').onclick=crank;$('bfeel').onclick=feel;$('blens').onclick=()=>lensOn();
-$('breset').onclick=()=>confirmReset(()=>{clearLog();reset()});
-reset();requestAnimationFrame(loop);
-}
-</script>
-<script src="../shared/lab.js" data-step="marble-run"></script>
-</body>
+    <link rel="stylesheet" href="../shared/lab.css" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../shared/icon.svg" />
+    <link rel="apple-touch-icon" href="../shared/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <header>
+      <a class="lab-home" href="../" aria-label="Back to all steps">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+      <div>
+        <div class="eyebrow">Spark lab · Step 4</div>
+        <h1>The marble run</h1>
+      </div>
+      <button class="quiet" id="gchip" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>My guesses</span>
+      </button>
+      <button id="breset" class="quiet" style="margin-left: 0" aria-label="Start over">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Start over
+      </button>
+    </header>
+    <main>
+      <div id="volt">
+        <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt">
+          <defs>
+            <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8683a" />
+              <stop offset="1" stop-color="#c4441a" />
+            </linearGradient>
+          </defs>
+          <circle cx="22" cy="22" r="21" fill="url(#vg)" />
+          <path
+            d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z"
+            fill="#fff"
+            stroke="#fff"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div id="say" aria-live="polite">
+          <span class="dots" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <p id="sayt"></p>
+          <span id="sayb"></span>
+        </div>
+      </div>
+      <div id="stage" class="glass">
+        <svg
+          id="sv"
+          viewBox="0 -30 640 430"
+          role="img"
+          aria-label="A loop of marble track with a lift, a crank and a bumpy patch"
+        ></svg>
+        <span class="hint">Tap Crank to turn the handle. Tap again to stop.</span>
+        <div id="tools" role="toolbar">
+          <button id="bcrank">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="10" cy="14" r="6" />
+              <path d="M10 14l7-7" />
+              <circle cx="18" cy="6" r="2" />
+            </svg>
+            <span>Crank</span>
+          </button>
+          <button id="bfeel">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"
+              />
+            </svg>
+            Feel bumps
+          </button>
+          <button id="blens" disabled>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1" />
+            </svg>
+            Energy lens
+          </button>
+        </div>
+      </div>
+      <aside>
+        <div class="box glass" id="lens" hidden>
+          <h2>Energy lens</h2>
+          <div class="row">
+            <b>you cranked in</b>
+            <span class="blk" id="lc"></span>
+          </div>
+          <div class="row">
+            <b>riding on marbles</b>
+            <span class="blk" id="lr"></span>
+          </div>
+          <div class="row">
+            <b>warmth at the bumps</b>
+            <span class="blk" id="lw"></span>
+          </div>
+          <div class="lab">
+            Blocks in all:
+            <b id="ltot"></b>
+            . The blocks are just our way of counting go-power.
+          </div>
+        </div>
+        <div class="box glass" id="disc" hidden>
+          <h2>More to discover</h2>
+          <div id="discl"></div>
+          <button
+            id="discall"
+            class="quiet"
+            hidden
+            style="margin: 4px 0 0 -8px; padding: 4px 8px; min-height: 32px; font-size: 14px"
+          >
+            See all
+          </button>
+        </div>
+        <div id="chips"></div>
+      </aside>
+    </main>
+    <div class="box" id="ask" hidden role="dialog" aria-label="Make a guess">
+      <h2 id="askq"></h2>
+      <div class="cards" id="askc"></div>
+    </div>
+    <script src="../shared/kit/drawing.js"></script>
+    <script src="../shared/kit/sketchbook.js"></script>
+    <script src="../shared/kit/volt.js"></script>
+    <script src="../shared/kit/notebook.js"></script>
+    <script src="../shared/kit/memory.js"></script>
+    <script src="icons.js"></script>
+    <script src="step.js"></script>
+    <script src="../shared/lab.js" data-step="marble-run"></script>
+  </body>
 </html>

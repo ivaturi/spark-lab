@@ -1,309 +1,217 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What's moving?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sketch.css">
-<style>
-#stage .hint{font-family:"Patrick Hand",system-ui,sans-serif;font-size:17px;z-index:1}
-</style>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What's moving?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../shared/sketch.css" />
+    <link rel="stylesheet" href="style.css" />
 
-<link rel="stylesheet" href="../shared/lab.css">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../shared/icon.svg">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-</head>
-<body>
-<header><a class="lab-home" href="../" aria-label="Back to all steps"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div><div class="eyebrow">Spark lab · Step 3</div><h1>What's moving?</h1></div><button class="quiet" id="gchip" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>My guesses</span></button><button id="breset" class="quiet" style="margin-left:0" aria-label="Start over"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Start over</button></header>
-<main>
-<div id="volt"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8683a"/><stop offset="1" stop-color="#c4441a"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#vg)"/><path d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
-<div id="say" aria-live="polite"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><p id="sayt"></p><span id="sayb"></span></div></div>
-<div id="stage" class="glass"><svg id="sv" viewBox="0 -10 640 400" role="img" aria-label="A loop of wire with a battery and a bulb"></svg><span class="hint">Tap the wire to cut it. Tap a gap to close it.</span><div id="tools" role="toolbar"><button id="bx"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/></svg>X-ray</button><button id="bf"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>Flip battery</button><button id="bm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="7" height="6" rx="1.5"/><rect x="14" y="9" width="7" height="6" rx="1.5"/><path d="M10 12h4"/></svg>Swap a piece</button><button id="bc"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/></svg>Cut wire</button><button id="bn" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5M12 17h.01"/></svg>What are the dots?</button></div></div>
-<aside>
-<div class="box glass" id="model" hidden><h2>Our model, not the real thing</h2><p id="modelp" style="margin:0;font-size:15px;line-height:1.5"></p></div>
-<div class="box glass" id="disc" hidden><h2>More to discover</h2><div id="discl"></div><button id="discall" class="quiet" hidden style="margin:4px 0 0 -8px;padding:4px 8px;min-height:32px;font-size:14px">See all</button></div>
-<div id="chips"></div>
-</aside>
-</main>
-<div class="box" id="ask" hidden role="dialog" aria-label="Make a guess"><h2 id="askq"></h2><div class="cards" id="askc"></div></div>
-<script src="../shared/sketch.js"></script>
-<script>
-{
-const X0=70,X1=570,Y0=80,Y1=320,P=1480,SP=14;
-const BAT=[1170,1290],BULB=[462,518],SLOT=[80,160];
-const E='#3d7fd6',Y='#f6c945';
-const MATS={wire:{n:'wire',k:1,c:1},coin:{n:'coin',k:1,c:1},pencil:{n:'pencil lead',k:.4,c:1},eraser:{n:'eraser',k:0,c:0}};
-const ib='stroke="currentColor" stroke-width="2"';
-Object.assign(ICON,{
- wire:'<path d="M8 30 Q32 4 56 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M8 30 Q32 4 56 30" fill="none" stroke="#c98a5a" stroke-width="3" stroke-linecap="round"/>',
- coin:`<circle cx="32" cy="22" r="15" fill="#e2c26b" ${ib}/><circle cx="32" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/>`,
- pencil:`<path d="M6 17h44l8 5-8 5H6z" fill="#f2c94c" ${ib} stroke-linejoin="round"/><path d="M50 17v10" ${ib}/><path d="M55 20l3 2-3 2" fill="#444"/>`,
- eraser:`<rect x="12" y="10" width="40" height="24" rx="5" fill="#f2a6b8" ${ib}/><path d="M24 10v24" ${ib} opacity=".5"/>`,
- back:'<path d="M40 10L26 22l14 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
- rush:`<rect x="4" y="24" width="18" height="14" rx="3" fill="#f3e6c8" ${ib}/><circle cx="32" cy="30" r="4" fill="${E}" ${ib}/><circle cx="44" cy="23" r="4" fill="${E}" ${ib}/><circle cx="56" cy="16" r="4" fill="${E}" ${ib}/>`,
- round:`<rect x="10" y="7" width="44" height="30" rx="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="6 4"/><path d="M42 7l-7-5v10z" fill="currentColor"/><circle cx="10" cy="22" r="4" fill="${E}" ${ib}/><circle cx="54" cy="22" r="4" fill="${E}" ${ib}/>`,
- still:`<g fill="${E}" ${ib}><circle cx="12" cy="22" r="4"/><circle cx="24" cy="22" r="4"/><circle cx="36" cy="22" r="4"/><circle cx="48" cy="22" r="4"/></g>`,
- half:`<g fill="${E}" ${ib}><circle cx="10" cy="22" r="4"/><circle cx="22" cy="22" r="4"/></g><path d="M30 12v20" stroke="#e2602a" stroke-width="3"/><g fill="none" ${ib}><circle cx="40" cy="22" r="4"/><circle cx="52" cy="22" r="4"/></g>`,
- go:`<g fill="${E}" ${ib}><circle cx="12" cy="22" r="4"/><circle cx="26" cy="22" r="4"/><circle cx="40" cy="22" r="4"/></g><path d="M48 22h10m-5-5l5 5-5 5" stroke="currentColor" stroke-width="2.6" fill="none"/>`,
- on:`<path d="M32 4v4M18 10l3 3M46 10l-3 3M12 22h4M48 22h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="24" r="10" fill="${Y}" ${ib}/>`,
- off:'<circle cx="32" cy="22" r="10" fill="none" stroke="currentColor" stroke-width="2"/>',
- yes:'<path d="M18 22l9 9 18-18" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>',
- no:'<path d="M20 10l24 24M44 10L20 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
- unsure:'<text x="32" y="34" text-anchor="middle" font-size="32" font-family="Patrick Hand, cursive" fill="currentColor">?</text>',
- nearbat:`<rect x="4" y="24" width="20" height="14" rx="3" fill="#f3e6c8" ${ib}/><circle cx="30" cy="31" r="4" fill="${E}" ${ib}/><path d="M36 31h4" ${ib}/><g fill="none" ${ib}><circle cx="48" cy="31" r="4"/><circle cx="58" cy="31" r="3"/></g>`,
- allmove:`<rect x="8" y="6" width="48" height="32" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><g fill="${E}" ${ib}><circle cx="8" cy="22" r="4"/><circle cx="32" cy="6" r="4"/><circle cx="56" cy="22" r="4"/><circle cx="32" cy="38" r="4"/></g>`,
- tiny:`<g fill="${E}" ${ib}><circle cx="16" cy="14" r="3.5"/><circle cx="30" cy="28" r="3.5"/><circle cx="44" cy="14" r="3.5"/><circle cx="50" cy="32" r="3.5"/></g>`,
- zap:'<path d="M36 4L22 24h9l-4 16 15-22h-9z" fill="#f6c945" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
- dust:'<g fill="#b9b1a4" stroke="currentColor" stroke-width="1.4"><circle cx="18" cy="26" r="5"/><circle cx="32" cy="18" r="3"/><circle cx="44" cy="28" r="6"/></g>',
- push:`<g fill="${E}" ${ib}><circle cx="14" cy="22" r="5"/><circle cx="26" cy="22" r="5"/><circle cx="38" cy="22" r="5"/><circle cx="50" cy="22" r="5"/></g><path d="M4 22h4" ${ib}/>`,
- batoff:`<rect x="12" y="12" width="40" height="20" rx="5" fill="#f3e6c8" ${ib}/><path d="M22 22h20" stroke="currentColor" stroke-width="2.4"/>`,
- signal:`<rect x="4" y="16" width="20" height="14" rx="3" fill="#f3e6c8" ${ib}/><path d="M30 14q6 9 0 18M38 10q9 13 0 26M46 6q12 16 0 34" fill="none" ${ib}/>`,
- sameN:`<g fill="${E}" ${ib}><circle cx="10" cy="22" r="4"/><circle cx="20" cy="22" r="4"/></g><path d="M32 10v24" stroke="currentColor" stroke-dasharray="3 3"/><g fill="${E}" ${ib}><circle cx="44" cy="22" r="4"/><circle cx="54" cy="22" r="4"/></g>`,
- moreIn:`<g fill="${E}" ${ib}><circle cx="8" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><circle cx="8" cy="28" r="4"/><circle cx="18" cy="28" r="4"/></g><path d="M32 10v24" stroke="currentColor" stroke-dasharray="3 3"/><g fill="${E}" ${ib}><circle cx="50" cy="22" r="4"/></g>`,
- moreOut:`<g fill="${E}" ${ib}><circle cx="14" cy="22" r="4"/></g><path d="M32 10v24" stroke="currentColor" stroke-dasharray="3 3"/><g fill="${E}" ${ib}><circle cx="46" cy="16" r="4"/><circle cx="56" cy="16" r="4"/><circle cx="46" cy="28" r="4"/><circle cx="56" cy="28" r="4"/></g>`,
- backwards:`<g fill="${E}" ${ib}><circle cx="40" cy="22" r="4"/><circle cx="52" cy="22" r="4"/></g><path d="M30 22H8m5-5l-5 5 5 5" stroke="currentColor" stroke-width="2.6" fill="none"/>`,
- same:`<g fill="${E}" ${ib}><circle cx="14" cy="22" r="4"/><circle cx="26" cy="22" r="4"/><circle cx="38" cy="22" r="4"/><circle cx="50" cy="22" r="4"/></g>`,
- faster:`<g fill="${E}" ${ib}><circle cx="44" cy="22" r="5"/></g><path d="M8 16h22M4 22h28M8 28h22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
- fits:'<path d="M18 22l9 9 18-18" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>',
- nofit:`<circle cx="22" cy="22" r="12" fill="none" ${ib}/><rect x="36" y="12" width="20" height="20" fill="none" ${ib}/>`,
- metal:'<rect x="10" y="12" width="44" height="20" rx="3" fill="#cfd3d6" stroke="currentColor" stroke-width="2"/><path d="M16 18l8-4M28 26l12-8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
- plastic:'<path d="M20 8h24l-3 8v18a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6V16z" fill="#bfe3f2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
- paper:'<path d="M16 6h24l8 8v24H16z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M22 20h18M22 26h18M22 32h12" stroke="currentColor" stroke-width="1.4"/>',
- slow:`<g fill="${E}" ${ib}><circle cx="16" cy="22" r="4"/><circle cx="40" cy="22" r="4"/></g><path d="M50 16q6 6 0 12" fill="none" ${ib}/>`,
- usedup:`<g fill="${E}" ${ib}><circle cx="12" cy="22" r="4"/><circle cx="24" cy="22" r="4"/></g><g fill="none" ${ib} stroke-dasharray="2 2"><circle cx="40" cy="22" r="4"/><circle cx="52" cy="22" r="4"/></g>`,
- stuck:`<rect x="10" y="10" width="44" height="24" rx="5" fill="#f2a6b8" ${ib}/><g fill="#9a8f86" ${ib}><circle cx="22" cy="22" r="4"/><circle cx="42" cy="22" r="4"/></g>`,
- gap:'<path d="M6 22h18M40 22h18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="22" r="11" fill="none" stroke="#e2602a" stroke-width="2" stroke-dasharray="3 3"/>'
-});
-let S,countT;
-keep(()=>S,['named','cutDone','seenX','flowSeen','asked']);
-function reset(){
- clearTimeout(countT);
- S={named:false,gaps:[860],dir:-1,mat:'wire',xray:false,off:0,count:0,cutDone:false,seenX:false,flowSeen:false,flipSeen:false,asked:{}};restore(S);
- busy=false;document.body.classList.remove('asking');$('model').hidden=true;$('ask').hidden=true;
- $('bx').classList.remove('on');$('bn').hidden=!S.seenX||S.named;
- say("Here's a battery, a bulb and some wire, with a gap in it. Tap the gap to close it.");
- build();
-}
-const mod=s=>((s%P)+P)%P;
-function pt(s){s=mod(s);
- if(s<240)return[X0,Y1-s];
- if(s<740)return[X0+(s-240),Y0];
- if(s<980)return[X1,Y0+(s-740)];
- return[X1-(s-980),Y1];}
-function near(s){let best=0,bd=1e9;for(let t=0;t<P;t+=2){const[x,y]=pt(t),d=Math.hypot(x-s[0],y-s[1]);if(d<bd){bd=d;best=t}}return[best,bd]}
-const inR=(s,r)=>s>=r[0]&&s<=r[1];
-const inGap=s=>S.gaps.some(g=>Math.abs(mod(s-g+P/2)-P/2)<16);
-const current=()=>S.gaps.length?0:MATS[S.mat].k;
-let dots=[],trails=[],bulbFill,rays,cIn,cOut,arrows;
-function build(){
- sv.innerHTML='';sketchDefs();
- el('rect',{x:-20,y:-30,width:680,height:460,fill:'var(--paper)'});el('rect',{x:-20,y:-30,width:680,height:460,fill:'url(#ruled)'});el('line',{x1:34,y1:-30,x2:34,y2:430,stroke:'var(--margin)','stroke-width':1.2});
- const path=`M${X0} ${Y1} V${Y0} H${X1} V${Y1} Z`;
- const wg=el('g',{filter:'url(#wob)'});
- el('path',{d:path,fill:'none',stroke:INK,'stroke-width':15,'stroke-linejoin':'round'},wg);
- el('path',{d:path,fill:'none',stroke:'var(--paper)','stroke-width':10,'stroke-linejoin':'round'},wg);
- el('path',{d:path,fill:'none',stroke:'var(--copper)','stroke-width':3,'stroke-linejoin':'round',opacity:.6},wg);
- // the swap spot
- const[sx,sy1]=pt(SLOT[0]),[,sy2]=pt(SLOT[1]);const mg=el('g',{filter:'url(#wob)'});
- if(S.mat==='coin')for(let i=0;i<3;i++){el('circle',{cx:sx,cy:sy2+14+i*26,r:14,fill:'#e2c26b',stroke:INK,'stroke-width':2.4},mg);el('circle',{cx:sx,cy:sy2+14+i*26,r:8,fill:'none',stroke:INK,'stroke-width':1.2,opacity:.5},mg)}
- if(S.mat==='pencil'){el('rect',{x:sx-8,y:sy2,width:16,height:sy1-sy2,fill:'#f2c94c',stroke:INK,'stroke-width':2.4},mg);el('rect',{x:sx-8,y:sy2,width:16,height:sy1-sy2,fill:'url(#tone2)',opacity:.35},mg);el('line',{x1:sx,y1:sy2,x2:sx,y2:sy1,stroke:'#444','stroke-width':4},mg)}
- if(S.mat==='eraser'){el('rect',{x:sx-18,y:sy2,width:36,height:sy1-sy2,rx:6,fill:'#f2a6b8',stroke:INK,'stroke-width':2.4},mg);el('rect',{x:sx-18,y:sy2+40,width:36,height:sy1-sy2-40,fill:'url(#tone)',opacity:.3},mg)}
- if(S.mat==='wire'){el('rect',{x:sx-22,y:sy2-4,width:44,height:sy1-sy2+8,rx:10,fill:'none',stroke:INK,'stroke-width':1.6,'stroke-dasharray':'4 5',opacity:.6},mg);inkTxt(sx+56,(sy1+sy2)/2+6,'swap spot',{'font-size':18,fill:'var(--soft)'})}
- else inkTxt(sx+30,(sy1+sy2)/2+6,MATS[S.mat].n,{'font-size':19,'text-anchor':'start'});
- // gaps: two ends, and a dashed ring to tap
- for(const g of S.gaps){const[x,y]=pt(g),h=x===X0||x===X1;
-  el('rect',{x:h?x-16:x-13,y:h?y-13:y-16,width:h?32:26,height:h?26:32,fill:'var(--paper)'});
-  for(const q of [-1,1])el('circle',{cx:h?x:x+q*13,cy:h?y+q*13:y,r:6,fill:'var(--copper)',stroke:INK,'stroke-width':2});
-  el('circle',{cx:x,cy:y,r:26,fill:'none',stroke:'var(--acc)','stroke-width':2,'stroke-dasharray':'5 5'});
- }
- // dots, with little speed lines behind every third one
- const dg=el('g',{});dots=[];trails=[];
- for(let i=0;i<P/SP;i++){if(i%3===0)trails.push([i,el('line',{stroke:INK,'stroke-width':1.6,'stroke-linecap':'round',opacity:0},dg)]);dots.push(el('circle',{r:4.8,fill:E,stroke:INK,'stroke-width':1.4},dg))}
- // battery
- const[bl]=pt(BAT[1]),[brx]=pt(BAT[0]),bw=brx-bl,pos=S.dir<0?'L':'R';const bg=el('g',{filter:'url(#wob)'});
- el('rect',{x:bl,y:Y1-28,width:bw,height:56,rx:12,fill:'#f3e6c8'},bg);
- el('rect',{x:bl,y:Y1+4,width:bw,height:24,fill:'url(#tone)',opacity:.35},bg);
- const capX=pos==='R'?brx-26:bl;el('rect',{x:capX,y:Y1-28,width:26,height:56,fill:'var(--copper)'},bg);
- el('rect',{x:bl,y:Y1-28,width:bw,height:56,rx:12,fill:'none',stroke:INK,'stroke-width':2.8},bg);
- el('line',{x1:pos==='R'?brx-26:bl+26,y1:Y1-28,x2:pos==='R'?brx-26:bl+26,y2:Y1+28,stroke:INK,'stroke-width':2.2},bg);
- el('rect',{x:pos==='R'?brx:bl-8,y:Y1-9,width:8,height:18,rx:2,fill:'var(--copper)',stroke:INK,'stroke-width':2},bg);
- inkTxt(pos==='R'?brx-13:bl+13,Y1+8,'+',{'font-size':24});
- inkTxt(pos==='R'?bl+16:brx-16,Y1+7,'−',{'font-size':24});
- inkTxt((bl+brx)/2,Y1+58,'battery',{'font-size':18,fill:'var(--soft)'});
- // bulb
- const[bx]=pt(490);
- rays=el('g',{opacity:0});
- for(let i=0;i<14;i++){const a=-Math.PI+i/13*Math.PI,r0=44+(i%2)*6,r1=r0+16+(i%3)*6;el('line',{x1:bx+Math.cos(a)*r0,y1:Y0-50+Math.sin(a)*r0,x2:bx+Math.cos(a)*r1,y2:Y0-50+Math.sin(a)*r1,stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'},rays)}
- const ug=el('g',{filter:'url(#wob)'});
- el('rect',{x:bx-13,y:Y0-12,width:26,height:24,rx:3,fill:'#cfd3d6',stroke:INK,'stroke-width':2.2},ug);
- for(const yy of [-4,4])el('line',{x1:bx-12,y1:Y0+yy,x2:bx+12,y2:Y0+yy,stroke:INK,'stroke-width':1.4},ug);
- const bd=`M${bx-10} ${Y0-12} C${bx-14} ${Y0-24} ${bx-30} ${Y0-34} ${bx-30} ${Y0-56} A30 30 0 0 1 ${bx+30} ${Y0-56} C${bx+30} ${Y0-34} ${bx+14} ${Y0-24} ${bx+10} ${Y0-12} Z`;
- bulbFill=el('path',{d:bd,fill:'var(--card2)'},ug);
- el('path',{d:`M${bx-6} ${Y0-12} L${bx-6} ${Y0-44} q3 -8 6 0 q3 8 6 0 L${bx+6} ${Y0-12}`,fill:'none',stroke:INK,'stroke-width':1.8,'stroke-linejoin':'round'},ug);
- el('path',{d:bd,fill:'none',stroke:INK,'stroke-width':2.6},ug);
- el('path',{d:`M${bx-18} ${Y0-62} q2 -10 10 -14`,fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},ug);
- inkTxt(bx,Y0+36,'bulb',{'font-size':18,fill:'var(--soft)'});
- // counters
- const cg=el('g',{});
- cIn=cnt(cg,S.dir<0?bx+100:bx-100,'in');cOut=cnt(cg,S.dir<0?bx-100:bx+100,'out');
- arrows=el('g',{stroke:'var(--acc)','stroke-width':2.6,fill:'none',opacity:0,'stroke-linecap':'round',filter:'url(#wob)'});
- sv.querySelector('defs').insertAdjacentHTML('beforeend','<marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>');
- const A=S.dir<0?[`M${X1+36} 280 V130`,`M470 ${Y0-40} H385`,`M245 ${Y0-40} H150`,`M${X0-36} 130 V270`]:[`M${X1+36} 130 V280`,`M385 ${Y0-40} H470`,`M150 ${Y0-40} H245`,`M${X0-36} 270 V130`];
- for(const d of A)el('path',{d,'marker-end':'url(#ah)'},arrows);
- const hit=el('path',{d:path,fill:'none',stroke:'transparent','stroke-width':48,'pointer-events':'stroke',style:'cursor:pointer'});
- hit.addEventListener('click',tap);
- fxG=el('g',{'pointer-events':'none'});
- draw();
-}
-function cnt(g,x,l){const r=el('rect',{x:x-46,y:Y0+22,width:92,height:32,rx:16,fill:'var(--card2)',stroke:INK,'stroke-width':2,opacity:0},g);const t=inkTxt(x,Y0+45,'',{'font-size':19,fill:E,opacity:0},g);t.dataset.l=l;return[r,t]}
-let last=performance.now(),lastDraw=0,tick=0;
-function draw(){
- const I=current(),flowing=I>0&&!S.eraserStuck;
- for(let i=0;i<dots.length;i++){
-  const s=mod(i*SP+S.off);const d=dots[i];
-  const inSlot=inR(s,SLOT);
-  const hide=!S.xray||inGap(s)||inR(s,BAT);
-  if(hide){d.setAttribute('opacity',0);continue}
-  const j=Math.sin(tick*3+i*1.7)*1.1,k=Math.cos(tick*2.6+i*2.3)*1.1;
-  const[x,y]=pt(s);d.setAttribute('cx',x+j);d.setAttribute('cy',y+k);d.setAttribute('opacity',1);
-  d.setAttribute('fill',inSlot&&S.mat==='eraser'?'#9a8f86':E);
- }
- for(const[i,t] of trails){const s=mod(i*SP+S.off);if(!S.xray||!flowing||inGap(s)||inR(s,BAT)||inR(s,SLOT)){t.setAttribute('opacity',0);continue}
-  const[x,y]=pt(s),[x2,y2]=pt(s-S.dir*12);t.setAttribute('x1',x+(x2-x)*.55);t.setAttribute('y1',y+(y2-y)*.55);t.setAttribute('x2',x2);t.setAttribute('y2',y2);t.setAttribute('opacity',.7)}
- const b=I>0;bulbFill.setAttribute('fill',b?(I<1?'#fbe9a8':Y):'var(--card2)');rays.setAttribute('opacity',b?(I<1?.35:1):0);
- const show=b&&S.xray?1:0;arrows.setAttribute('opacity',show*.9);
- for(const c of [cIn,cOut]){c[0].setAttribute('opacity',show);c[1].setAttribute('opacity',show);c[1].textContent=c[1].dataset.l+': '+S.count}
-}
-// drawn on twos, like a cartoon
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tick+=dt;
- const I=current();if(I>0&&!S.eraserStuck){const v=34*I*S.dir*dt;S.off+=v;S.travel=(S.travel||0)+Math.abs(v);S.count=Math.floor(S.travel/SP)}
- if(now-lastDraw>=FPS2){lastDraw=now;draw()}requestAnimationFrame(loop)}
-function resetCount(){S.travel=0;S.count=0}
-const D=()=>S.named?'electrons':'dots';
-function countLater(){clearTimeout(countT);countT=setTimeout(()=>{if(!current()||!S.xray||S.asked.count)return;if(busy)return countLater();S.asked.count=1;
- say(`Count the ${D()} going into the bulb and the ones coming out. Watch the counters too.`,[['I counted!',counted,1]])},9000)}
-function counted(){think("Nice counting.","What did you notice?",[
- ['sameN','same number in and out',"Hmm! Keep watching a bit longer. Then try cutting the wire and see what the counters do."],
- ['moreIn','more go in than come out',"Watch the counters a bit longer and see if that stays true. Then try the pencil lead."],
- ['moreOut','more come out than go in',"Watch the counters a bit longer and see if that stays true."],
- ['unsure','not sure yet',"Take your time. Watch the two counters side by side."]],'Counting in and out of the bulb')}
-function modelText(){$('modelp').textContent=(S.named?"The dots stand for electrons, which are far too tiny to see.":"The dots stand for something real that's far too tiny to see.")+" In real wires they creep along slowly, but the wire is already packed with them, so the bulb lights straight away. It's like a tube full of marbles: push one in at one end, and one pops out the other end at once."}
-function showModel(){modelText();$('model').hidden=false;queueAside('snail','Real world',"In a real wire, electrons drift slower than a snail crawls. Yet the light comes on the instant you flick the switch. Does the marble idea explain that?");
- think("That's one idea, in the box on the side.","Does the marble idea fit what you saw?",[
-  ['fits','yes, it fits',"Keep testing it. Cut, close, flip and swap, and see if it still fits every time."],
-  ['nofit',"something doesn't fit","Ooh, scientists love that! Keep testing to find exactly where it breaks."],
-  ['unsure','not sure yet',"Try cutting and closing a few more times while you read it. See if it still fits."]],'Does the marble idea fit?')}
-function nameDots(){S.named=true;$('bn').hidden=true;say("Scientists call them electrons. They're far too tiny to see for real, so here they're drawn as dots.");modelText()}
-function xrayOn(){if(busy)return nudge();S.xray=!S.xray;$('bx').classList.toggle('on',S.xray);
- if(S.xray&&!S.seenX){S.seenX=true;$('bn').hidden=false;sfx(320,210,'X-RAY!',-4,34);
-  if(current()){think("Whoa, look at all those dots!","What do you think they're doing?",[
-   ['round','moving round the loop',"Watch closely. Then try cutting the wire somewhere and see what they do."],
-   ['rush','coming out of the battery',"Watch the dots up by the bulb, far from the battery. Then try cutting the wire."],
-   ['still','just sitting there',"Look again, really closely, at one dot. Then try cutting the wire."],
-   ['unsure','not sure yet',"Watch one dot for a bit. Then try cutting the wire and see what changes."]],'What are the dots doing?',countLater)}
-  else think("Whoa, look at all those dots! They're all through the wire.","What do you think they are?",[
-   ['tiny','tiny bits of the wire',"Keep that idea in your notebook. Now close the gap and watch what they do."],
-   ['zap','bits of electricity',"Keep that idea in your notebook. Now close the gap and watch what they do."],
-   ['dust','dust or dirt',"Hmm! Close the gap and watch what they do. Does dust do that?"],
-   ['unsure','not sure yet',"That's fine. Close the gap and watch what they do."]],'What are the dots?')}
- else if(S.xray)say(`X-ray's on. Look closely at the ${D()}.`);
- else say(`X-ray's off. The ${D()} are still in there, you just can't see them.`)}
-function closeGap(g){if(busy)return nudge();
- const rest=S.gaps.filter(x=>x!==g);const willFlow=!rest.length&&MATS[S.mat].k>0;
- const doIt=()=>{S.gaps=rest;resetCount();build();const[x,y]=pt(g);sfx(x+(x>320?-40:40),y-30,'CLICK',-6,26);
-  if(willFlow&&!S.flowSeen){S.flowSeen=true;queueAside('volta','Back in time · 1800',"Alessandro Volta stacked discs of two different metals with salty cardboard between them, and made the very first battery. For the first time, people could keep electricity flowing.");
-   if(S.xray)think("It lit up!",`Are only the ${D()} near the battery moving, or all of them?`,[
-    ['nearbat','only near the battery',`Look at the ${D()} up by the bulb, far from the battery. What are they doing?`],
-    ['allmove','all of them, all the way round',`Check the ${D()} on the far side, up by the bulb, to be sure.`],
-    ['unsure','not sure yet',`Watch the ${D()} up by the bulb for a bit.`]],'Which dots move?',countLater);
-   else say("It lit up! Want to see inside the wire?",[['Look inside with x-ray',xrayOn,1]])}
-  else if(willFlow)say("It's back on.");
-  else if(rest.length)say("Still off. There must be another gap. Can you find it?");
-  else if(!S.asked.eraser){S.asked.eraser=1;think("Hmm, still off, and there's no gap.","What's different about this loop?",[
-   ['eraser','the eraser is in it',"Try x-ray and look inside the eraser. Then swap in something else."],
-   ['gap',"there's a gap I can't see","Look really closely. Then try x-ray and look inside the eraser."],
-   ['unsure','not sure yet',"Try x-ray and look inside the eraser."]],"Why it's still off")}
-  else say("Still off. The eraser's still in.")};
- if(!S.flowSeen&&willFlow&&S.xray)ask(`Before you close it: what will the ${D()} do?`,[['rush','rush out of the battery'],['round','all move round together'],['still','stay still'],['unsure','not sure']],'Closed the gap',doIt);
- else if(!S.flowSeen&&willFlow)ask("What will the bulb do when you close the gap?",[['on','light up'],['off','stay off'],['unsure','not sure']],'Closed the gap',doIt);
- else ask("If you close this gap, will the bulb light?",[['on','yes'],['off','no'],['unsure','not sure']],'Closed a gap',doIt);
-}
-function cut(s){if(busy)return nudge();
- const flowing=current()>0;
- const doIt=()=>{S.gaps.push(s);resetCount();build();const[x,y]=pt(s);sfx(x+(x>320?-40:40),y-30,'SNIP!',8,28);
-  if(flowing&&S.xray&&!S.cutDone){S.cutDone=true;think(`You cut it way over here.`,`Why did the ${D()} stop everywhere, even on the far side?`,[
-   ['push',"they push each other along","Here's one way people picture it.",[['Show me an idea',showModel,1]]],
-   ['batoff','the battery stopped working',"Hmm! Close the gap and see if the battery still works. Then have a look at this idea.",[['Show me an idea',showModel,1]]],
-   ['allmove',"they're all joined up together","Here's one way people picture it.",[['Show me an idea',showModel,1]]],
-   ['unsure','not sure yet',"Here's one way people picture it.",[['Show me an idea',showModel,1]]]],'Why they all stopped')}
-  else if(flowing&&!S.xray&&!S.asked.know){S.asked.know=1;think("The bulb went off, even though you cut the wire far away from it.","How could the bulb know?",[
-   ['push','something in the wire stopped',"Let's look inside and see.",S.seenX?[]:[['Look inside with x-ray',xrayOn,1]]],
-   ['signal','the battery told it',"Let's look inside and see.",S.seenX?[]:[['Look inside with x-ray',xrayOn,1]]],
-   ['unsure','not sure yet',"Let's look inside and see.",S.seenX?[]:[['Look inside with x-ray',xrayOn,1]]]],'How did the bulb know?')}
-  else if(flowing)say("Stopped again. Close the gap when you're ready.");
-  else say("Another gap. Now there's more than one.")};
- if(flowing&&S.xray)ask(`If you cut the wire here, what happens to the ${D()}?`,[['half','only the ones past the cut stop'],['still','they all stop'],['go','they keep going'],['unsure','not sure']],'Cut the wire',doIt);
- else if(flowing)ask("If you cut the wire here, what will the bulb do?",[['on','stay on'],['off','go off'],['unsure','not sure']],'Cut the wire',doIt);
- else doIt();
-}
-function flip(){if(busy)return nudge();
- const doIt=()=>{S.dir*=-1;resetCount();build();const[bx]=pt(1230);sfx(bx,Y1-50,'FLIP',-6,28);
-  if(!current())return say("The battery's turned round. The bulb's still off, though, because there's still a gap.");
-  if(S.xray&&!S.asked.flip){S.asked.flip=1;think(`Watch the ${D()}.`,"Is anything different now?",[
-   ['backwards','they go the other way',"Check the arrows and the counters. Then flip it back and watch again."],
-   ['same','nothing changed',`Look really closely at which way the ${D()} go. Then flip it back and compare.`],
-   ['faster','they go faster',"Watch the counters for a bit, then flip it back and compare."],
-   ['unsure','not sure yet',"Flip it back and forth and watch one dot each time."]],'Turned the battery round: what changed?')}
-  else if(S.xray)say(`Watch the ${D()}. See which way they go now.`);
-  else say("The bulb's still on. Want to look inside to check?",[['Look inside with x-ray',xrayOn,1]])};
- if(current()>0)ask("If you turn the battery round, what will the bulb do?",[['on','stay on'],['off','go off'],['unsure','not sure']],'Turned the battery round',doIt);else doIt();
-}
-function swap(m){
- const rest=!S.gaps.length;
- const doIt=()=>{S.mat=m;resetCount();build();const[sx,sy]=pt(120);sfx(sx+60,sy-10,'SWAP',-6,26);
-  if(m==='pencil')queueAside('edison','Real world',"Pencil \"lead\" isn't lead at all. It's graphite, a close cousin of the black soot on a burnt match. Some of the first light bulbs, around 1880, glowed with thin threads of that same black stuff inside.");
-  if(!rest)return say(`Swapped in the ${MATS[m].n}. There's still a gap somewhere, though.`);
-  if(m==='wire')return say("Back to plain wire.");
-  if(m==='coin'&&!S.asked.coin){S.asked.coin=1;return think("It lit up with the coin in.","What do you think the coin is made of?",[
-   ['metal','metal',"Try the other pieces too. Which ones light the bulb, and which don't?"],
-   ['plastic','plastic',"Try the eraser too. Which pieces light the bulb, and which don't?"],
-   ['paper','paper',"Try the other pieces too. Which ones light the bulb, and which don't?"],
-   ['unsure','not sure yet',"Try the other pieces too, and see which ones light the bulb."]],'What is the coin made of?')}
-  if(m==='pencil'&&!S.asked.pencil){S.asked.pencil=1;return think("The bulb looks dimmer.","Why do you think it's dimmer?",[
-   ['slow',`the ${D()} get through more slowly`,`Turn on x-ray and watch the ${D()} in the pencil lead. Compare with plain wire.`],
-   ['usedup','the pencil lead uses some up',"Count what goes in and out of the bulb, and compare with plain wire."],
-   ['unsure','not sure yet',`Turn on x-ray and watch the ${D()} in the pencil lead.`]],'Why is it dimmer with pencil lead?')}
-  if(m==='eraser'&&S.xray&&!S.asked.eraserX){S.asked.eraserX=1;return think("Look inside the eraser.",`Do its ${D()} look like the ones in the wire?`,[
-   ['stuck','no, they look stuck',"Hmm! Swap in the coin and look inside that too. Compare."],
-   ['same','yes, the same',"Look closely at their colour, and whether they move. Then try the coin."],
-   ['unsure','not sure yet',"Compare the eraser with the coin. Swap them and look inside each."]],'Electrons in the eraser')}
-  if(m==='eraser'&&!S.xray)return say("Hmm. Want to look inside the eraser?",[['Look inside with x-ray',xrayOn,1]]);
-  say(m==='eraser'?"Still the eraser.":m==='coin'?"The coin's back in.":"Pencil lead again.")};
- if(rest&&m!=='wire')ask(`Will the bulb light with the ${MATS[m].n} in?`,[['on','yes'],['off','no'],['unsure','not sure']],`Swapped in the ${MATS[m].n}`,doIt);else doIt();
-}
-function tap(ev){
- const q=svgPt(ev);ring(q.x,q.y);
- const[s,d]=near([q.x,q.y]);if(d>32)return;
- const g=S.gaps.find(g=>Math.abs(mod(s-g+P/2)-P/2)<30);
- if(g!==undefined)return closeGap(g);
- if(inR(s,BAT))return flip();
- if(inR(s,[BULB[0]-14,BULB[1]+14]))return say("That's the bulb. Inside is a very thin wire. We'll find out what happens in there in the next step.");
- if(inR(s,SLOT))return openMat();
- cut(s);
-}
-// choosing a piece uses the same bubble as a question, but isn't a guess
-function openMat(){if(busy)return nudge();const o=Object.keys(MATS).filter(m=>m!==S.mat).map(m=>[m,MATS[m].n]);o.push(['back','never mind']);
- ask("Swap the piece on the left side for…",o,null,l=>{const m=Object.keys(MATS).find(k=>MATS[k].n===l);if(m)swap(m);else say("OK, nothing swapped.")},"Pick one to put in the swap spot.")}
-$('bx').onclick=xrayOn;$('bf').onclick=flip;$('bm').onclick=openMat;$('breset').onclick=()=>confirmReset(()=>{clearLog();reset()});$('bn').onclick=nameDots;$('model').hidden=true;
-$('bc').onclick=()=>{const free=[300,650,1050,30].find(s=>!S.gaps.includes(s));if(free!==undefined)cut(free)};
-reset();requestAnimationFrame(loop);
-
-}
-</script>
-<script src="../shared/lab.js" data-step="whats-moving"></script>
-</body>
+    <link rel="stylesheet" href="../shared/lab.css" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../shared/icon.svg" />
+    <link rel="apple-touch-icon" href="../shared/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <header>
+      <a class="lab-home" href="../" aria-label="Back to all steps">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+      <div>
+        <div class="eyebrow">Spark lab · Step 3</div>
+        <h1>What's moving?</h1>
+      </div>
+      <button class="quiet" id="gchip" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>My guesses</span>
+      </button>
+      <button id="breset" class="quiet" style="margin-left: 0" aria-label="Start over">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Start over
+      </button>
+    </header>
+    <main>
+      <div id="volt">
+        <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt">
+          <defs>
+            <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8683a" />
+              <stop offset="1" stop-color="#c4441a" />
+            </linearGradient>
+          </defs>
+          <circle cx="22" cy="22" r="21" fill="url(#vg)" />
+          <path
+            d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z"
+            fill="#fff"
+            stroke="#fff"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div id="say" aria-live="polite">
+          <span class="dots" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <p id="sayt"></p>
+          <span id="sayb"></span>
+        </div>
+      </div>
+      <div id="stage" class="glass">
+        <svg
+          id="sv"
+          viewBox="0 -10 640 400"
+          role="img"
+          aria-label="A loop of wire with a battery and a bulb"
+        ></svg>
+        <span class="hint">Tap the wire to cut it. Tap a gap to close it.</span>
+        <div id="tools" role="toolbar">
+          <button id="bx">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"
+              />
+              <circle cx="9" cy="12" r="1.3" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+              <circle cx="15" cy="12" r="1.3" fill="currentColor" />
+            </svg>
+            X-ray
+          </button>
+          <button id="bf">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 9h13l-3-3M20 15H7l3 3" />
+            </svg>
+            Flip battery
+          </button>
+          <button id="bm">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="9" width="7" height="6" rx="1.5" />
+              <rect x="14" y="9" width="7" height="6" rx="1.5" />
+              <path d="M10 12h4" />
+            </svg>
+            Swap a piece
+          </button>
+          <button id="bc">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="6" cy="7" r="2.5" />
+              <circle cx="6" cy="17" r="2.5" />
+              <path d="M8 8.5L20 17M8 15.5L20 7" />
+            </svg>
+            Cut wire
+          </button>
+          <button id="bn" hidden>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5M12 17h.01" />
+            </svg>
+            What are the dots?
+          </button>
+        </div>
+      </div>
+      <aside>
+        <div class="box glass" id="model" hidden>
+          <h2>Our model, not the real thing</h2>
+          <p id="modelp" style="margin: 0; font-size: 15px; line-height: 1.5"></p>
+        </div>
+        <div class="box glass" id="disc" hidden>
+          <h2>More to discover</h2>
+          <div id="discl"></div>
+          <button
+            id="discall"
+            class="quiet"
+            hidden
+            style="margin: 4px 0 0 -8px; padding: 4px 8px; min-height: 32px; font-size: 14px"
+          >
+            See all
+          </button>
+        </div>
+        <div id="chips"></div>
+      </aside>
+    </main>
+    <div class="box" id="ask" hidden role="dialog" aria-label="Make a guess">
+      <h2 id="askq"></h2>
+      <div class="cards" id="askc"></div>
+    </div>
+    <script src="../shared/kit/drawing.js"></script>
+    <script src="../shared/kit/sketchbook.js"></script>
+    <script src="../shared/kit/volt.js"></script>
+    <script src="../shared/kit/notebook.js"></script>
+    <script src="../shared/kit/memory.js"></script>
+    <script src="icons.js"></script>
+    <script src="step.js"></script>
+    <script src="../shared/lab.js" data-step="whats-moving"></script>
+  </body>
 </html>
