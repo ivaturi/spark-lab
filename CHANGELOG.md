@@ -8,6 +8,7 @@ A release is `dev` merged into `main`; see "Preview and releases" in the README.
 **What's new for him**
 - A new step 4, the marble run. He turns a crank to lift marbles, they roll round over a bumpy patch that warms up, and he finds out what gets used up (his cranking, never the marbles). It's the bridge from the rolling ball to the battery and bulb, so Where does the glow come from? is now step 5 and asks which part of the circuit is like the crank.
 - In Rub, zap, zoom, the zoomed-in view now shows the dots that moved from the jumper to the balloon in purple, flying across from the empty spots. A small key says they're only marked so he can follow them: really, every electron is the same.
+- When Volt names atoms and electrons in Rub, zap, zoom, labels point at one whole atom and at one electron, so the names land on the right things. Before naming, the electrons are called "blue dots" instead of just "dots", and the counts switch to "electrons" once he knows the word.
 - All steps now share the manga sketchbook look: ink drawings on notebook paper, dot shading, hand-lettered sound effects (PLOP, WHOOSH, SNIP!, CLICK) and cartoon-style motion.
 - Every question Volt asks now has picture cards to tap. His pick goes in My guesses, is never marked right or wrong, and Volt answers by pointing him to a test.
 - The question and its cards sit together in Volt's bubble. The scene stays fully visible, so what he needs to look at is always in view.
