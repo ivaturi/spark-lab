@@ -1,169 +1,231 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rub, zap, zoom</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sketch.css">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rub, zap, zoom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../shared/sketch.css" />
 
-<link rel="stylesheet" href="../shared/lab.css">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../shared/icon.svg">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-</head>
-<body>
-<header><a class="lab-home" href="../" aria-label="Back to all steps"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div><div class="eyebrow">Spark lab · Step 2</div><h1>Rub, zap, zoom</h1></div><button class="quiet" id="gchip" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>My guesses</span></button><button id="breset" class="quiet" style="margin-left:0" aria-label="Start over"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Start over</button></header>
-<main>
-<div id="volt"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8683a"/><stop offset="1" stop-color="#c4441a"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#vg)"/><path d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
-<div id="say" aria-live="polite"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><p id="sayt"></p><span id="sayb"></span></div></div>
-<div id="stage" class="glass"><svg id="sv" viewBox="0 -10 640 434" role="img" aria-label="A jumper, a balloon and bits of paper"></svg><div id="tools" role="toolbar"><button id="brub" class="go"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="5" ry="6"/><path d="M4 19c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 4 1.5"/></svg><span>Rub on jumper</span></button><button id="bpaper"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="9.5" rx="5.5" ry="6.5"/><path d="M9 16v1.5M12 17.5c-1 1.5 1 2.5 0 4"/><rect x="15" y="17" width="4" height="3" rx=".5"/><rect x="18" y="13" width="3.5" height="2.5" rx=".5"/></svg><span>Near paper</span></button><button id="bjumper"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4-3h4l4 3-2 3-1-.5V20H6v-9.5L5 11z"/><ellipse cx="18.5" cy="12" rx="3" ry="4"/></svg><span>Near jumper</span></button><button id="btwo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="7" cy="9" rx="4" ry="5"/><ellipse cx="17" cy="9" rx="4" ry="5"/><path d="M7 14v6M17 14v6"/></svg><span>Two balloons</span></button><button id="bzoom"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg><span>Zoom way in</span></button><button id="bwhat" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5M12 17h.01"/></svg><span>What are these?</span></button></div></div>
-<aside>
-<div class="box glass" id="model" hidden><h2>Our model, not the real thing</h2><p style="margin:0;font-size:15px;line-height:1.5">Real atoms are far too small to see, even with the best microscope at school. Their electrons don't sit on neat rings like this either. It's a picture to help us think.</p></div>
-<div class="box glass" id="disc" hidden><h2>More to discover</h2><div id="discl"></div><button id="discall" class="quiet" hidden style="margin:4px 0 0 -8px;padding:4px 8px;min-height:32px;font-size:14px">See all</button></div>
-<div id="chips"></div>
-</aside>
-</main>
-<div class="box" id="ask" hidden role="dialog" aria-label="Make a guess"><h2 id="askq"></h2><div class="cards" id="askc"></div></div>
-<script src="../shared/sketch.js"></script>
-<script>
-{
-Object.assign(ICON,{
- nothing:'<rect x="18" y="30" width="10" height="7" fill="none" stroke="currentColor"/><rect x="34" y="31" width="10" height="7" fill="none" stroke="currentColor"/>',
- jump:'<ellipse cx="32" cy="10" rx="13" ry="8" fill="#c8674a"/><rect x="24" y="22" width="9" height="6" fill="none" stroke="currentColor"/><path d="M40 38 v-12 m-3 3 l3 -3 l3 3" stroke="currentColor" fill="none"/>',
- push:'<ellipse cx="32" cy="10" rx="13" ry="8" fill="#c8674a"/><rect x="4" y="32" width="9" height="6" fill="none" stroke="currentColor"/><rect x="51" y="32" width="9" height="6" fill="none" stroke="currentColor"/>',
- together:'<circle cx="22" cy="22" r="10" fill="#c8674a"/><circle cx="42" cy="22" r="10" fill="#c8674a"/>',
- apart:'<circle cx="12" cy="22" r="10" fill="#c8674a"/><circle cx="52" cy="22" r="10" fill="#c8674a"/><path d="M26 22 h12" stroke="currentColor"/>',
- stick:'<path d="M8 6 h18 v32 h-18z" fill="#d9c7a3"/><ellipse cx="38" cy="22" rx="10" ry="13" fill="#c8674a"/>',
- nada:'<path d="M8 6 h18 v32 h-18z" fill="#d9c7a3"/><ellipse cx="50" cy="22" rx="10" ry="13" fill="#c8674a"/>'
-});
-const HOME={x:330,y:175},BITS=[[470,368],[488,370],[506,367],[524,370],[542,368],[560,370],[578,367],[496,362],[548,362]];
-let S,B1,B2,bitEls,scene,zoomG,str1,str2;
-
-Object.assign(ICON,{
- air:'<path d="M8 14h30a6 6 0 1 0-6-6M8 24h42a6 6 0 1 1-6 6M8 34h22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
- rubbed:'<ellipse cx="26" cy="20" rx="12" ry="15" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M42 10l5 4-5 4 5 4-5 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
- magnet:'<path d="M18 8v14a14 14 0 0 0 28 0V8h-8v14a6 6 0 0 1-12 0V8z" fill="#ef5b3a" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18 8h8v6h-8zM38 8h8v6h-8z" fill="#ddd" stroke="currentColor" stroke-width="2"/>',
- sticky:'<ellipse cx="32" cy="22" rx="12" ry="15" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M24 36q2 6 0 8M32 37q2 5-1 7M40 36q-1 5 1 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- tiny:'<g fill="#3d7fd6" stroke="currentColor" stroke-width="1.5"><circle cx="14" cy="14" r="4"/><circle cx="30" cy="26" r="4"/><circle cx="46" cy="12" r="4"/><circle cx="52" cy="32" r="4"/></g><path d="M18 16l8 8M34 24l8-10" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/>',
- jlost:'<path d="M6 10l8-5h8l8 5-3 5-2-1v20H11V14l-2 1z" fill="#f3e6c8" stroke="currentColor" stroke-width="2"/><circle cx="44" cy="20" r="5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M52 20h8" stroke="currentColor" stroke-width="2"/>',
- bgain:'<ellipse cx="22" cy="20" rx="12" ry="15" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><circle cx="44" cy="14" r="5" fill="#3d7fd6" stroke="currentColor" stroke-width="2"/><circle cx="50" cy="28" r="5" fill="#3d7fd6" stroke="currentColor" stroke-width="2"/>',
- moved:'<path d="M6 10l8-5h8l8 5-3 5-2-1v20H11V14l-2 1z" fill="#f3e6c8" stroke="currentColor" stroke-width="2"/><ellipse cx="50" cy="20" rx="9" ry="12" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M30 20h10m-4-4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2"/>',
- same:'<g fill="#3d7fd6" stroke="currentColor" stroke-width="1.5"><circle cx="14" cy="22" r="4"/><circle cx="26" cy="22" r="4"/><circle cx="38" cy="22" r="4"/><circle cx="50" cy="22" r="4"/></g>',
- appear:'<circle cx="32" cy="22" r="6" fill="#3d7fd6" stroke="currentColor" stroke-width="2"/><path d="M32 4v6M32 34v6M14 22h6M44 22h6M19 9l4 4M45 9l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- vanish:'<circle cx="32" cy="22" r="7" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M44 10l6-4M46 22h8M44 34l6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- paper:'<rect x="22" y="26" width="10" height="7" fill="#fff" stroke="currentColor" stroke-width="2"/><rect x="36" y="28" width="10" height="7" fill="#fff" stroke="currentColor" stroke-width="2"/><ellipse cx="34" cy="11" rx="9" ry="8" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/>',
- jumper:'<path d="M14 12l10-6h16l10 6-4 7-3-2v21H21V17l-3 2z" fill="#f3e6c8" stroke="currentColor" stroke-width="2"/>',
- twob:'<ellipse cx="20" cy="18" rx="10" ry="13" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><ellipse cx="44" cy="18" rx="10" ry="13" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/>'
-});
-function balloon(p){const g=el('g',{filter:'url(#wob)'},p);
- el('path',{d:'M0 66 q-14 22 4 44 q14 20 -2 46',fill:'none',stroke:INK,'stroke-width':1.8,'stroke-linecap':'round'},g);
- const b=el('g',{},g);g._body=b;
- el('ellipse',{cx:0,cy:0,rx:48,ry:60,fill:'var(--bal)'},b);
- const sh=el('g',{'clip-path':'url(#balClip)'},b);el('ellipse',{cx:26,cy:18,rx:46,ry:58,fill:'url(#tone)',opacity:.55},sh);
- el('ellipse',{cx:0,cy:0,rx:48,ry:60,fill:'none',stroke:INK,'stroke-width':3.2},b);
- el('path',{d:'M-7 59 l7 9 l7 -9z',fill:'var(--bal)',stroke:INK,'stroke-width':2.4,'stroke-linejoin':'round'},b);
- el('path',{d:'M-30 -22 q4 -22 22 -30',fill:'none',stroke:'#fff','stroke-width':6,'stroke-linecap':'round'},b);
- el('circle',{cx:-33,cy:-6,r:3.2,fill:'#fff'},b);
- return g}
-function mv(g,x,y,r){g.setAttribute('transform',`translate(${x} ${y}) rotate(${r||0})`);g._x=x;g._y=y}
-function build(){
- sv.innerHTML='';sv.insertAdjacentHTML('beforeend','<defs><radialGradient id="balG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f08a6a"/><stop offset=".6" stop-color="#d9583a"/><stop offset="1" stop-color="#a93a22"/></radialGradient><linearGradient id="jumpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4d3b0"/><stop offset="1" stop-color="#cdb88e"/></linearGradient><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="var(--hair)"/></pattern></defs>');sketchDefs();el('rect',{x:-20,y:-30,width:680,height:460,fill:'var(--paper)'});el('rect',{x:-20,y:-30,width:680,height:460,fill:'url(#ruled)'});el('line',{x1:34,y1:-30,x2:34,y2:440,stroke:'var(--margin)','stroke-width':1.2});scene=el('g',{});
- const gr=el('g',{filter:'url(#wob)'},scene);el('path',{d:'M24 377 Q180 373 320 377 T616 376',fill:'none',stroke:INK,'stroke-width':2.4,'stroke-linecap':'round'},gr);for(let x=40;x<610;x+=22)el('line',{x1:x,y1:381,x2:x-9,y2:391,stroke:INK,'stroke-width':1.1,opacity:.45},gr);
- const jg=el('g',{filter:'url(#wob)'},scene);const JD='M50 120 L110 92 Q150 112 190 92 L250 120 L228 176 L208 166 L208 360 L92 360 L92 166 L72 176 Z';el('path',{d:JD,fill:'var(--jump)'},jg);el('path',{d:'M92 166 L92 360 L130 360 L120 170 Z M208 166 L208 360 L184 360 L196 170 Z',fill:'url(#tone)',opacity:.5},jg);el('path',{d:'M92 330 H208 V360 H92Z',fill:'url(#tone2)',opacity:.6},jg);
- for(let y=138;y<326;y+=22)for(let x=106;x<196;x+=14)el('path',{d:`M${x} ${y} l4 5 l4 -5`,fill:'none',stroke:INK,'stroke-width':1.2,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.55},jg);el('path',{d:JD,fill:'none',stroke:INK,'stroke-width':3,'stroke-linejoin':'round'},jg);el('path',{d:'M110 92 Q150 128 190 92',fill:'none',stroke:INK,'stroke-width':2.4},jg);for(let x=96;x<206;x+=8)el('line',{x1:x,y1:344,x2:x,y2:358,stroke:INK,'stroke-width':1.1,opacity:.6},jg);
- inkTxt(150,410,'jumper',{},scene);inkTxt(525,410,'paper bits',{},scene);
- bitEls=BITS.map(([x,y])=>{const r=el('rect',{x:-6,y:-4,width:12,height:8,fill:'var(--paper)',stroke:INK,'stroke-width':1.6,filter:'url(#wob)'},scene);r._rot=(Math.random()-.5)*40;r.setAttribute('transform',`translate(${x} ${y})`);r._h=[x,y];r._x=x;r._y=y;return r});
- B2=balloon(scene);B2.setAttribute('opacity',0);mv(B2,560,170);
- B1=balloon(scene);mv(B1,HOME.x,HOME.y);
- zoomG=el('g',{opacity:0,'pointer-events':'none'});fxG=el('g',{'pointer-events':'none'});bitEls.forEach(r=>setBit(r,r._x,r._y));
-}
-function setBit(r,x,y){r.setAttribute('transform',`translate(${x} ${y}) rotate(${r._up?r._rot*2:r._rot})`);r._x=x;r._y=y}
-function home(cb){dropBits();const x0=B1._x,y0=B1._y;tween(500,t=>{const e=ease(t);mv(B1,x0+(HOME.x-x0)*e,y0+(HOME.y-y0)*e)},cb)}
-function dropBits(){bitEls.forEach(r=>{if(r._up){r._up=0;const x0=r._x,y0=r._y;const [hx,hy]=r._h;const t0=performance.now();(function k(n){const t=Math.min(1,(n-t0)/450);setBit(r,x0+(hx-x0)*t,y0+(hy-y0)*t*t);if(t<1)requestAnimationFrame(k)})(t0)}})}
-keep(()=>S,['guessed','named']);
-function reset(){S={rubs:0,paperTries:0,lastN:0,two:false,zoom:false,named:false,stuck:false,guessed:{}};restore(S);busy=false;build();$('bwhat').hidden=true;$('model').hidden=true;$('bzoom').querySelector('span').textContent='Zoom way in';
- say("Here's a balloon, a woolly jumper and some tiny bits of paper. Let's play detective. Pick something to try from the buttons at the bottom.")}
-function prep(cb){if(busy)return;if(S.zoom){zoom()}if(S.two){S.two=false;tween(400,t=>B2.setAttribute('opacity',1-t))}
- if(S.stuck||B1._x!==HOME.x||B1._y!==HOME.y){S.stuck=false;home(cb)}else cb()}
-function rub(){prep(()=>{sfx(205,120,'FWIP!',-12,34);tween(900,t=>{const k=Math.sin(t*Math.PI);mv(B1,HOME.x-100*k+Math.sin(t*Math.PI*8)*8*k,HOME.y+10*k);squash(B1,Math.sin(t*Math.PI*8)*.07*k)},()=>{squash(B1,0);S.rubs=Math.min(12,S.rubs+3);
- if(S.rubs===3){say("Rub, rub, rub. Does the balloon look any different? Hard to tell just by looking.");think("Rub, rub, rub. It looks the same.","How could you test whether anything changed?",[["paper","hold it near the paper","Let's try it!",[["Hold it near the paper",()=>nearPaper(),1]]],["jumper","hold it near the jumper","Let's try it!",[["Hold it near the jumper",()=>nearJumper(),1]]],["twob","try two balloons","Let's try it!",[["Try two balloons",()=>two(),1]]],["unsure","not sure yet","No problem. Here's one idea: tiny bits of paper are light, so they'd show even a small pull.",[["Hold it near the paper",()=>nearPaper(),1]]]],"How to test the balloon")}
- else say(`That's ${S.rubs/3} lots of rubbing. Anything you want to test now?`)})})}
-function nearPaper(){prep(()=>{
- const go=()=>{tween(700,t=>{const e=ease(t);mv(B1,HOME.x+(525-HOME.x)*e,HOME.y+(268-HOME.y)*e);squash(B1,-.06*Math.sin(t*Math.PI))},()=>{squash(B1,0);
-  const n=S.rubs?Math.min(9,1+Math.floor(S.rubs/2)):0;S.paperTries++;
-  bitEls.slice(0,n).forEach((r,i)=>{r._up=1;const x0=r._x,y0=r._y,tx=492+i*8,ty=334+(i%2)*5;const t0=performance.now()+i*70;(function k(now){const t=Math.max(0,Math.min(1,(now-t0)/260));setBit(r,x0+(tx-x0)*t,y0+(ty-y0)*t);if(t<1)requestAnimationFrame(k)})(performance.now())});
-  if(n){setTimeout(()=>{sfx(590,310,n>5?'ZIP ZIP ZIP!':'ZIP!',10,28)},180)}else setTimeout(()=>emanata(525,190),200);
-  setTimeout(()=>{
-   if(!n)say(S.rubs?"Hmm.":"Nothing happened. Did you expect that? Is there anything you haven't tried yet?");
-   else if(S.paperTries===1||!S.lastN){say("Whoa! Nothing touched them, and up they jumped.");think("Whoa! Nothing touched them, and up they jumped.","What do you think pulled them up?",[["air","air sucked them up","Could be! Here's a test: if it's air, would rubbing more change anything? Rub some more, then try the paper again."],["rubbed","the rubbing changed the balloon","Ooh. So what changed? It looks the same. Maybe zooming way in could show you.",[["Zoom way in",()=>zoom(),1]]],["magnet","the balloon is a magnet now","A magnet? Interesting! Do magnets pick up paper at home? Hmm. Try holding it near the jumper too and see what happens."],["unsure","not sure yet","That's fine. Scientists say \"not sure\" all the time. Try rubbing more and see if more bits jump."]],"What pulled the paper up?");queueAside('thales','Back in time · about 2,600 years ago',"A Greek thinker named Thales rubbed amber with fur and watched it pick up bits of straw. The Greek word for amber is elektron. Sound like any word you know?");$('bzoom').disabled=false}
-   else say(n>S.lastN?"More jumped up this time! What did you do differently?":n<S.lastN?"Fewer this time. Hmm, what changed?":"About the same as last time. What would change it?");
-   S.lastN=n;
-  },500)})};
- if(!S.guessed.paper){S.guessed.paper=1;ask("What will happen when you hold the balloon near the paper?",[['nothing','nothing happens'],['jump','paper jumps up to it'],['push','paper gets pushed away'],['unsure','not sure']],'Held it near the paper',go)}else go()})}
-function nearJumper(){prep(()=>{
- const go=()=>{tween(700,t=>{const e=ease(t);mv(B1,HOME.x+(262-HOME.x)*e,HOME.y+(200-HOME.y)*e)},()=>{
-  if(S.rubs){S.stuck=true;sfx(300,110,'STICK!',-8,30);squash(B1,.05);setTimeout(()=>squash(B1,0),160);say("It sticks to the jumper, all by itself!");think("It sticks to the jumper, all by itself! The very jumper you rubbed it on.","Why do you think it sticks?",[["sticky","the rubbing made it sticky","Sticky like glue? How could you check? Glue would grab anything, so would it pick up paper too?"],["rubbed","the rubbing changed them both","Both of them? Ooh. The jumper AND the balloon? Zooming way in might show you.",[["Zoom way in",()=>zoom(),1]]],["magnet","it's magnetic","Hmm, a magnet that works on wool? Interesting idea. What happens with two rubbed balloons?",[["Try two balloons",()=>two(),1]]],["unsure","not sure yet","Fair enough. Keep collecting clues. What about two rubbed balloons?",[["Try two balloons",()=>two(),1]]]],"Why it sticks")}
-  else{say("Nothing much. It just drops back. What else could you try?");setTimeout(()=>home(),700)}})};
- if(!S.guessed.jumper){S.guessed.jumper=1;ask("What will the balloon do when you let go of it next to the jumper?",[['stick','stick to the jumper'],['nada','just fall away'],['unsure','not sure']],'Held it near the jumper',go)}else go()})}
-function two(){prep(()=>{
- const go=()=>{S.two=true;S.rubs=Math.max(S.rubs,6);
-  tween(600,t=>{const e=ease(t);B2.setAttribute('opacity',e);mv(B1,HOME.x+(452-HOME.x)*e,HOME.y+(150-HOME.y)*e);mv(B2,560-(560-512)*e,150)},()=>{
-   sfx(482,60,'?!',0,40);tween(900,t=>{const e=ease(t);mv(B1,452-36*e,150+4*e,10*e);mv(B2,512+36*e,150+4*e,-10*e)},()=>{
-    say("They push each other away!");think("They push each other away! But the paper bits got pulled in. So rubbing can pull, and push.","What could be going on?",[["magnet","like magnets: some push, some pull","Magnets do push and pull! But are these real magnets? Zoom way in and look for clues.",[["Zoom way in",()=>zoom(),1]]],["twob","balloons that are the same push apart","Same and same push apart? That's a sharp idea. Zoom way in and compare the balloon and the jumper.",[["Zoom way in",()=>zoom(),1]]],["air","the air between them","Hmm, could be. But the paper got pulled in, not pushed. Zoom way in for more clues.",[["Zoom way in",()=>zoom(),1]]],["unsure","not sure yet","That's okay. Zooming way in might give you a clue.",[["Zoom way in",()=>zoom(),1]]]],"Why they push apart");
-    queueAside('real','Real world',"Office printers use this push and pull to make ink powder jump onto paper. And lightning? The same idea, just enormous.")})})};
- if(!S.guessed.two){S.guessed.two=1;ask("You rub both balloons on the jumper and hang them side by side. What will they do?",[['together','pull together'],['apart','push apart'],['nothing','nothing'],['unsure','not sure']],'Hung two rubbed balloons',go)}else go()})}
-function atom(g,cx,cy,missing,extra,named){
- const a0=el('g',{filter:'url(#wob)'},g);
- el('circle',{cx,cy,r:32,fill:'none',stroke:INK,'stroke-width':1.3,'stroke-dasharray':'5 4',opacity:.7},a0);
- el('circle',{cx,cy,r:12,fill:'var(--bal)',stroke:INK,'stroke-width':2.4},a0);el('circle',{cx:cx+3,cy:cy+3,r:9,fill:'url(#tone)',opacity:.5},a0);
- inkTxt(cx,cy+6,'+',{fill:'#fff','font-size':18,'font-family':'Bangers, Impact, sans-serif',stroke:INK,'stroke-width':2,'paint-order':'stroke'},a0);
- for(let i=0;i<4;i++){const a=Math.PI/2*i+.4,x=cx+32*Math.cos(a),y=cy+32*Math.sin(a);
-  if(i<missing){el('circle',{cx:x,cy:y,r:5.5,fill:'var(--paper)',stroke:'var(--moved)','stroke-width':1.8,'stroke-dasharray':'2.5 2.5'},a0);HOLES.push(rotPt(x,y))}else el('circle',{cx:x,cy:y,r:5.5,fill:'var(--e)',stroke:INK,'stroke-width':1.6},a0)}
- for(let i=0;i<extra;i++){const a=Math.PI/2*i+1.2,x=cx+46*Math.cos(a),y=cy+46*Math.sin(a);const eg=el('g',{},a0);el('circle',{cx:x,cy:y,r:5.5,fill:'var(--moved)',stroke:INK,'stroke-width':1.6},eg);
-  for(const d of [-1,1])el('line',{x1:x+9*Math.cos(a)+d*3,y1:y+9*Math.sin(a),x2:x+16*Math.cos(a)+d*3,y2:y+16*Math.sin(a),stroke:INK,'stroke-width':1.3,'stroke-linecap':'round'},eg);ARR.push([rotPt(x,y),eg])}}
-let HOLES=[],ARR=[],rotPt=(x,y)=>[x,y];
-// the dots that moved fly across from the jumper's empty spots, then settle
-function flyMoved(){if(!ARR.length)return;ARR.forEach(([,g])=>g.setAttribute('opacity',0));
- const fl=ARR.map(([to],i)=>{const from=HOLES[i]||HOLES[0];return[from,to,el('circle',{r:5.5,fill:'var(--moved)',stroke:INK,'stroke-width':1.6},zoomG)]});
- sfx(320,200,'ZIP',-4,26);
- tween(900,t=>{const u=ease(t);fl.forEach(([a,b,c],i)=>{const v=Math.min(1,Math.max(0,u*1.25-i*.05));c.setAttribute('cx',a[0]+(b[0]-a[0])*v);c.setAttribute('cy',a[1]+(b[1]-a[1])*v-Math.sin(v*Math.PI)*40)})},
-  ()=>{fl.forEach(([,,c])=>c.remove());ARR.forEach(([,g])=>g.setAttribute('opacity',1))})}
-function drawZoom(){zoomG.innerHTML='';HOLES=[];ARR=[];const m=Math.min(6,Math.ceil(S.rubs/2));
- el('rect',{x:-20,y:-30,width:680,height:460,fill:'var(--paper)'},zoomG);
- const pnl=(x0,label,isJ,rot)=>{const pg=el('g',{transform:`rotate(${rot} ${x0+135} 190)`},zoomG);const ra=rot*Math.PI/180,ox=x0+135,oy=190;rotPt=(x,y)=>[ox+(x-ox)*Math.cos(ra)-(y-oy)*Math.sin(ra),oy+(x-ox)*Math.sin(ra)+(y-oy)*Math.cos(ra)];
-  el('rect',{x:x0,y:40,width:270,height:300,fill:'var(--paper)'},pg);
-  el('rect',{x:x0,y:40,width:270,height:300,fill:'none',stroke:INK,'stroke-width':3.5,filter:'url(#wob)'},pg);
-  const cap=el('g',{},pg);el('rect',{x:x0-6,y:22,width:172,height:30,fill:'var(--paper)',stroke:INK,'stroke-width':2,filter:'url(#wob)'},cap);inkTxt(x0+80,43,label,{'font-size':18},cap);
-  const C=[[x0+70,130],[x0+200,130],[x0+70,262],[x0+200,262]];let left=m;
-  C.forEach(([x,y])=>{const k=Math.min(2,left);left-=k;atom(pg,x,y,isJ?k:0,isJ?0:k)});
-  inkTxt(x0+135,372,`${isJ?16-m:16+m} ${S.named?'electrons':'blue dots'}`,{'font-size':22},pg)};
- pnl(28,'Jumper, zoomed in',1,-1.2);pnl(342,'Balloon, zoomed in',0,1.2);
- if(!S.rubs)inkTxt(320,400,S.named?'Nothing rubbed yet: every atom has 4 electrons':'Nothing rubbed yet: 16 blue dots on each side',{'font-size':18},zoomG);
- else{const k=el('g',{},zoomG);el('circle',{cx:150,cy:398,r:6,fill:'var(--moved)',stroke:INK,'stroke-width':1.6},k);inkTxt(164,404,`= came from the jumper (really, all ${S.named?'electrons':'blue dots'} are alike)`,{'font-size':16,'text-anchor':'start',fill:'var(--soft)'},k)}}
-function zoom(){if(busy)return;S.zoom=!S.zoom;
- if(S.zoom){if(S.two){S.two=false;B2.setAttribute('opacity',0)}S.stuck=false;dropBits();mv(B1,HOME.x,HOME.y);drawZoom();scene.setAttribute('opacity',0);zoomG.setAttribute('opacity',1);flyMoved();$('bzoom').querySelector('span').textContent='Back to normal size';$('bwhat').hidden=S.named;
-  if(S.rubs)think("We've zoomed way, way in, far smaller than anything you could ever see.","Compare the jumper and the balloon. What do you notice?",[["jlost","the jumper lost some blue dots","It did! Count them: 16 at the start, fewer now. So where did they go?",S.named?[]:[["What are these?",()=>what(),1]]],["bgain","the balloon got extra blue dots","It did! So where did those come from?",S.named?[]:[["What are these?",()=>what(),1]]],["moved","blue dots moved from jumper to balloon","Ooh, that's a big idea. Count them: does the total stay the same?",S.named?[]:[["What are these?",()=>what(),1]]],["same","they look the same","Look again at the dot counts under each picture. Same or different?"]],"What changed up close");say(S.rubs?"We've zoomed way, way in, far smaller than anything you could ever see. Compare the jumper and the balloon.":"Zoomed way in, before any rubbing. Remember what this looks like, then rub the balloon and come back.")}
- else{scene.setAttribute('opacity',1);zoomG.setAttribute('opacity',0);$('bzoom').querySelector('span').textContent='Zoom way in';say("Back to normal size. Pick your next test from the buttons.")}}
-// point at one whole atom and at one electron, so the names land on the right things
-function nameLabels(){const g=el('g',{opacity:0,'pointer-events':'none'},zoomG),A='#e0562f';
- const [ax,ay]=[98,130];el('circle',{cx:ax,cy:ay,r:48,fill:'none',stroke:A,'stroke-width':3,'stroke-dasharray':'7 5',filter:'url(#wob)'},g);
- inkTxt(ax+4,ay+82,'atom',{'font-size':24,fill:A},g);el('path',{d:`M${ax+4} ${ay+62}l0-12`,stroke:A,'stroke-width':2.4,'stroke-linecap':'round'},g);
- const [ex,ey]=[228+32*Math.cos(.4),130+32*Math.sin(.4)];el('circle',{cx:ex,cy:ey,r:11,fill:'none',stroke:A,'stroke-width':2.6},g);
- inkTxt(ex-14,ey+58,'electron',{'font-size':24,fill:A},g);el('path',{d:`M${ex-6} ${ey+38}L${ex-2} ${ey+13}`,stroke:A,'stroke-width':2.4,'stroke-linecap':'round'},g);
- tween(500,t=>g.setAttribute('opacity',t))}
-function what(){S.named=true;$('bwhat').hidden=true;$('model').hidden=false;
- if(S.zoom){drawZoom();nameLabels()}
- say("Look at the labels. One whole thing, the middle and the blue dots going round it, is an atom. Everything is made of atoms: you, the jumper, the balloon, even the air. The little blue ones are electrons.");think("One whole thing, the middle plus the blue dots going round it, is an atom. The little blue ones are electrons.","When you rubbed, what happened to the electrons?",[["appear","new ones appeared","Let's check! Add up the jumper and the balloon. Is the total more than 32?"],["vanish","some vanished","Let's check! Add up the jumper and the balloon. Is the total less than 32?"],["moved","they moved from the jumper to the balloon","Add them up: still 32 in all. Nothing appeared, nothing vanished. They just moved! Remember that, it's going to matter."],["unsure","not sure yet","Here's a clue: add up the electrons on both sides. Was it 32 before you rubbed?"]],"What happened to the electrons");
- queueAside('thomson','Back in time · 1897',"J.J. Thomson found the electron in his lab in Cambridge. Nobody had any idea something so tiny was hiding inside every atom. He'd probably be amazed by your balloon.")}
-$('brub').onclick=rub;$('bpaper').onclick=nearPaper;$('bjumper').onclick=nearJumper;$('btwo').onclick=two;$('bzoom').onclick=zoom;$('bwhat').onclick=what;
-$('breset').onclick=()=>confirmReset(()=>{clearLog();reset()});
-reset();
-
-}
-</script>
-<script src="../shared/lab.js" data-step="rub-zap-zoom"></script>
-</body>
+    <link rel="stylesheet" href="../shared/lab.css" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../shared/icon.svg" />
+    <link rel="apple-touch-icon" href="../shared/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <header>
+      <a class="lab-home" href="../" aria-label="Back to all steps">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+      <div>
+        <div class="eyebrow">Spark lab · Step 2</div>
+        <h1>Rub, zap, zoom</h1>
+      </div>
+      <button class="quiet" id="gchip" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>My guesses</span>
+      </button>
+      <button id="breset" class="quiet" style="margin-left: 0" aria-label="Start over">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Start over
+      </button>
+    </header>
+    <main>
+      <div id="volt">
+        <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt">
+          <defs>
+            <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8683a" />
+              <stop offset="1" stop-color="#c4441a" />
+            </linearGradient>
+          </defs>
+          <circle cx="22" cy="22" r="21" fill="url(#vg)" />
+          <path
+            d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z"
+            fill="#fff"
+            stroke="#fff"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div id="say" aria-live="polite">
+          <span class="dots" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <p id="sayt"></p>
+          <span id="sayb"></span>
+        </div>
+      </div>
+      <div id="stage" class="glass">
+        <svg
+          id="sv"
+          viewBox="0 -10 640 434"
+          role="img"
+          aria-label="A jumper, a balloon and bits of paper"
+        ></svg>
+        <div id="tools" role="toolbar">
+          <button id="brub" class="go">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <ellipse cx="12" cy="9" rx="5" ry="6" />
+              <path d="M4 19c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 4 1.5" />
+            </svg>
+            <span>Rub on jumper</span>
+          </button>
+          <button id="bpaper">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <ellipse cx="9" cy="9.5" rx="5.5" ry="6.5" />
+              <path d="M9 16v1.5M12 17.5c-1 1.5 1 2.5 0 4" />
+              <rect x="15" y="17" width="4" height="3" rx=".5" />
+              <rect x="18" y="13" width="3.5" height="2.5" rx=".5" />
+            </svg>
+            <span>Near paper</span>
+          </button>
+          <button id="bjumper">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 8l4-3h4l4 3-2 3-1-.5V20H6v-9.5L5 11z" />
+              <ellipse cx="18.5" cy="12" rx="3" ry="4" />
+            </svg>
+            <span>Near jumper</span>
+          </button>
+          <button id="btwo">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <ellipse cx="7" cy="9" rx="4" ry="5" />
+              <ellipse cx="17" cy="9" rx="4" ry="5" />
+              <path d="M7 14v6M17 14v6" />
+            </svg>
+            <span>Two balloons</span>
+          </button>
+          <button id="bzoom">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5" />
+            </svg>
+            <span>Zoom way in</span>
+          </button>
+          <button id="bwhat" hidden>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5M12 17h.01" />
+            </svg>
+            <span>What are these?</span>
+          </button>
+        </div>
+      </div>
+      <aside>
+        <div class="box glass" id="model" hidden>
+          <h2>Our model, not the real thing</h2>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5">
+            Real atoms are far too small to see, even with the best microscope at school. Their
+            electrons don't sit on neat rings like this either. It's a picture to help us think.
+          </p>
+        </div>
+        <div class="box glass" id="disc" hidden>
+          <h2>More to discover</h2>
+          <div id="discl"></div>
+          <button
+            id="discall"
+            class="quiet"
+            hidden
+            style="margin: 4px 0 0 -8px; padding: 4px 8px; min-height: 32px; font-size: 14px"
+          >
+            See all
+          </button>
+        </div>
+        <div id="chips"></div>
+      </aside>
+    </main>
+    <div class="box" id="ask" hidden role="dialog" aria-label="Make a guess">
+      <h2 id="askq"></h2>
+      <div class="cards" id="askc"></div>
+    </div>
+    <script src="../shared/kit/drawing.js"></script>
+    <script src="../shared/kit/sketchbook.js"></script>
+    <script src="../shared/kit/volt.js"></script>
+    <script src="../shared/kit/notebook.js"></script>
+    <script src="../shared/kit/memory.js"></script>
+    <script src="icons.js"></script>
+    <script src="step.js"></script>
+    <script src="../shared/lab.js" data-step="rub-zap-zoom"></script>
+  </body>
 </html>

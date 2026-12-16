@@ -21,6 +21,9 @@ A release is `dev` merged into `main`; see "Preview and releases" in the README.
 - Does the marble run carry him from the ramp to the circuit? Listen for whether he links the battery to the crank and the hot bulb to the warm bumps.
 - Playtest 1, now on one consistent version: does the sketchbook look keep him playing longer, and do the idea cards help him think out loud instead of guessing at random?
 
+**Behind the scenes**
+- The code is restructured to be easy to read: each step is split into its layout, its look, its picture cards and its story, the shared toolkit is five small files with one job each, names are spelled out, and comments explain why. Nothing changes for him: a scripted play-through of every step gives the same screens and the same saved progress before and after. Type checking runs on every pull request, with no build step. See "How the code is organised" in the README.
+
 **Known gaps**
 - Everything is saved in the browser on that one device. It doesn't carry over to another device.
 - On an iPad, Safari can clear a site's saved data after about 7 days without a visit. Add the lab to the home screen and always open it from there: that copy keeps its own storage and isn't cleared like that. (The home-screen copy and the Safari tab don't share progress.)

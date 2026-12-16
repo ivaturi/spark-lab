@@ -1,205 +1,224 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Where does the glow come from?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sketch.css">
-<style>
-#stage .hint{font-family:"Patrick Hand",system-ui,sans-serif;font-size:17px;z-index:1}
-#lens .blk i{animation:none}
-</style>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Where does the glow come from?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../shared/sketch.css" />
+    <link rel="stylesheet" href="style.css" />
 
-<link rel="stylesheet" href="../shared/lab.css">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../shared/icon.svg">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-</head>
-<body>
-<header><a class="lab-home" href="../" aria-label="Back to all steps"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div><div class="eyebrow">Spark lab · Step 5</div><h1>Where does the glow come from?</h1></div><button class="quiet" id="gchip" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>My guesses</span></button><button id="breset" class="quiet" style="margin-left:0" aria-label="Start over"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Start over</button></header>
-<main>
-<div id="volt"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8683a"/><stop offset="1" stop-color="#c4441a"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#vg)"/><path d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
-<div id="say" aria-live="polite"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><p id="sayt"></p><span id="sayb"></span></div></div>
-<div id="stage" class="glass"><svg id="sv" viewBox="0 -30 640 430" role="img" aria-label="A battery, a switch and a bulb in a loop"></svg><span class="hint">Tap the switch to turn it on or off.</span><div id="tools" role="toolbar"><button id="blens"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1"/></svg>Energy lens</button><button id="bx"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/></svg>X-ray</button><button id="bfeel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"/></svg>Feel bulb</button><button id="bnew"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21 10.5v3M7 10v4M10 10v4"/></svg>New battery</button></div></div>
-<aside>
-<div class="box glass" id="lens" hidden><h2>Energy lens</h2>
-<div class="row"><b>in battery</b><span class="blk" id="lb"></span></div>
-<div class="row"><b>on the way</b><span class="blk" id="lm"></span></div>
-<div class="row"><b>light</b><span class="blk" id="ll"></span></div>
-<div class="row"><b>warmth</b><span class="blk" id="lw"></span></div>
-<div class="lab">Light and warmth spread into the room. Blocks in all: <b id="ltot"></b></div>
-<button id="bpoyn" style="margin-top:10px;font-size:13px;min-height:36px">Does energy really travel in blocks?</button>
-</div>
-<div class="box glass" id="disc" hidden><h2>More to discover</h2><div id="discl"></div><button id="discall" class="quiet" hidden style="margin:4px 0 0 -8px;padding:4px 8px;min-height:32px;font-size:14px">See all</button></div>
-<div id="chips"></div>
-</aside>
-</main>
-<div class="box" id="ask" hidden role="dialog" aria-label="Make a guess"><h2 id="askq"></h2><div class="cards" id="askc"></div></div>
-<script src="../shared/sketch.js"></script>
-<script>
-{
-const E='#3d7fd6',GOLD='#f2b740',LIGHT='#f6c945',WARM='#ef5b3a';
-const ib='stroke="currentColor" stroke-width="2"';
-Object.assign(ICON,{
- likebat:`<rect x="10" y="12" width="40" height="20" rx="3" fill="#f3e6c8" ${ib}/><rect x="14" y="16" width="7" height="12" fill="${GOLD}" ${ib}/><rect x="50" y="18" width="5" height="8" fill="currentColor"/>`,
- likebulb:`<circle cx="32" cy="18" r="11" fill="none" ${ib}/><path d="M27 29h10v7H27z" fill="none" ${ib}/>`,
- likewire:`<path d="M6 30q10-16 20 0t20 0 14-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`,
- stay:`<path d="M20 30c-4-4-6-8-6-12a18 18 0 0 1 36 0c0 4-2 8-6 12z" fill="none" ${ib}/><rect x="27" y="14" width="10" height="10" fill="${GOLD}" ${ib}/>`,
- light:`<circle cx="32" cy="22" r="10" fill="${LIGHT}" ${ib}/><path d="M32 2v6M14 22h6M44 22h6M19 9l4 4M45 9l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
- both:`<circle cx="32" cy="20" r="10" fill="${LIGHT}" ${ib}/><path d="M32 2v5M19 7l4 4M45 7l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 42q4-6 0-12q-4-6 0-10M52 42q4-6 0-12q-4-6 0-10" stroke="${WARM}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
- vanish:`<rect x="24" y="14" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M46 8l5-4M48 22h7M46 36l5 4M18 8l-5-4M16 22H9M18 36l-5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
- electrons:`<g fill="${E}" ${ib}><circle cx="14" cy="22" r="4"/><circle cx="26" cy="22" r="4"/><circle cx="38" cy="22" r="4"/><circle cx="50" cy="22" r="4"/></g>`,
- energy:`<rect x="10" y="12" width="40" height="20" rx="3" fill="#f3e6c8" ${ib}/><rect x="14" y="16" width="7" height="12" fill="${GOLD}" ${ib}/><rect x="50" y="18" width="5" height="8" fill="currentColor"/>`,
- bothran:`<g fill="${E}" ${ib}><circle cx="10" cy="22" r="4"/><circle cx="20" cy="22" r="4"/></g><rect x="30" y="13" width="26" height="18" rx="3" fill="#f3e6c8" ${ib}/>`,
- yes:'<path d="M18 22l9 9 18-18" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>',
- no:'<path d="M20 10l24 24M44 10L20 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
- leave:`<path d="M8 30h26" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g fill="${E}" ${ib}><circle cx="42" cy="22" r="4"/><circle cx="54" cy="14" r="4"/></g>`,
- stayin:`<path d="M6 22h52" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><g fill="${E}" ${ib}><circle cx="16" cy="22" r="3.5"/><circle cx="32" cy="22" r="3.5"/><circle cx="48" cy="22" r="3.5"/></g>`,
- unsure:'<text x="32" y="34" text-anchor="middle" font-size="32" font-family="Patrick Hand, cursive" fill="currentColor">?</text>'
-});
-const X0=70,X1=570,Y0=80,Y1=320,P=1480,SP=14,BAT=[1170,1290],SW=860,BULBS=490,TOTAL=20;
-const mod=s=>((s%P)+P)%P;
-function pt(s){s=mod(s);if(s<240)return[X0,Y1-s];if(s<740)return[X0+(s-240),Y0];if(s<980)return[X1,Y0+(s-740)];return[X1-(s-980),Y1]}
-let S,dots=[],packG,bulbC,halo,rays,swL,battCells=[],ecount,lensT;
-keep(()=>S,['guessed','seen','asked','lensAsked']);
-function reset(){clearTimeout(lensT);S={on:false,bat:TOTAL,light:0,warm:0,moving:[],xray:false,off:0,guessed:{},seen:{},asked:{},spawnT:0,sent:0,lensAsked:false};restore(S);build();update();
- if(S.asked.likeCrank)return say("A battery, a bulb and a switch. The bulb needs energy to glow. Tap the switch and let's find out where it comes from.");
- S.asked.likeCrank=1;think("A battery, a bulb and a switch, joined in a loop. Remember the marble run?","In this loop, which part do you think is like the crank?",[
-  ['likebat','the battery',"Good thinking. Tap the switch and let's find out."],
-  ['likebulb','the bulb',"Good thinking. Tap the switch and let's find out."],
-  ['likewire','the wire',"Good thinking. Tap the switch and let's find out."],
-  ['unsure','not sure yet',"Tap the switch and let's find out."]],'Which part is like the crank?')}
-function build(){sv.innerHTML='';sketchDefs();
- sv.querySelector('defs').insertAdjacentHTML('beforeend',`<pattern id="ytone" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.5" fill="${GOLD}"/></pattern><clipPath id="haloClip"><circle cx="320" cy="24" r="96"/></clipPath>`);
- el('rect',{x:-20,y:-40,width:680,height:460,fill:'var(--paper)'});el('rect',{x:-20,y:-40,width:680,height:460,fill:'url(#ruled)'});el('line',{x1:34,y1:-40,x2:34,y2:420,stroke:'var(--margin)','stroke-width':1.2});
- // the glow, drawn as dot shading rather than a soft blur
- halo=el('g',{opacity:0});el('circle',{cx:320,cy:Y0-56,r:96,fill:'url(#ytone)'},halo);el('circle',{cx:320,cy:Y0-56,r:60,fill:'url(#ytone)'},halo);
- const path=`M${X0} ${Y1} V${Y0} H${X1} V${Y1} Z`;const wg=el('g',{filter:'url(#wob)'});
- el('path',{d:path,fill:'none',stroke:INK,'stroke-width':15,'stroke-linejoin':'round'},wg);
- el('path',{d:path,fill:'none',stroke:'var(--paper)','stroke-width':10,'stroke-linejoin':'round'},wg);
- el('path',{d:path,fill:'none',stroke:'var(--copper)','stroke-width':3,'stroke-linejoin':'round',opacity:.6},wg);
- const dg=el('g',{});dots=[];for(let i=0;i<P/SP;i++)dots.push(el('circle',{r:4.4,fill:E,stroke:INK,'stroke-width':1.3,opacity:0},dg));
- // switch
- const sg=el('g',{filter:'url(#wob)'});
- el('rect',{x:X1-24,y:164,width:48,height:72,rx:10,fill:'#f3e6c8',stroke:INK,'stroke-width':2.6},sg);
- el('rect',{x:X1-24,y:206,width:48,height:30,fill:'url(#tone)',opacity:.3},sg);
- for(const yy of [176,224]){el('circle',{cx:X1,cy:yy,r:6.5,fill:'#cfd3d6',stroke:INK,'stroke-width':2},sg)}
- swL=el('g',{style:`transform-box:view-box;transform-origin:${X1}px 224px`});
- el('line',{x1:X1,y1:224,x2:X1,y2:178,stroke:INK,'stroke-width':5,'stroke-linecap':'round'},swL);
- el('circle',{cx:X1,cy:174,r:7,fill:'var(--accbg)',stroke:INK,'stroke-width':2},swL);
- inkTxt(X1-36,206,'switch',{'text-anchor':'end','font-size':18,fill:'var(--soft)'});
- const hit=el('rect',{x:X1-50,y:150,width:100,height:100,fill:'transparent',style:'cursor:pointer'});
- hit.addEventListener('click',e=>{const q=svgPt(e);ring(q.x,q.y);if(navigator.vibrate)navigator.vibrate(8);toggle()});
- // battery, with a window that shows its energy blocks
- const bg=el('g',{filter:'url(#wob)'});
- el('rect',{x:240,y:Y1-30,width:160,height:60,rx:12,fill:'#f3e6c8'},bg);
- el('rect',{x:240,y:Y1+8,width:160,height:22,fill:'url(#tone)',opacity:.35},bg);
- el('rect',{x:374,y:Y1-30,width:26,height:60,fill:'var(--copper)'},bg);
- el('rect',{x:240,y:Y1-30,width:160,height:60,rx:12,fill:'none',stroke:INK,'stroke-width':2.8},bg);
- el('line',{x1:374,y1:Y1-30,x2:374,y2:Y1+30,stroke:INK,'stroke-width':2.2},bg);
- el('rect',{x:400,y:Y1-9,width:8,height:18,rx:2,fill:'var(--copper)',stroke:INK,'stroke-width':2},bg);
- el('rect',{x:266,y:Y1-14,width:104,height:28,rx:4,fill:'var(--card2)',stroke:INK,'stroke-width':2},bg);
- inkTxt(254,Y1+8,'−',{'font-size':24});inkTxt(387,Y1+8,'+',{'font-size':24});
- battCells=[];for(let i=0;i<TOTAL;i++)battCells.push(el('rect',{x:270+i*4.8,y:Y1-9,width:3.6,height:18,fill:GOLD}));
- inkTxt(320,Y1+56,'battery',{'font-size':18,fill:'var(--soft)'});
- // bulb
- rays=el('g',{opacity:0});
- for(let i=0;i<16;i++){const a=-Math.PI*1.05+i/15*Math.PI*1.1,r0=46+(i%2)*6,r1=r0+18+(i%3)*7;el('line',{x1:320+Math.cos(a)*r0,y1:Y0-50+Math.sin(a)*r0,x2:320+Math.cos(a)*r1,y2:Y0-50+Math.sin(a)*r1,stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'},rays)}
- const ug=el('g',{filter:'url(#wob)'});
- el('rect',{x:307,y:Y0-12,width:26,height:24,rx:3,fill:'#cfd3d6',stroke:INK,'stroke-width':2.2},ug);
- for(const yy of [-4,4])el('line',{x1:308,y1:Y0+yy,x2:332,y2:Y0+yy,stroke:INK,'stroke-width':1.4},ug);
- const bd=`M310 ${Y0-12} C306 ${Y0-24} 290 ${Y0-34} 290 ${Y0-56} A30 30 0 0 1 350 ${Y0-56} C350 ${Y0-34} 334 ${Y0-24} 330 ${Y0-12} Z`;
- bulbC=el('path',{d:bd,fill:'var(--card2)'},ug);
- S.fil=el('path',{d:`M314 ${Y0-12} L314 ${Y0-44} q3 -8 6 0 q3 8 6 0 L326 ${Y0-12}`,fill:'none',stroke:INK,'stroke-width':1.8,'stroke-linejoin':'round'},ug);
- el('path',{d:bd,fill:'none',stroke:INK,'stroke-width':2.6},ug);
- el('path',{d:`M302 ${Y0-62} q2 -10 10 -14`,fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},ug);
- inkTxt(320,Y0+36,'bulb',{'font-size':18,fill:'var(--soft)'});
- packG=el('g',{});
- ecount=inkTxt(320,205,'',{fill:E,'font-size':20});
- fxG=el('g',{'pointer-events':'none'});
-}
-function toggle(){if(busy)return nudge();
- if(!S.on&&S.bat<=0){S.on=true;update();sfx(X1+46,150,'CLICK',8,24);return say("The switch is on, but the bulb stays dark. Try a new battery.")}
- const doIt=()=>{S.on=!S.on;update();sfx(X1+46,150,'CLICK',8,24);
-  if(S.on&&!S.seen.first){S.seen.first=1;say("It's on! Switch on the energy lens and watch where the blocks go.",[['Show me',()=>lensOn(true),1]])}
-  else if(!S.on)say(S.bat>0?"Switched off. Watch the battery's blocks now.":"Switched off.")};
- if(!S.on&&!S.guessed.first){S.guessed.first=1;ask("When the bulb is on, where will the battery's energy go?",[['stay','into the bulb, and it stays there'],['light','out as light'],['both','out as light and warmth'],['unsure','not sure']],'Switched it on',doIt)}else doIt()}
-function lensOn(v){S.lens=v===undefined?!S.lens:v;$('lens').hidden=!S.lens;$('blens').classList.toggle('on',!!S.lens);$('blens').setAttribute('aria-pressed',!!S.lens);update();
- if(S.lens&&!S.lensAsked){S.lensAsked=true;const go=()=>{if(busy)return lensT=setTimeout(go,500);if(!S.on||S.bat<=0)return;
-  think("Watch the blocks for a bit.","Where are they ending up?",[
-   ['light','out as light',"Keep an eye on \"Blocks in all\" under the lens. Watch it as the battery runs down."],
-   ['both','out as light and warmth',"Count the light row and the warmth row. Which one gets more?"],
-   ['vanish','some of them vanish',"Watch \"Blocks in all\" under the lens. If any vanished, that number would drop."],
-   ['unsure','not sure yet',"Watch one block go round, all the way to the bulb."]],'Where do the blocks end up?')};lensT=setTimeout(go,4500)}}
-function setRow(id,n,col){const r=$(id);let em=r.querySelector('em');const is=r.getElementsByTagName('i');
- while(is.length>n)is[is.length-1].remove();
- while(is.length<n){const i=document.createElement('i');i.style.background=col;r.appendChild(i)}
- if(!n&&!em){em=document.createElement('em');em.textContent='none';r.appendChild(em)}else if(n&&em)em.remove()}
-function update(){
- swL.style.transform=S.on?'rotate(0deg)':'rotate(36deg)';
- const lit=S.on&&S.bat>0;
- bulbC.setAttribute('fill',lit?LIGHT:'var(--card2)');S.fil.setAttribute('stroke',lit?'#b5651d':INK);halo.setAttribute('opacity',lit?.55:0);rays.setAttribute('opacity',lit?1:0);
- battCells.forEach((c,i)=>c.setAttribute('opacity',i<S.bat?1:.1));
- setRow('lb',S.bat,GOLD);setRow('lm',S.moving.length,GOLD);setRow('ll',S.light,LIGHT);setRow('lw',S.warm,WARM);
- $('ltot').textContent=`${S.bat+S.moving.length+S.light+S.warm}`;
- ecount.textContent=S.xray?`electrons in the wire: ${dots.length}`:'';
-}
-let last=performance.now(),tick=0,lastDraw=0;const FRAME=1000/24;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tick+=dt;
- const flowing=S.on&&S.bat>0;
- if(flowing)S.off-=30*dt;
- const draw=now-lastDraw>=FRAME;if(draw)lastDraw=now;
- if(draw)for(let i=0;i<dots.length;i++){const s=mod(i*SP+S.off),d=dots[i];
-  const hide=!S.xray||(s>=BAT[0]&&s<=BAT[1])||(s>SW-20&&s<SW+20&&!S.on);
-  if(hide){d.setAttribute('opacity',0);continue}const[x,y]=pt(s);d.setAttribute('cx',x+Math.sin(tick*3+i)*1);d.setAttribute('cy',y+Math.cos(tick*2.7+i*1.3)*1);d.setAttribute('opacity',1)}
- if(flowing){S.spawnT+=dt;if(S.spawnT>.7){S.spawnT=0;S.bat--;S.sent++;const r=el('rect',{width:13,height:13,x:-6.5,y:-6.5,fill:GOLD,stroke:INK,'stroke-width':1.8},packG);S.moving.push({r,s:1290,n:S.sent});update();
-  if(S.bat===0)setTimeout(()=>dead(),2200)}}
- for(const m of [...S.moving]){m.s=m.s+260*dt;const ss=mod(m.s);
-  if(m.s>=P+BULBS){S.moving.splice(S.moving.indexOf(m),1);m.r.remove();const isLight=m.n===10;if(isLight)S.light++;else S.warm++;fly(isLight);update();
-   if(!S.seen.out&&S.light+S.warm>=1){S.seen.out=1;queueAside('swan','Back in time · 1879 and 1880',"Joseph Swan in England and Thomas Edison in America both made working light bulbs, each with a thin glowing thread inside. Soon whole streets were lit by electricity.")}
-   continue}
-  if(draw){const[x,y]=pt(ss);m.r.setAttribute('transform',`translate(${x} ${y})`)}}
- requestAnimationFrame(loop)}
-function fly(isLight){const r=el('rect',{width:11,height:11,x:-5.5,y:-5.5,fill:isLight?LIGHT:WARM,stroke:INK,'stroke-width':1.6},packG);const a=isLight?-Math.PI/2+(Math.random()-.5)*1.6:-Math.PI/2+(Math.random()-.5)*.8,t0=performance.now();
- (function k(n){const t=Math.min(1,Math.floor((n-t0)/FPS2)*FPS2/900);const d=40+t*90;r.setAttribute('transform',`translate(${320+Math.cos(a)*d} ${Y0-40+Math.sin(a)*d*(isLight?1:.7)})`);r.setAttribute('opacity',1-t);if(t<1)requestAnimationFrame(k);else r.remove()})(t0)}
-function dead(){update();
- if(!S.guessed.dead){S.guessed.dead=1;ask("The bulb's gone out. What ran out?",[['electrons','the electrons'],['energy',"the battery's energy"],['bothran','both'],['unsure','not sure']],'The bulb went out',()=>{
-  say("Let's check like a detective. Turn on x-ray and count the electrons. Then look at the battery and the energy lens.",[['Turn on x-ray',()=>{if(!S.xray)xray()},1]])})}
- else say("Out again, just like last time.");
- if(!shown.waste)queueAside('waste','Real world',"A bulb like this turns only about 1 in every 20 blocks into light. The rest just warms the room. People spent the next hundred years trying to make bulbs that waste less. You'll get to try one later.");
- else queueAside('phone','Real world',"Your phone works the same way. Charging puts energy into its battery, and using it lets the energy out as light, sound and warmth. That's why phones get warm when you play games.")}
-function xray(){if(busy)return nudge();S.xray=!S.xray;$('bx').classList.toggle('on',S.xray);$('bx').setAttribute('aria-pressed',S.xray);update();
- if(!S.xray)return say("X-ray's off. The electrons are still in there.");
- if(!S.asked.xray1)sfx(150,200,'X-RAY!',-4,32);
- if(S.bat===0&&S.guessed.dead&&!S.asked.ran){S.asked.ran=1;S.asked.xray1=1;return think(`Still ${dots.length} electrons in the wire, the same as before.`,"So what ran out?",[
-  ['electrons','the electrons',`Count them on screen: ${dots.length}. Now look at the battery's window, and compare it with a new battery.`],
-  ['energy',"the battery's energy","Check the battery's window and the energy lens, then try a new battery and watch them fill up."],
-  ['bothran','both',`Count them on screen: ${dots.length}. Then look at the battery's window and compare it with a new battery.`],
-  ['unsure','not sure yet',"Look at the battery's window, then try a new battery and compare."]],'What ran out, after x-ray?')}
- if(!S.asked.xray1){S.asked.xray1=1;return think("There are the electrons.","When the battery's energy goes, do the electrons go too?",[
-  ['leave','yes, they leave',"Remember how many there are now. Let the battery run down, then count again."],
-  ['stayin','no, they stay in the wire',"Remember how many there are now. Let the battery run down, then count again."],
-  ['unsure','not sure yet',"Remember how many there are now. Let the battery run down, then count again."]],'Do the electrons go too?')}
- say("X-ray's on. There are the electrons.")}
-function feel(){if(busy)return nudge();
- if(!S.warm)return say("Not warm yet. Try switching it on for a bit first.");
- sfx(380,-10,'HOT!',8,30);
- if(S.asked.feel)return say("Still hot. Most of the blocks are turning into warmth.");
- S.asked.feel=1;think("Ouch, that's hot! Just like the bumps on the marble run.","Is warming up what a bulb is for?",[
-  ['yes','yes',"Hmm! Count on the energy lens how many blocks turn into light, and how many into warmth."],
-  ['light',"no, it's for light","Count on the energy lens how many blocks turn into light, and how many into warmth."],
-  ['unsure','not sure yet',"Count on the energy lens how many blocks turn into light, and how many into warmth."]],'Is a bulb for warming?')}
-function newBat(){if(busy)return nudge();const g=S.guessed,sn=S.seen,as=S.asked,lens=S.lens,x=S.xray,la=S.lensAsked;S.on=false;reset();Object.assign(S,{guessed:g,seen:sn,asked:as,lens,xray:x,lensAsked:la});update();say("Fresh battery. Over to you.")}
-$('bx').onclick=xray;$('blens').onclick=()=>lensOn();$('bfeel').onclick=feel;$('bnew').onclick=newBat;
-$('bpoyn').onclick=()=>{$('bpoyn').hidden=true;addAside('poynting','Back in time · 1884',"John Henry Poynting worked out something amazing: the energy doesn't really ride inside the wire at all. It travels through the space around it! The blocks are just our way of counting.",true)};
-$('breset').onclick=()=>confirmReset(()=>{clearLog();$('bpoyn').hidden=false;reset();S.lens=false;$('lens').hidden=true;$('blens').classList.remove('on');$('bx').classList.remove('on')});
-reset();requestAnimationFrame(loop);
-
-}
-</script>
-<script src="../shared/lab.js" data-step="glow"></script>
-</body>
+    <link rel="stylesheet" href="../shared/lab.css" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../shared/icon.svg" />
+    <link rel="apple-touch-icon" href="../shared/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <header>
+      <a class="lab-home" href="../" aria-label="Back to all steps">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+      <div>
+        <div class="eyebrow">Spark lab · Step 5</div>
+        <h1>Where does the glow come from?</h1>
+      </div>
+      <button class="quiet" id="gchip" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>My guesses</span>
+      </button>
+      <button id="breset" class="quiet" style="margin-left: 0" aria-label="Start over">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Start over
+      </button>
+    </header>
+    <main>
+      <div id="volt">
+        <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt">
+          <defs>
+            <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8683a" />
+              <stop offset="1" stop-color="#c4441a" />
+            </linearGradient>
+          </defs>
+          <circle cx="22" cy="22" r="21" fill="url(#vg)" />
+          <path
+            d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z"
+            fill="#fff"
+            stroke="#fff"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div id="say" aria-live="polite">
+          <span class="dots" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <p id="sayt"></p>
+          <span id="sayb"></span>
+        </div>
+      </div>
+      <div id="stage" class="glass">
+        <svg
+          id="sv"
+          viewBox="0 -30 640 430"
+          role="img"
+          aria-label="A battery, a switch and a bulb in a loop"
+        ></svg>
+        <span class="hint">Tap the switch to turn it on or off.</span>
+        <div id="tools" role="toolbar">
+          <button id="blens">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1" />
+            </svg>
+            Energy lens
+          </button>
+          <button id="bx">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"
+              />
+              <circle cx="9" cy="12" r="1.3" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+              <circle cx="15" cy="12" r="1.3" fill="currentColor" />
+            </svg>
+            X-ray
+          </button>
+          <button id="bfeel">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"
+              />
+            </svg>
+            Feel bulb
+          </button>
+          <button id="bnew">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="7" width="16" height="10" rx="2.5" />
+              <path d="M21 10.5v3M7 10v4M10 10v4" />
+            </svg>
+            New battery
+          </button>
+        </div>
+      </div>
+      <aside>
+        <div class="box glass" id="lens" hidden>
+          <h2>Energy lens</h2>
+          <div class="row">
+            <b>in battery</b>
+            <span class="blk" id="lb"></span>
+          </div>
+          <div class="row">
+            <b>on the way</b>
+            <span class="blk" id="lm"></span>
+          </div>
+          <div class="row">
+            <b>light</b>
+            <span class="blk" id="ll"></span>
+          </div>
+          <div class="row">
+            <b>warmth</b>
+            <span class="blk" id="lw"></span>
+          </div>
+          <div class="lab">
+            Light and warmth spread into the room. Blocks in all:
+            <b id="ltot"></b>
+          </div>
+          <button id="bpoyn" style="margin-top: 10px; font-size: 13px; min-height: 36px">
+            Does energy really travel in blocks?
+          </button>
+        </div>
+        <div class="box glass" id="disc" hidden>
+          <h2>More to discover</h2>
+          <div id="discl"></div>
+          <button
+            id="discall"
+            class="quiet"
+            hidden
+            style="margin: 4px 0 0 -8px; padding: 4px 8px; min-height: 32px; font-size: 14px"
+          >
+            See all
+          </button>
+        </div>
+        <div id="chips"></div>
+      </aside>
+    </main>
+    <div class="box" id="ask" hidden role="dialog" aria-label="Make a guess">
+      <h2 id="askq"></h2>
+      <div class="cards" id="askc"></div>
+    </div>
+    <script src="../shared/kit/drawing.js"></script>
+    <script src="../shared/kit/sketchbook.js"></script>
+    <script src="../shared/kit/volt.js"></script>
+    <script src="../shared/kit/notebook.js"></script>
+    <script src="../shared/kit/memory.js"></script>
+    <script src="icons.js"></script>
+    <script src="step.js"></script>
+    <script src="../shared/lab.js" data-step="glow"></script>
+  </body>
 </html>

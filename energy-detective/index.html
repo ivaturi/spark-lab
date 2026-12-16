@@ -1,251 +1,205 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Energy detective</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sketch.css">
-<style>
-.trk{position:absolute;left:18px;top:12px;z-index:1}
-#lens .blk i{animation:none}
-#lens .lab{font-size:12px;font-weight:600;color:var(--faint);margin:8px 0 2px;padding:0;border:0}
-</style>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Energy detective</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../shared/sketch.css" />
+    <link rel="stylesheet" href="style.css" />
 
-<link rel="stylesheet" href="../shared/lab.css">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../shared/icon.svg">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-</head>
-<body>
-<header><a class="lab-home" href="../" aria-label="Back to all steps"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div><div class="eyebrow">Spark lab · Step 1</div><h1>Energy detective</h1></div><button class="quiet" id="gchip" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>My guesses</span></button><button id="breset" class="quiet" style="margin-left:0" aria-label="Start over"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Start over</button></header>
-<main>
-<div id="volt"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8683a"/><stop offset="1" stop-color="#c4441a"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#vg)"/><path d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
-<div id="say" aria-live="polite"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><p id="sayt"></p><span id="sayb"></span></div></div>
-<div id="stage" class="glass"><svg id="sv" viewBox="0 5 640 385" role="img" aria-label="A curved ramp with a ball"></svg><div class="seg trk" role="group" aria-label="Track"><button id="t1" class="on">Smooth</button><button id="t2">Bumpy</button><button id="t3">Super-slippery</button></div><div id="tools" role="toolbar"><button id="bgo" class="go" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><path d="M3 20c6 0 8-9 18-9M14 14l3 3 3-3"/></svg><span>Let go!</span></button><button id="bfeel" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"/></svg><span>Feel track</span></button><button id="blisten" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 9.5 4.9c-1.3.9-1.5 2-1.5 3.1a3.5 3.5 0 0 1-6.5 1.8M10 9a2 2 0 1 1 3 1.7"/></svg><span>Listen</span></button><button id="blens" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1"/></svg><span>Energy lens</span></button></div></div>
-<aside>
-<div class="box glass" id="lens" hidden><h2>Energy lens</h2>
-<div class="lab">At the start</div><div id="l0"></div>
-<div class="lab">Right now</div><div id="l1"></div>
-<div class="lab" style="margin-top:8px">The blocks are just our way of counting. Real energy doesn't come in blocks.</div>
-</div>
+    <link rel="stylesheet" href="../shared/lab.css" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../shared/icon.svg" />
+    <link rel="apple-touch-icon" href="../shared/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <header>
+      <a class="lab-home" href="../" aria-label="Back to all steps">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+      <div>
+        <div class="eyebrow">Spark lab · Step 1</div>
+        <h1>Energy detective</h1>
+      </div>
+      <button class="quiet" id="gchip" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>My guesses</span>
+      </button>
+      <button id="breset" class="quiet" style="margin-left: 0" aria-label="Start over">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Start over
+      </button>
+    </header>
+    <main>
+      <div id="volt">
+        <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt">
+          <defs>
+            <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8683a" />
+              <stop offset="1" stop-color="#c4441a" />
+            </linearGradient>
+          </defs>
+          <circle cx="22" cy="22" r="21" fill="url(#vg)" />
+          <path
+            d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z"
+            fill="#fff"
+            stroke="#fff"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div id="say" aria-live="polite">
+          <span class="dots" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <p id="sayt"></p>
+          <span id="sayb"></span>
+        </div>
+      </div>
+      <div id="stage" class="glass">
+        <svg id="sv" viewBox="0 5 640 385" role="img" aria-label="A curved ramp with a ball"></svg>
+        <div class="seg trk" role="group" aria-label="Track">
+          <button id="t1" class="on">Smooth</button>
+          <button id="t2">Bumpy</button>
+          <button id="t3">Super-slippery</button>
+        </div>
+        <div id="tools" role="toolbar">
+          <button id="bgo" class="go" disabled>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="8" cy="7" r="3" />
+              <path d="M3 20c6 0 8-9 18-9M14 14l3 3 3-3" />
+            </svg>
+            <span>Let go!</span>
+          </button>
+          <button id="bfeel" disabled>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"
+              />
+            </svg>
+            <span>Feel track</span>
+          </button>
+          <button id="blisten" disabled>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M6 8.5a6 6 0 1 1 9.5 4.9c-1.3.9-1.5 2-1.5 3.1a3.5 3.5 0 0 1-6.5 1.8M10 9a2 2 0 1 1 3 1.7"
+              />
+            </svg>
+            <span>Listen</span>
+          </button>
+          <button id="blens" hidden>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1" />
+            </svg>
+            <span>Energy lens</span>
+          </button>
+        </div>
+      </div>
+      <aside>
+        <div class="box glass" id="lens" hidden>
+          <h2>Energy lens</h2>
+          <div class="lab">At the start</div>
+          <div id="l0"></div>
+          <div class="lab">Right now</div>
+          <div id="l1"></div>
+          <div class="lab" style="margin-top: 8px">
+            The blocks are just our way of counting. Real energy doesn't come in blocks.
+          </div>
+        </div>
 
-<div class="box glass" id="disc" hidden><h2>More to discover</h2><div id="discl"></div><button id="discall" class="quiet" hidden style="margin:4px 0 0 -8px;padding:4px 8px;min-height:32px;font-size:14px">See all</button></div>
-<div id="chips"></div>
-</aside>
-</main>
-<div class="box" id="ask" hidden role="dialog" aria-label="Make a guess"><h2 id="askq"></h2><div class="cards" id="askc"></div></div>
-<script src="../shared/sketch.js"></script>
-<script>
-{
-const P=[[60,80],[125,370],[515,370],[580,80]],BASE=303;
-const bz=t=>{const u=1-t;return[0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k])};
-const N=1200,PT=[],L=[0];for(let i=0;i<=N;i++){PT.push(bz(i/N));if(i)L.push(L[i-1]+Math.hypot(PT[i][0]-PT[i-1][0],PT[i][1]-PT[i-1][1]))}
-const TOT=L[N];
-function at(s){s=Math.max(0,Math.min(TOT,s));let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(L[m]<s)lo=m;else hi=m}
- const f=(s-L[lo])/((L[hi]-L[lo])||1),x=PT[lo][0]+(PT[hi][0]-PT[lo][0])*f,y=PT[lo][1]+(PT[hi][1]-PT[lo][1])*f;
- const dx=(PT[hi][0]-PT[lo][0])/((L[hi]-L[lo])||1),dy=(PT[hi][1]-PT[lo][1])/((L[hi]-L[lo])||1);return{x,y,dx,dy}}
-const G=700,MU={smooth:.06,bumpy:.11,slippery:.02},NAME={smooth:'smooth',bumpy:'bumpy',slippery:'super-slippery'};
-const COL={up:'#6f8fa8',moving:'#e8b84a',warm:'#ef5b3a',sound:'#b9b6ae'};
-const BALL=14;
-Object.assign(ICON,{
- higher:'<path d="M6 38 Q30 -6 54 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="54" cy="8" r="5" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/>',
- same:'<path d="M6 16 Q30 52 54 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="2" y1="16" x2="62" y2="16" stroke="#ef5b3a" stroke-width="2" stroke-dasharray="4 3"/><circle cx="54" cy="12" r="5" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/>',
- lower:'<path d="M6 10 Q30 54 54 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="2" y1="10" x2="62" y2="10" stroke="#ef5b3a" stroke-width="2" stroke-dasharray="4 3"/><circle cx="52" cy="22" r="5" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/>',
- unsure:'<text x="32" y="34" text-anchor="middle" font-size="32" font-family="Patrick Hand, cursive" fill="currentColor">?</text>',
- vanish:'<circle cx="32" cy="22" r="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/><path d="M46 8l5-4M48 22h7M46 36l5 4M18 8l-5-4M16 22H9M18 36l-5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- track:'<path d="M4 16 Q32 50 60 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="26" r="6" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M24 16q2-4 0-8M32 12q2-4 0-8M40 16q2-4 0-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
- air:'<path d="M8 14h30a6 6 0 1 0-6-6M8 24h42a6 6 0 1 1-6 6M8 34h22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
- ball:'<circle cx="30" cy="22" r="11" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M46 12l6-4M48 22h7M46 32l6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- shake:'<path d="M6 34 Q32 46 58 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M14 26l4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
- slip:'<path d="M4 18 Q32 50 60 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 22l3 3M30 28l3 3M40 26l3 3" stroke="#6f8fa8" stroke-width="2.4" stroke-linecap="round"/><path d="M50 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
- heavy:'<circle cx="32" cy="24" r="13" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M26 8h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
- sameN:'<g stroke="currentColor" stroke-width="1.6"><rect x="6" y="8" width="10" height="10" fill="#6f8fa8"/><rect x="18" y="8" width="10" height="10" fill="#6f8fa8"/><rect x="36" y="8" width="10" height="10" fill="#6f8fa8"/><rect x="48" y="8" width="10" height="10" fill="#ef5b3a"/><rect x="6" y="26" width="10" height="10" fill="#6f8fa8"/><rect x="18" y="26" width="10" height="10" fill="#6f8fa8"/><rect x="36" y="26" width="10" height="10" fill="#e8b84a"/><rect x="48" y="26" width="10" height="10" fill="#ef5b3a"/></g><path d="M31 8v28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3"/>',
- fewer:'<g stroke="currentColor" stroke-width="1.6"><rect x="6" y="16" width="10" height="10" fill="#6f8fa8"/><rect x="18" y="16" width="10" height="10" fill="#6f8fa8"/><rect x="40" y="16" width="10" height="10" fill="#6f8fa8"/></g><path d="M31 8v28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3"/>',
- more:'<g stroke="currentColor" stroke-width="1.6"><rect x="12" y="16" width="10" height="10" fill="#6f8fa8"/><rect x="36" y="8" width="10" height="10" fill="#6f8fa8"/><rect x="48" y="8" width="10" height="10" fill="#e8b84a"/><rect x="36" y="26" width="10" height="10" fill="#ef5b3a"/><rect x="48" y="26" width="10" height="10" fill="#ef5b3a"/></g><path d="M31 8v28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3"/>'
-});
-let S,ballG,ballSpin,startLine,marksG,raf=0;
-function build(){
- sv.innerHTML='';sketchDefs();
- el('rect',{x:-20,y:-20,width:680,height:430,fill:'var(--paper)'});el('rect',{x:-20,y:-20,width:680,height:430,fill:'url(#ruled)'});el('line',{x1:34,y1:-20,x2:34,y2:410,stroke:'var(--margin)','stroke-width':1.2});
- const d=`M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
- const rg=el('g',{filter:'url(#wob)'});
- el('path',{d:d+` L580 ${BASE+70} L60 ${BASE+70}Z`,fill:'var(--paper)'},rg);
- el('path',{d:d+` L580 ${BASE+70} L60 ${BASE+70}Z`,fill:'url(#tone2)',opacity:.32},rg);
- el('path',{d,fill:'none',stroke:INK,'stroke-width':3.4,'stroke-linecap':'round'},rg);
- el('path',{d:`M60 ${BASE+70} H580`,fill:'none',stroke:INK,'stroke-width':2.4,'stroke-linecap':'round'},rg);
- el('path',{d:`M60 80 V${BASE+70} M580 80 V${BASE+70}`,fill:'none',stroke:INK,'stroke-width':2.4,'stroke-linecap':'round'},rg);
- if(S.track==='bumpy'){for(let s=30;s<TOT-30;s+=22){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}el('path',{d:`M${p.x-p.dx*6} ${p.y-p.dy*6} Q${p.x+nx*7} ${p.y+ny*7} ${p.x+p.dx*6} ${p.y+p.dy*6}`,fill:'none',stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'},rg)}}
- if(S.track==='slippery'){for(let s=60;s<TOT-40;s+=70){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}const x=p.x+nx*9,y=p.y+ny*9;el('path',{d:`M${x-p.dx*8} ${y-p.dy*8} L${x+p.dx*8} ${y+p.dy*8}`,stroke:'#6f8fa8','stroke-width':3,'stroke-linecap':'round'},rg)}
-  for(const[x,y] of [[150,250],[470,262],[320,300]])el('path',{d:`M${x} ${y-9}l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z`,fill:'var(--card2)',stroke:INK,'stroke-width':1.6,'stroke-linejoin':'round'},rg)}
- const hg=el('g',{filter:'url(#wob)'});
- el('line',{x1:612,y1:70,x2:612,y2:BASE,stroke:INK,'stroke-width':1.6},hg);
- for(let y=BASE;y>=70;y-=46)el('line',{x1:605,y1:y,x2:619,y2:y,stroke:INK,'stroke-width':1.6},hg);
- inkTxt(612,58,'height',{'font-size':17},hg);
- startLine=el('line',{x1:40,x2:600,y1:0,y2:0,stroke:'var(--acc)','stroke-width':2,'stroke-dasharray':'7 6','stroke-linecap':'round',opacity:0});
- marksG=el('g',{});
- const hit=el('path',{d,fill:'none',stroke:'transparent','stroke-width':60,'pointer-events':'stroke',style:'cursor:pointer'});
- hit.addEventListener('click',place);
- ballG=el('g',{filter:'url(#wob)',opacity:0});const b=el('g',{},ballG);ballG._body=b;
- el('circle',{r:BALL,fill:'var(--bal)'},b);
- el('circle',{cx:5,cy:5,r:BALL-1,fill:'url(#tone)',opacity:.5,'clip-path':'url(#ballClip)'},b);
- ballSpin=el('path',{d:`M${-BALL+2} 0 H${BALL-2}`,stroke:INK,'stroke-width':1.6,'stroke-linecap':'round',opacity:.7},b);
- el('circle',{r:BALL,fill:'none',stroke:INK,'stroke-width':2.6},b);
- el('path',{d:'M-8 -5 q2 -5 7 -7',fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},b);
- S.heatTag=el('g',{opacity:0});
- el('rect',{x:240,y:180,width:160,height:34,rx:17,fill:'var(--card2)',stroke:INK,'stroke-width':2},S.heatTag);
- S.heatTxt=inkTxt(320,203,'',{'font-size':20},S.heatTag);
- S.heatLines=el('g',{opacity:0,filter:'url(#wob)'});
- for(const x of [236,272,368,404])el('path',{d:`M${x} 352 q6 -8 0 -16 q-6 -8 0 -16 q6 -8 0 -16`,fill:'none',stroke:'var(--bal)','stroke-width':2.4,'stroke-linecap':'round'},S.heatLines);
- S.hint=inkTxt(320,200,'Tap anywhere on the ramp to put the ball there',{'font-size':21,fill:'var(--soft)'});
- fxG=el('g',{'pointer-events':'none'});
- drawBall();
-}
-// the ball's clip for its dot shading
-function ballClip(){sv.querySelector('defs').insertAdjacentHTML('beforeend',`<clipPath id="ballClip"><circle r="${BALL}"/></clipPath>`)}
-function pos(s){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}return{x:p.x+nx*(BALL+2),y:p.y+ny*(BALL+2),p}}
-function drawBall(){if(S.s==null){ballG.setAttribute('opacity',0);return}const q=pos(S.s);ballG.setAttribute('transform',`translate(${q.x} ${q.y})`);ballG.setAttribute('opacity',1);ballSpin.setAttribute('transform',`rotate(${(S.s/BALL*180/Math.PI)%360})`);S.bx=q.x;S.by=q.y}
-const lowY=Math.max(...PT.map(p=>p[1]));const hgt=s=>lowY-at(s).y;
-keep(()=>S,['lensUnlocked','guessedTrack','askedWhere','seenGalileo','countAsked','askedWarm','askedSound','askedSlip']);
-function reset(keepTrack){
- cancelAnimationFrame(raf);const fresh=!S;document.body.classList.remove('acting');
- S={track:keepTrack||'smooth',s:null,v:0,run:false,E0:0,peaks:0,stopped:false,lensOn:S&&S.lensOn,lensUnlocked:S&&S.lensUnlocked,guessedTrack:(S&&S.guessedTrack)||{},askedWhere:S&&S.askedWhere,seenGalileo:S&&S.seenGalileo,countAsked:S&&S.countAsked,askedWarm:S&&S.askedWarm,askedSound:S&&S.askedSound,askedSlip:S&&S.askedSlip,felt:false,heard:false};if(fresh)restore(S);
- ['t1','t2','t3'].forEach((id,i)=>$(id).classList.toggle('on',['smooth','bumpy','slippery'][i]===S.track));
- $('bgo').disabled=true;$('bfeel').disabled=true;$('blisten').disabled=true;$('ask').hidden=true;busy=false;document.body.classList.remove('asking');
- build();ballClip();lens();
- if(!S.lensUnlocked)say("Here's a fun one. Tap somewhere on the ramp to put the ball there. Up high, down low, wherever you like.");
- else say(`A ${NAME[S.track]} track this time. Put the ball somewhere and let's see what happens.`);
-}
-function place(ev){if(S.run)return;if(busy)return nudge();
- const q=svgPt(ev),x=q.x,y=q.y;ring(x,y);
- let best=0,bd=1e9;for(let i=0;i<=N;i++){const d=Math.hypot(PT[i][0]-x,PT[i][1]-y);if(d<bd){bd=d;best=i}}
- let s=L[best];if(hgt(s)<25)return say("That's right at the bottom. It wouldn't roll anywhere from there! Try somewhere higher up.");
- s=Math.min(Math.max(s,22),TOT-22);
- S.s=s;S.v=0;S.peaks=0;S.stopped=false;S.E0=G*hgt(s);marksG.innerHTML='';S.heatTag.setAttribute('opacity',0);S.heatLines.setAttribute('opacity',0);
- const sy=at(s).y;startLine.setAttribute("y1",sy);startLine.setAttribute("y2",sy);
- S.hint.setAttribute('opacity',0);drawBall();lens();
- // drop it in: a little fall, a squash, a PLOP
- const tx=S.bx,ty=S.by;tween(330,t=>{const u=Math.min(1,t/.7);ballG.setAttribute('transform',`translate(${tx} ${ty-34*(1-u*u)})`);squash(ballG,t<.7?-.08:t<.85?.22:.08)},()=>{squash(ballG,0);startLine.setAttribute('opacity',1);sfx(tx+(tx>320?-46:46),ty-26,'PLOP',tx>320?-8:8,24);$('bgo').disabled=false;
-  say("Nice spot. The dashed line shows how high it starts. Ready? Tap Let go!")});
-}
-function letGo(){if(S.run||S.s==null)return;if(busy)return nudge();
- if(!S.guessedTrack[S.track]){
-  return ask(`How high up the other side will it get on the ${NAME[S.track]} track?`,[['higher','higher than it started'],['same','just as high'],['lower','not as high'],['unsure','not sure']],`Rolled on the ${NAME[S.track]} track`,g=>{S.guessedTrack[S.track]=g;go()})}
- go();
-}
-let last=0,lastFx=0,lastDraw=0;const FRAME=1000/24;
-function go(){S.run=true;$('bgo').disabled=true;$('bfeel').disabled=true;$('blisten').disabled=true;document.body.classList.add('acting');
- say("Here it goes… watch where it turns around.");sfx(S.bx+(S.bx>320?-40:40),S.by-34,'WHOOSH',S.bx>320?8:-8,28);
- S.t0=performance.now();last=performance.now();lastDraw=0;raf=requestAnimationFrame(step)}
-function step(now){
- // once the rolls he compares are done, skip the long wobble: the ball settles at the bottom
- if(S.peaks>=SETTLE[S.track]&&!S.settling)return settle();
- let dt=Math.min(.033,(now-last)/1000);last=now;const n=8;dt/=n;
- for(let i=0;i<n;i++){
-  const p=at(S.s),dhds=-p.dy,cos=Math.abs(p.dx);
-  const g=-G*dhds,f=MU[S.track]*G*Math.max(cos,.25);
-  if(Math.abs(S.v)<3&&Math.abs(g)<f){S.v=0;break}
-  const a=g-Math.sign(S.v||g)*f;const v0=S.v;S.v+=a*dt;
-  if(v0&&Math.sign(S.v)!==Math.sign(v0)&&Math.abs(g)>f){mark()}
-  S.s+=S.v*dt;
-  if(S.s<4){S.s=4;S.v=Math.abs(S.v)*.2}if(S.s>TOT-4){S.s=TOT-4;S.v=-Math.abs(S.v)*.2}
- }
- // drawn "on twos" like a cartoon, so the motion reads as hand-drawn
- if(now-lastDraw>=FRAME){lastDraw=now;drawBall();lens();
-  if(Math.abs(S.v)>260&&now-lastFx>260){lastFx=now;trail()}}
- const still=S.v===0&&Math.abs(G*at(S.s).dy)<MU[S.track]*G*Math.max(Math.abs(at(S.s).dx),.25);
- if(still||performance.now()-S.t0>40000){S.run=false;S.v=0;drawBall();lens();document.body.classList.remove('acting');stopped();return}
- raf=requestAnimationFrame(step);
-}
-const SETTLE={smooth:4,bumpy:4,slippery:8};
-const sLow=L[PT.findIndex(p=>p[1]===lowY)];
-function settle(){S.settling=true;const s0=S.s,t0=performance.now(),D=900;
- (function k(now){const u=Math.min(1,(now-t0)/D),e=1-Math.pow(1-u,3);S.s=s0+(sLow-s0)*e;S.v=0;
-  if(now-lastDraw>=FRAME||u>=1){lastDraw=now;drawBall();lens()}
-  if(u<1)raf=requestAnimationFrame(k);else{S.run=false;S.settling=false;document.body.classList.remove('acting');stopped()}})(t0)}
-// speed lines trailing the ball
-function trail(){const p=at(S.s),dir=Math.sign(S.v),g=el('g',{},fxG);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}
- for(const o of [-9,0,9]){const x=S.bx+nx*o-p.dx*dir*(BALL+6),y=S.by+ny*o-p.dy*dir*(BALL+6),l=18+Math.abs(o)*-1+12;el('line',{x1:x,y1:y,x2:x-p.dx*dir*l,y2:y-p.dy*dir*l,stroke:INK,'stroke-width':1.8,'stroke-linecap':'round'},g)}
- const t0=performance.now();(function k(n){const u=Math.min(1,Math.floor((n-t0)/FPS2)*FPS2/300);g.setAttribute('opacity',1-u);if(u<1)requestAnimationFrame(k);else g.remove()})(t0)}
-function mark(){S.peaks++;const p=at(S.s);if(S.peaks>8)return;
- const g=el('g',{filter:'url(#wob)'},marksG);
- el('line',{x1:p.x-18,x2:p.x+18,y1:p.y,y2:p.y,stroke:'var(--acc)','stroke-width':3,'stroke-linecap':'round'},g);
- if(S.peaks<=4)inkTxt(p.x+(p.x>320?-46:46),p.y+6,'roll '+S.peaks,{fill:'var(--acc)','font-size':18},g);
-}
-function stopped(){
- S.stopped=true;$('bfeel').disabled=false;$('blisten').disabled=false;
- if(S.lensUnlocked)$('blens').hidden=false;
- if(!S.askedWhere){S.askedWhere=true;
-  ask("It stopped! Look at roll 1 and the dashed line. How high did the ball get?",[['lower','not as high as it started'],['same','just as high'],['higher','higher than it started'],['unsure','not sure']],'Roll 1 compared with the start',()=>{
-   say("Have a close look: roll 1 sits a little under the dashed line, and every roll after it came back a bit lower still.");
-   setTimeout(()=>{if(busy)return;ask("Each roll was a bit lower, and now it's stopped. So where did all that go-power go?",[['vanish','it just disappeared'],['track','into the track'],['air','into the air'],['unsure','not sure']],'Where did the go-power go?',()=>{
-    say("Ooh, interesting idea! How could you check it? Be a detective: feel the track, or listen closely.");
-    if(!S.seenGalileo){S.seenGalileo=true;queueAside('past','Back in time · the 1600s',"Galileo rolled balls down ramps just like this one. He noticed they never quite came back up as high as they started, and he wondered what a perfectly smooth ramp would do.")}
-    queueAside('now','Real world',"Ever noticed the first hill of a roller coaster is always the tallest one? There's a reason, and you're getting close to it.");
-   })},3400);
-  });
- } else if(S.track==='slippery'&&!S.askedSlip){S.askedSlip=true;
-  think("That took ages to stop!","Why do you think it kept going so long on this track?",[
-   ['slip',"it's slippery, so less rubbing","Nice. You can check: tap Feel track and see if it got as warm as before."],
-   ['heavy','the ball got faster',"Hmm, it started from the same kind of spot. Feel the track and see if anything's different this time."],
-   ['air','less air in the way',"Could be part of it! Feel the track too, and see how warm it got."],
-   ['unsure','not sure yet',"That's fine. Feel the track and compare it with the smooth one."]],'Why the slippery track kept going');
- }
- else say("Stopped. Want to feel the track or listen? Or try a different track?");
-}
-function feel(){if(!S.stopped)return;S.felt=true;
- S.heatTxt.textContent=S.track==='slippery'?'barely warmer':S.track==='bumpy'?'a bit warmer':'a tiny bit warmer';S.heatTag.setAttribute('opacity',1);
- tween(500,t=>S.heatLines.setAttribute('opacity',t),()=>{});
- if(!S.askedWarm){S.askedWarm=true;
-  think("Feel that? The track is a tiny bit warmer than before.","Where could that warmth come from?",[
-   ['track','the ball rubbing on the track',"Ooh, rubbing! Try it: rub your hands together fast. What do you feel?"],
-   ['air','the air around it',"Could be! Keep that idea in your notebook, and try Listen next."],
-   ['vanish','out of nowhere',"Hmm, can warmth pop up out of nowhere? Rub your hands together fast and see if that gives you a clue."],
-   ['unsure','not sure yet',"That's fine. Try rubbing your hands together fast and see what you feel."]],'Where did the warmth come from?',unlock);
- } else {say("Warmer again. Want to listen too?");unlock()}}
-function listen(){if(!S.stopped)return;S.heard=true;
- sfx(320,330,'rumble rumble…',-3,24);
- if(!S.askedSound){S.askedSound=true;
-  think("While it rolled, it made a quiet rumbling sound.","Where did that sound come from?",[
-   ['shake','the ball shaking the track',"Here's a test: hum, and put your fingers on your throat. Feel the buzz? Sounds come from things shaking."],
-   ['ball','the ball itself',"Try this: hum with your fingers on your throat. Feel the buzz? Sounds come from things shaking."],
-   ['air','the air',"Air carries sound to your ears! Hum with your fingers on your throat. Feel the buzz? That's where it starts."],
-   ['unsure','not sure yet',"Try this: hum with your fingers on your throat. Feel the buzz?"]],'Where did the sound come from?',unlock);
- } else {say("Rumble rumble. Same sound again. Hmm.");unlock()}}
-function unlock(){if(S.lensUnlocked)return;S.lensUnlocked=true;
- const go=()=>{if(busy||document.body.classList.contains('acting'))return setTimeout(go,500);
-  say("Scientists have one word for go-power in all its forms: energy. Height, moving, warmth and sound are all kinds of it. Want a lens that shows it?",[['Show me the energy lens',()=>toggleLens(true),1]]);$('blens').hidden=false};
- setTimeout(go,1400)}
-function toggleLens(on){S.lensOn=on===undefined?!S.lensOn:on;$('lens').hidden=!S.lensOn;$('blens').classList.toggle('on',!!S.lensOn);lens();
- if(S.lensOn&&!S.countAsked){S.countAsked=true;say("Count all the blocks at the start. Then count all the blocks right now.",[['I counted!',counted,1]])}}
-function counted(){
- think("Nice counting.","What did you notice?",[
-  ['sameN','same number of blocks',"Hmm! Try a bumpy or super-slippery track and count again. Does it happen every time?"],
-  ['fewer','fewer blocks now',"Count once more, and don't forget the warmth and sound rows. Then try another track."],
-  ['more','more blocks now',"Count once more, row by row. Then try another track and count again."],
-  ['unsure','not sure yet',"Take your time. Count the start, then right now, row by row. Then try another track."]],'Counting energy blocks',()=>{
-   queueAside('past','Back in time · the 1840s',"James Joule spun a paddle in a tub of water and measured the water getting warmer. He found that the same amount of movement always made the same amount of warmth.")});
-}
-function blocks(parts){const tot=parts.reduce((a,b)=>a+b[1],0)||1,raw=parts.map(([k,v])=>[k,v*10/tot]);
- const fl=raw.map(([k,v])=>[k,Math.floor(v),v-Math.floor(v)]);let left=10-fl.reduce((a,b)=>a+b[1],0);
- [...fl].sort((a,b)=>b[2]-a[2]).forEach(r=>{if(left>0){r[1]++;left--}});return fl}
-function rows(parts){const lab={up:'up high',moving:'moving',warm:'warmth',sound:'sound'};
- return blocks(parts).map(([k,n])=>`<div class="row"><b>${lab[k]}</b><span class="blk">${n?Array(n).fill(`<i style="background:${COL[k]}"></i>`).join(''):'<em>none</em>'}</span></div>`).join('')}
-let lastL1='';
-function lens(){if(!S.lensOn||!S.E0){$('l0').innerHTML=S.E0?'':'<em class="lab">Put the ball on the ramp first.</em>';$('l1').innerHTML='';lastL1='';return}
- const up=G*hgt(S.s),mv=.5*S.v*S.v,heat=Math.max(0,S.E0-up-mv);
- $('l0').innerHTML=rows([['up',S.E0],['moving',0],['warm',0],['sound',0]]);
- const h=rows([['up',up],['moving',mv],['warm',heat*.85],['sound',heat*.15]]);if(h!==lastL1){$('l1').innerHTML=h;lastL1=h}}
-function setTrack(t){if(S.run)return;if(busy)return nudge();reset(t)}
-$('bgo').onclick=letGo;$('bfeel').onclick=feel;$('blisten').onclick=listen;$('blens').onclick=()=>toggleLens();
-$('breset').onclick=()=>confirmReset(()=>{S=null;clearLog();$('lens').hidden=true;$('blens').hidden=true;$('blens').classList.remove('on');reset()});
-$('t1').onclick=()=>setTrack('smooth');$('t2').onclick=()=>setTrack('bumpy');$('t3').onclick=()=>setTrack('slippery');
-reset();
-
-}
-</script>
-<script src="../shared/lab.js" data-step="energy-detective"></script>
-</body>
+        <div class="box glass" id="disc" hidden>
+          <h2>More to discover</h2>
+          <div id="discl"></div>
+          <button
+            id="discall"
+            class="quiet"
+            hidden
+            style="margin: 4px 0 0 -8px; padding: 4px 8px; min-height: 32px; font-size: 14px"
+          >
+            See all
+          </button>
+        </div>
+        <div id="chips"></div>
+      </aside>
+    </main>
+    <div class="box" id="ask" hidden role="dialog" aria-label="Make a guess">
+      <h2 id="askq"></h2>
+      <div class="cards" id="askc"></div>
+    </div>
+    <script src="../shared/kit/drawing.js"></script>
+    <script src="../shared/kit/sketchbook.js"></script>
+    <script src="../shared/kit/volt.js"></script>
+    <script src="../shared/kit/notebook.js"></script>
+    <script src="../shared/kit/memory.js"></script>
+    <script src="icons.js"></script>
+    <script src="step.js"></script>
+    <script src="../shared/lab.js" data-step="energy-detective"></script>
+  </body>
 </html>

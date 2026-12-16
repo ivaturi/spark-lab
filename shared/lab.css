@@ -1,5 +1,45 @@
 /* Shared bits that every step page uses. Keep this small. */
-.lab-home{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-8px;border-radius:999px;color:var(--soft,#6e6e73);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
-.lab-home:hover,.lab-home:focus-visible{background:var(--fill,rgba(118,118,128,.12));color:var(--ink,#1d1d1f);outline:none}
-.lab-home:active{transform:scale(.94)}
-.lab-preview{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:50;pointer-events:none;padding:2px 12px 3px;border-radius:0 0 10px 10px;background:#6f8fa8;color:#fff;font:600 12px/1.4 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:.02em;opacity:.85}
+.lab-home {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
+  border-radius: 999px;
+  color: var(--soft, #6e6e73);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.lab-home:hover,
+.lab-home:focus-visible {
+  background: var(--fill, rgba(118, 118, 128, 0.12));
+  color: var(--ink, #1d1d1f);
+  outline: none;
+}
+.lab-home:active {
+  transform: scale(0.94);
+}
+.lab-preview {
+  position: fixed;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  z-index: 50;
+  pointer-events: none;
+  padding: 2px 12px 3px;
+  border-radius: 0 0 10px 10px;
+  background: #6f8fa8;
+  color: #fff;
+  font:
+    600 12px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}

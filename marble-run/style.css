@@ -1,0 +1,20 @@
+/* Styles for this step only. The shared look is in ../shared/sketch.css. */
+
+#stage .hint {
+  font-family: "Patrick Hand", system-ui, sans-serif;
+  font-size: 17px;
+  z-index: 1;
+}
+#lens .blk i {
+  animation: none;
+}
+#lens .row {
+  grid-template-columns: 120px 1fr;
+}
+.blk b.more {
+  grid-column: auto;
+  font: 400 12px/1 system-ui;
+  color: var(--faint);
+  align-self: center;
+  white-space: nowrap;
+}
