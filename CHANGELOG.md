@@ -1,6 +1,7 @@
 # Release log
 
 Newest first. Each release says what's new for him, what we're testing, and what's not there yet.
+A release is `dev` merged into `main`; see "Preview and releases" in the README.
 
 ## v0.2 · Every step in the sketchbook look · 2026-12-16
 

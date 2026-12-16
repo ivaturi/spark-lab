@@ -1,0 +1,71 @@
+# Publishes the lab to GitHub Pages:
+#   main -> https://ivaturi.github.io/spark-lab/          (the real lab)
+#   dev  -> https://ivaturi.github.io/spark-lab/preview/  (work in progress)
+#
+# Every deploy builds both from their branches, so neither overwrites the other.
+# Pages only lets the default branch deploy, so a push to dev just asks this
+# workflow to run again on main, which then picks up the latest dev.
+name: Publish lab
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  kick:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-run on main to publish the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "${{ github.repository }}" --ref main
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Get dev
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: dev
+        continue-on-error: true
+      - name: Put the site together
+        run: |
+          mkdir -p site
+          cp -a main/. site/
+          rm -rf site/.git site/.github
+          if [ -d dev ]; then
+            mkdir -p site/preview
+            cp -a dev/. site/preview/
+            rm -rf site/preview/.git site/preview/.github
+          fi
+          touch site/.nojekyll
+          echo "main: $(git -C main rev-parse --short HEAD)"
+          [ -d dev ] && echo "dev:  $(git -C dev rev-parse --short HEAD)" || true
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
