@@ -5,142 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Energy detective</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sketch.css">
 <style>
-:root{color-scheme:light dark;--ramp1:light-dark(#efe9df,#2e2c29);--ramp2:light-dark(#e2dbcf,#252321);
---bg1:light-dark(#f5f5f7,#000);--bg2:light-dark(#e9ebf0,#121214);
---glass:light-dark(rgba(255,255,255,.72),rgba(44,44,46,.62));--glass2:light-dark(rgba(255,255,255,.9),rgba(58,58,60,.8));
---edge:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));
---ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);--faint:light-dark(#86868b,#7c7c80);
---hair:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
---card:light-dark(#fff,#1c1c1e);--card2:light-dark(#fff,#2c2c2e);
---acc:light-dark(#d4521f,#ff8a5c);--accbg:light-dark(#e2602a,#ff7a45);--accsoft:light-dark(#fdeee6,#3d2418);
---wire:light-dark(#c7c3ba,#48484a);--copper:light-dark(#c98a5a,#b9794b);--y:#f2b740;
---sh:light-dark(0 0 0 .5px rgba(0,0,0,.04),0 0 0 .5px rgba(255,255,255,.06)),light-dark(0 2px 6px rgba(0,0,0,.04),0 2px 6px rgba(0,0,0,.3)),light-dark(0 18px 48px -12px rgba(30,30,60,.16),0 18px 48px -12px rgba(0,0,0,.6));
---r:24px;--rs:16px;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;color:var(--ink);
- background:radial-gradient(1200px 700px at 15% -10%,light-dark(#fff3ea,#1d130d),transparent 60%),radial-gradient(1000px 700px at 110% 110%,light-dark(#e8eefb,#0c1220),transparent 60%),linear-gradient(var(--bg1),var(--bg2));
- font:400 16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--sh),inset 0 1px 0 var(--edge);border-radius:var(--r)}
-header{flex:none;display:flex;align-items:center;gap:12px;padding:14px 24px 8px}
-.eyebrow{font-size:13px;font-weight:600;color:var(--faint)}
-h1{font:700 clamp(22px,2.4vw,28px)/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.025em;margin:0}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr);gap:14px 16px;padding:4px 24px 20px}
-/* Volt */
-#volt{grid-column:1;grid-row:1;display:flex;gap:12px;align-items:flex-end;min-height:64px}
-#volt>svg{flex:none;animation:breathe 4s ease-in-out infinite;filter:drop-shadow(0 6px 14px light-dark(rgba(226,96,42,.35),rgba(0,0,0,.5)))}
-@keyframes breathe{50%{transform:scale(1.05)}}
-#volt>svg.ping{animation:ping .6s var(--spring)}
-@keyframes ping{40%{transform:scale(1.18) rotate(-8deg)}}
-#say{position:relative;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 18px;border-radius:22px 22px 22px 6px;max-width:760px;background:var(--glass2);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--sh);transform-origin:0 100%}
-#say p{margin:0;flex:1 1 260px;font-size:clamp(17px,1.55vw,20px);line-height:1.38;letter-spacing:-.015em}
-#say.typing p{display:none}#say .dots{display:none;gap:5px;padding:6px 2px}#say.typing .dots{display:flex}
-#say .dots i{width:8px;height:8px;border-radius:50%;background:var(--faint);animation:dot 1s infinite}
-#say .dots i:nth-child(2){animation-delay:.15s}#say .dots i:nth-child(3){animation-delay:.3s}
-@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-#say.in{animation:bub .5s var(--spring)}
-@keyframes bub{from{transform:scale(.92);opacity:.4}}
-#sayb{display:flex;gap:8px;flex-wrap:wrap}
-/* stage */
-#stage{grid-column:1;grid-row:2;position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:0;padding:12px 12px 84px}
-#stage svg{flex:1;min-height:0;width:100%;height:100%;display:block;touch-action:manipulation}
-.hint{position:absolute;left:24px;top:18px;font-size:13px;color:var(--faint)}
-#tools{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--glass2);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--sh);transition:transform .45s var(--spring),opacity .3s}
-body.asking #tools{transform:translateX(-50%) translateY(120%);opacity:0;pointer-events:none}
-#tools button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;min-width:72px;padding:6px 12px;border-radius:999px;background:transparent;font-size:12px;font-weight:500;color:var(--soft)}
-#tools button svg{width:22px;height:22px}
-#tools button:hover{background:var(--fill);color:var(--ink)}
-#tools button.on{background:var(--accsoft);color:var(--acc)}
-/* side */
-aside{grid-column:2;grid-row:1/3;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
-aside::-webkit-scrollbar{display:none}
-.box{padding:16px 18px}
-.box h2{font-size:13px;font-weight:600;color:var(--faint);margin:0 0 10px;letter-spacing:0}
-button{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:var(--fill);border:0;border-radius:999px;min-height:44px;padding:8px 18px;cursor:pointer;transition:transform .35s var(--spring),background .2s,color .2s,box-shadow .2s;-webkit-user-select:none;user-select:none}
-button:active{transform:scale(.94);transition-duration:.08s}
-button:focus-visible{outline:3px solid light-dark(rgba(226,96,42,.45),rgba(255,138,92,.5));outline-offset:2px}
-button.go{background:var(--accbg);color:#fff;box-shadow:0 8px 20px -8px light-dark(rgba(226,96,42,.7),rgba(0,0,0,.6))}
-button.quiet{margin-left:auto;background:transparent;color:var(--soft);font-size:14px;min-height:40px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px}
-button.quiet:hover{background:var(--fill);color:var(--ink)}
-/* lens */
-.row{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:10px;font-size:14px;margin:7px 0}
-.row b{font-weight:400;color:var(--soft)}
-.blk{display:grid;grid-template-columns:repeat(20,minmax(0,10px));gap:2px;min-height:10px;align-items:center}
-.blk i{aspect-ratio:1;width:100%;border-radius:3px;display:block;animation:blk .45s var(--spring)}
-.blk em{grid-column:1/-1;color:var(--faint);font-style:normal;font-size:13px}
-@keyframes blk{from{transform:scale(0)}}
-.lab{font-size:13px;color:var(--soft);margin-top:10px;padding-top:10px;border-top:.5px solid var(--hair)}
-.lab b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-#lens{animation:rise .5s var(--spring)}
-@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.97)}}
-/* discover */
-#discl{display:flex;flex-direction:column;gap:2px;margin:0 -8px}
-.disc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border-radius:14px;padding:8px;min-height:56px;font-weight:400}
-.disc:hover{background:var(--fill)}
-.disc .ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff}
-.disc .ic svg{width:21px;height:21px}
-.disc .ic.past{background:linear-gradient(160deg,#f0a45a,#d4702c)}
-.disc .ic.now{background:linear-gradient(160deg,#5aa0e8,#2f6fc4)}
-.disc .tx{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
-.disc .tx b{font-size:14px;font-weight:600}
-.disc .tx span{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.disc .badge{display:none;width:9px;height:9px;border-radius:50%;background:var(--accbg)}
-.disc.new .badge{display:block}
-.disc.new{animation:rise .55s var(--spring)}
-.chev{font-size:22px;line-height:1;color:var(--faint);flex:none}
-#discl .disc:nth-child(n+3){display:none}
-#chips{display:flex}
-.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:44px;padding:8px 16px}
-/* guess sheet */
-#ask{position:fixed;left:50%;bottom:16px;width:min(720px,calc(100vw - 32px));transform:translateX(-50%);z-index:5;padding:18px 18px 16px;background:var(--glass2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:var(--sh),0 -10px 60px -20px rgba(0,0,0,.25);border-radius:28px;animation:sheetin .55s var(--spring)}
-#ask:before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--hair);margin:-8px auto 10px}
-@keyframes sheetin{from{transform:translateX(-50%) translateY(110%)}}
-#ask.nudge{animation:nudge .45s var(--spring)}
-@keyframes nudge{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
-#ask h2{font-size:19px;font-weight:600;color:var(--ink);margin:0 4px 14px;letter-spacing:-.02em}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.cards button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:108px;padding:14px 8px;border-radius:18px;background:var(--card2);font-size:14px;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.cards button:hover{box-shadow:0 0 0 2px var(--acc)}
-.cards button.picked{background:var(--accsoft);box-shadow:0 0 0 2.5px var(--acc);transform:scale(1.04)}
-.cards svg{width:58px;height:40px}
-/* popup sheet */
-#sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9;animation:fade .25s}
-#sheet .card{background:var(--glass2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-radius:28px;padding:24px 26px 20px;max-width:460px;width:100%;box-shadow:var(--sh);animation:pop .5s var(--spring);max-height:80vh;overflow:auto}
-#sheet small{display:block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:8px}
-#sheet p{margin:0 0 16px;font-size:18px;line-height:1.5;letter-spacing:-.015em}
-#sheet ul{margin:0 0 16px;padding:0;list-style:none;font-size:15px;color:var(--soft)}
-#sheet li{padding:9px 0;border-top:.5px solid var(--hair)}#sheet li:first-child{border-top:0}
-#sheet li b{color:var(--ink);font-weight:500}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-@keyframes fade{from{opacity:0}}
-@keyframes pop{from{opacity:0;transform:scale(.9)}}
-[hidden]{display:none!important}
-.tap-ring{pointer-events:none}
-@media (orientation:portrait),(max-width:900px){
- main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:4px 16px 16px;gap:12px}
- #volt{grid-column:1/-1}#stage{grid-column:1/-1;grid-row:2}
- aside{display:contents}
- #lens{grid-row:3;grid-column:1}#disc{grid-row:3;grid-column:2}#chips{grid-row:3;grid-column:2;align-self:end;justify-content:flex-end}
- #disc:not([hidden])~#chips{display:none}
- header{padding:12px 16px 6px}
-}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-header>div{flex:1}
-header .quiet{margin-left:0}
-main{grid-template-columns:minmax(0,1fr) 0;column-gap:0}
-main:has(#lens:not([hidden])),main:has(#disc:not([hidden])){grid-template-columns:minmax(0,1fr) 320px;column-gap:16px}
-.disc .badge{font-size:0;padding:0}
-#tools button{white-space:nowrap}
-@media (orientation:portrait),(max-width:900px){main,main:has(#lens:not([hidden])),main:has(#disc:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}}
-#tools button.go{background:var(--accbg);color:#fff;box-shadow:0 6px 14px -6px rgba(226,96,42,.6)}
-#tools button:disabled{opacity:.35;cursor:default;background:transparent;color:var(--soft);box-shadow:none}
-.seg{display:inline-flex;background:var(--fill);border-radius:999px;padding:3px;gap:2px}
-.seg button{background:transparent;min-height:34px;padding:4px 14px;font-size:13px;color:var(--soft)}
-.seg button.on{background:var(--card2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.trk{position:absolute;left:18px;top:12px}
+.trk{position:absolute;left:18px;top:12px;z-index:1}
 #lens .blk i{animation:none}
 #lens .lab{font-size:12px;font-weight:600;color:var(--faint);margin:8px 0 2px;padding:0;border:0}
 </style>
@@ -169,45 +37,9 @@ main:has(#lens:not([hidden])),main:has(#disc:not([hidden])){grid-template-column
 </aside>
 </main>
 <div class="box" id="ask" hidden role="dialog" aria-label="Make a guess"><h2 id="askq"></h2><div class="cards" id="askc"></div></div>
+<script src="../shared/sketch.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
-function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
-function txt(x,y,t,a,p){const e=el('text',Object.assign({x,y,'font-family':'Inter','font-size':14,fill:'var(--soft)','text-anchor':'middle'},a||{}),p);e.textContent=t;return e}
-let busy=false,nlog=0,T0;
-let sayTok=0,sayTO;function say(t,btns){clearTimeout(T0);const P=$('sayt'),B=$('say');if(P.textContent!==t){P.textContent=t;const k=++sayTok;clearTimeout(sayTO);B.classList.add('typing');B.classList.remove('in');sayTO=setTimeout(()=>{if(k!==sayTok)return;B.classList.remove('typing');void B.offsetWidth;B.classList.add('in')},420)}const b=$('sayb');b.innerHTML='';for(const[l,f,go] of (btns||[])){const e=document.createElement('button');e.textContent=l;if(go)e.className='go';e.onclick=f;b.appendChild(e)}}
-function later(ms,f){clearTimeout(T0);T0=setTimeout(f,ms)}
-function ask(q,opts,action,then){busy=true;document.body.classList.add('asking');$('ask').hidden=false;$('askq').textContent=q;say("Make a guess first. Tap the card that fits what you think.");
- const c=$('askc');c.innerHTML='';for(const[ic,l] of opts){const e=document.createElement('button');e.innerHTML=`<svg viewBox="0 0 64 44" aria-hidden="true">${ICON[ic]||ICON.unsure}</svg><span></span>`;e.querySelector('span').textContent=l;
-  e.onclick=()=>{if(e.dataset.p)return;e.dataset.p=1;e.classList.add('picked');note(action,l);setTimeout(()=>{$('ask').hidden=true;document.body.classList.remove('asking');busy=false;then(l)},260)};c.appendChild(e)}
- $('ask').scrollIntoView({block:'nearest',behavior:'smooth'})}
-const guesses=[];function note(a,g){guesses.unshift([a,g]);const c=$('gchip');c.hidden=false;c.querySelector('span').textContent=`My guesses · ${guesses.length}`}
-function sheet(build,btns){close_();const s=document.createElement('div');s.id='sheet';s.innerHTML='<div class="card" role="dialog" aria-modal="true"></div>';const card=s.firstChild;build(card);const row=document.createElement('div');row.className='btns';card.appendChild(row);let b;for(const[l,f,go] of (btns||[['Got it',null,1]])){const e=document.createElement('button');e.textContent=l;if(go)e.className='go';e.onclick=()=>{close_();if(f)f()};row.appendChild(e);if(!b)b=e}s.onclick=e=>{if(e.target===s)close_()};document.body.appendChild(s);b.focus()}
-function close_(){const s=$('sheet');if(s)s.remove()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close_()});
-function showGuesses(){sheet(card=>{card.innerHTML='<small>My guesses</small><ul></ul>';const ul=card.querySelector('ul');for(const[a,g] of guesses){const li=document.createElement('li');li.innerHTML='<b></b> · I guessed: <span></span>';li.querySelector('b').textContent=a;li.querySelector('span').textContent=g;ul.appendChild(li)}})}
-const shown={},ASD=[];const AIC={past:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',now:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'};
-function addAside(id,label,t,open){if(shown[id])return;shown[id]=1;const kind=/^Back/.test(label)?'past':'now';const c=document.createElement('button');c.className='disc new';
- c.innerHTML=`<span class="ic ${kind}">${AIC[kind]}</span><span class="tx"><b></b><span></span></span><span class="badge">New</span><span class="chev" aria-hidden="true">›</span>`;
- c.querySelector('b').textContent=label;c.querySelector('.tx span').textContent=t.split(' ').slice(0,6).join(' ')+'…';c.setAttribute('aria-label',label+'. Tap to read.');
- const show=()=>{c.classList.remove('new');sheet(card=>{card.innerHTML='<small></small><p></p>';card.querySelector('small').textContent=label;card.querySelector('p').textContent=t})};c.onclick=show;$('disc').hidden=false;$('discl').prepend(c);ASD.unshift([label,t]);const n=ASD.length,m=$('discall');m.hidden=n<3;m.textContent=`See all ${n} ›`;
- const v=$('volt').querySelector('svg');v.classList.remove('ping');void v.offsetWidth;v.classList.add('ping');if(open)show()}
-function clearLog(){guesses.length=0;$('gchip').hidden=true;$('discl').innerHTML='';$('disc').hidden=true;ASD.length=0;$('discall').hidden=true;for(const k in shown)delete shown[k];close_()}
-const ICON={unsure:'<text x="32" y="32" text-anchor="middle" font-size="28" font-family="Inter" fill="currentColor">?</text>'};
-
-function nudge(){const a=$('ask');a.classList.remove('nudge');void a.offsetWidth;a.classList.add('nudge')}
-function ring(x,y){const c=el('circle',{cx:x,cy:y,r:6,fill:'none',stroke:'var(--acc)','stroke-width':2,class:'tap-ring'});const t0=performance.now();(function k(n){const t=Math.min(1,(n-t0)/420);c.setAttribute('r',6+t*26);c.setAttribute('opacity',1-t);if(t<1)requestAnimationFrame(k);else c.remove()})(t0)}
-
-$('gchip').onclick=showGuesses;
-function svgPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
-
-function confirmReset(f){sheet(card=>{card.innerHTML='<small>Start over?</small><p>This clears your guesses and starts the lab fresh.</p>'},[['Keep going',null,1],['Start over',f]])}
-
-$('discall').onclick=()=>{$('discl').querySelectorAll('.disc').forEach(d=>d.classList.remove('new'));sheet(card=>{card.innerHTML='<small>More to discover</small>';for(const[l,t] of ASD){const h=document.createElement('p');h.innerHTML='<b style="display:block;font-size:13px;font-weight:600;color:var(--acc)"></b><span></span>';h.querySelector('b').textContent=l;h.querySelector('span').textContent=t;card.appendChild(h)}})};
-
-function addAsideK(k,l,t){addAside(l,l,t)}
-
-const sv=$('sv');
 const P=[[60,80],[125,370],[515,370],[580,80]],BASE=303;
 const bz=t=>{const u=1-t;return[0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k])};
 const N=1200,PT=[],L=[0];for(let i=0;i<=N;i++){PT.push(bz(i/N));if(i)L.push(L[i-1]+Math.hypot(PT[i][0]-PT[i-1][0],PT[i][1]-PT[i-1][1]))}
@@ -216,48 +48,72 @@ function at(s){s=Math.max(0,Math.min(TOT,s));let lo=0,hi=N;while(hi-lo>1){const 
  const f=(s-L[lo])/((L[hi]-L[lo])||1),x=PT[lo][0]+(PT[hi][0]-PT[lo][0])*f,y=PT[lo][1]+(PT[hi][1]-PT[lo][1])*f;
  const dx=(PT[hi][0]-PT[lo][0])/((L[hi]-L[lo])||1),dy=(PT[hi][1]-PT[lo][1])/((L[hi]-L[lo])||1);return{x,y,dx,dy}}
 const G=700,MU={smooth:.035,bumpy:.11,slippery:.004},NAME={smooth:'smooth',bumpy:'bumpy',slippery:'super-slippery'};
-const COL={up:'#6f8fa8',moving:'#d9b26a',warm:'#c8674a',sound:'#a8a6a0'};
+const COL={up:'#6f8fa8',moving:'#e8b84a',warm:'#ef5b3a',sound:'#b9b6ae'};
+const BALL=14;
 Object.assign(ICON,{
- higher:'<path d="M6 38 Q30 -6 54 8" fill="none" stroke="currentColor" stroke-width="2"/>',
- same:'<path d="M6 16 Q30 52 54 16" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" y1="16" x2="58" y2="16" stroke="var(--acc)" stroke-dasharray="3 3"/>',
- lower:'<path d="M6 10 Q30 54 54 26" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" y1="10" x2="58" y2="10" stroke="var(--acc)" stroke-dasharray="3 3"/>',
- unsure:'<text x="32" y="34" text-anchor="middle" font-size="30" font-family="Inter" fill="currentColor">?</text>',
- vanish:'<circle cx="32" cy="22" r="12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/>',
- track:'<path d="M4 14 Q32 50 60 14" fill="none" stroke="currentColor" stroke-width="4"/><path d="M26 22 q3 -6 6 0 q3 -6 6 0" stroke="var(--acc)" stroke-width="2" fill="none"/>',
- air:'<path d="M8 14 h30 q8 0 8 -6 M8 24 h42 M8 34 h26 q8 0 8 6" fill="none" stroke="currentColor" stroke-width="2.5"/>',
- ball:'<circle cx="32" cy="22" r="11" fill="currentColor"/><path d="M48 10 l6 -4 M50 22 h7 M48 34 l6 4" stroke="var(--acc)" stroke-width="2"/>'
+ higher:'<path d="M6 38 Q30 -6 54 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="54" cy="8" r="5" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/>',
+ same:'<path d="M6 16 Q30 52 54 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="2" y1="16" x2="62" y2="16" stroke="#ef5b3a" stroke-width="2" stroke-dasharray="4 3"/><circle cx="54" cy="12" r="5" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/>',
+ lower:'<path d="M6 10 Q30 54 54 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="2" y1="10" x2="62" y2="10" stroke="#ef5b3a" stroke-width="2" stroke-dasharray="4 3"/><circle cx="52" cy="22" r="5" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/>',
+ unsure:'<text x="32" y="34" text-anchor="middle" font-size="32" font-family="Patrick Hand, cursive" fill="currentColor">?</text>',
+ vanish:'<circle cx="32" cy="22" r="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/><path d="M46 8l5-4M48 22h7M46 36l5 4M18 8l-5-4M16 22H9M18 36l-5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ track:'<path d="M4 16 Q32 50 60 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="26" r="6" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M24 16q2-4 0-8M32 12q2-4 0-8M40 16q2-4 0-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ air:'<path d="M8 14h30a6 6 0 1 0-6-6M8 24h42a6 6 0 1 1-6 6M8 34h22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ ball:'<circle cx="30" cy="22" r="11" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M46 12l6-4M48 22h7M46 32l6 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ shake:'<path d="M6 34 Q32 46 58 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M14 26l4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ slip:'<path d="M4 18 Q32 50 60 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 22l3 3M30 28l3 3M40 26l3 3" stroke="#6f8fa8" stroke-width="2.4" stroke-linecap="round"/><path d="M50 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+ heavy:'<circle cx="32" cy="24" r="13" fill="#ef5b3a" stroke="currentColor" stroke-width="2"/><path d="M26 8h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ sameN:'<g stroke="currentColor" stroke-width="1.6"><rect x="6" y="8" width="10" height="10" fill="#6f8fa8"/><rect x="18" y="8" width="10" height="10" fill="#6f8fa8"/><rect x="36" y="8" width="10" height="10" fill="#6f8fa8"/><rect x="48" y="8" width="10" height="10" fill="#ef5b3a"/><rect x="6" y="26" width="10" height="10" fill="#6f8fa8"/><rect x="18" y="26" width="10" height="10" fill="#6f8fa8"/><rect x="36" y="26" width="10" height="10" fill="#e8b84a"/><rect x="48" y="26" width="10" height="10" fill="#ef5b3a"/></g><path d="M31 8v28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3"/>',
+ fewer:'<g stroke="currentColor" stroke-width="1.6"><rect x="6" y="16" width="10" height="10" fill="#6f8fa8"/><rect x="18" y="16" width="10" height="10" fill="#6f8fa8"/><rect x="40" y="16" width="10" height="10" fill="#6f8fa8"/></g><path d="M31 8v28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3"/>',
+ more:'<g stroke="currentColor" stroke-width="1.6"><rect x="12" y="16" width="10" height="10" fill="#6f8fa8"/><rect x="36" y="8" width="10" height="10" fill="#6f8fa8"/><rect x="48" y="8" width="10" height="10" fill="#e8b84a"/><rect x="36" y="26" width="10" height="10" fill="#ef5b3a"/><rect x="48" y="26" width="10" height="10" fill="#ef5b3a"/></g><path d="M31 8v28" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3"/>'
 });
-let S,ballEl,startLine,marksG,raf=0;
+let S,ballG,ballSpin,startLine,marksG,raf=0;
 function build(){
- sv.innerHTML='';
+ sv.innerHTML='';sketchDefs();
+ el('rect',{x:-20,y:-20,width:680,height:430,fill:'var(--paper)'});el('rect',{x:-20,y:-20,width:680,height:430,fill:'url(#ruled)'});el('line',{x1:34,y1:-20,x2:34,y2:410,stroke:'var(--margin)','stroke-width':1.2});
  const d=`M${P[0]} C${P[1]} ${P[2]} ${P[3]}`;
- sv.insertAdjacentHTML('beforeend','<defs><linearGradient id="rampG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ramp1)"/><stop offset="1" stop-color="var(--ramp2)"/></linearGradient><radialGradient id="ballG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffb38f"/><stop offset=".55" stop-color="#e2602a"/><stop offset="1" stop-color="#a63a12"/></radialGradient><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="var(--hair)"/></pattern><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>');el('rect',{x:-20,y:-30,width:680,height:460,fill:'url(#grid)'});
- el('path',{d:d+` L580 ${BASE+60} L60 ${BASE+60}Z`,fill:'url(#rampG)'});
- const tr=el('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':S.track==='bumpy'?5:3,'stroke-linecap':'round','stroke-dasharray':S.track==='bumpy'?'1.5 4':'none'});
- if(S.track==='slippery')el('path',{d,fill:'none',stroke:'#6f8fa8','stroke-width':7,opacity:.25});
- el('line',{x1:612,y1:70,x2:612,y2:BASE,stroke:'var(--hair)','stroke-width':1});
- for(let y=BASE;y>=70;y-=46)el('line',{x1:606,y1:y,x2:618,y2:y,stroke:'var(--soft)','stroke-width':1});
- txt(612,58,'height',{'font-size':12});
- startLine=el('line',{x1:40,x2:600,y1:0,y2:0,stroke:'var(--acc)','stroke-width':1,'stroke-dasharray':'4 4',opacity:0});
+ const rg=el('g',{filter:'url(#wob)'});
+ el('path',{d:d+` L580 ${BASE+70} L60 ${BASE+70}Z`,fill:'var(--paper)'},rg);
+ el('path',{d:d+` L580 ${BASE+70} L60 ${BASE+70}Z`,fill:'url(#tone2)',opacity:.32},rg);
+ el('path',{d,fill:'none',stroke:INK,'stroke-width':3.4,'stroke-linecap':'round'},rg);
+ el('path',{d:`M60 ${BASE+70} H580`,fill:'none',stroke:INK,'stroke-width':2.4,'stroke-linecap':'round'},rg);
+ el('path',{d:`M60 80 V${BASE+70} M580 80 V${BASE+70}`,fill:'none',stroke:INK,'stroke-width':2.4,'stroke-linecap':'round'},rg);
+ if(S.track==='bumpy'){for(let s=30;s<TOT-30;s+=22){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}el('path',{d:`M${p.x-p.dx*6} ${p.y-p.dy*6} Q${p.x+nx*7} ${p.y+ny*7} ${p.x+p.dx*6} ${p.y+p.dy*6}`,fill:'none',stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'},rg)}}
+ if(S.track==='slippery'){for(let s=60;s<TOT-40;s+=70){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}const x=p.x+nx*9,y=p.y+ny*9;el('path',{d:`M${x-p.dx*8} ${y-p.dy*8} L${x+p.dx*8} ${y+p.dy*8}`,stroke:'#6f8fa8','stroke-width':3,'stroke-linecap':'round'},rg)}
+  for(const[x,y] of [[150,250],[470,262],[320,300]])el('path',{d:`M${x} ${y-9}l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z`,fill:'var(--card2)',stroke:INK,'stroke-width':1.6,'stroke-linejoin':'round'},rg)}
+ const hg=el('g',{filter:'url(#wob)'});
+ el('line',{x1:612,y1:70,x2:612,y2:BASE,stroke:INK,'stroke-width':1.6},hg);
+ for(let y=BASE;y>=70;y-=46)el('line',{x1:605,y1:y,x2:619,y2:y,stroke:INK,'stroke-width':1.6},hg);
+ inkTxt(612,58,'height',{'font-size':17},hg);
+ startLine=el('line',{x1:40,x2:600,y1:0,y2:0,stroke:'var(--acc)','stroke-width':2,'stroke-dasharray':'7 6','stroke-linecap':'round',opacity:0});
  marksG=el('g',{});
  const hit=el('path',{d,fill:'none',stroke:'transparent','stroke-width':60,'pointer-events':'stroke',style:'cursor:pointer'});
  hit.addEventListener('click',place);
- ballEl=el('circle',{r:14,fill:'url(#ballG)',opacity:0,style:'filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))'});
+ ballG=el('g',{filter:'url(#wob)',opacity:0});const b=el('g',{},ballG);ballG._body=b;
+ el('circle',{r:BALL,fill:'var(--bal)'},b);
+ el('circle',{cx:5,cy:5,r:BALL-1,fill:'url(#tone)',opacity:.5,'clip-path':'url(#ballClip)'},b);
+ ballSpin=el('path',{d:`M${-BALL+2} 0 H${BALL-2}`,stroke:INK,'stroke-width':1.6,'stroke-linecap':'round',opacity:.7},b);
+ el('circle',{r:BALL,fill:'none',stroke:INK,'stroke-width':2.6},b);
+ el('path',{d:'M-8 -5 q2 -5 7 -7',fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},b);
  S.heatTag=el('g',{opacity:0});
- el('rect',{x:250,y:330,width:140,height:30,rx:15,fill:'var(--card2)',stroke:'var(--acc)','stroke-width':1.2},S.heatTag);
- S.heatTxt=txt(320,350,'',{fill:'var(--ink)'},S.heatTag);
- S.hint=txt(320,200,'Tap anywhere on the ramp to put the ball there',{'font-size':15});
+ el('rect',{x:240,y:180,width:160,height:34,rx:17,fill:'var(--card2)',stroke:INK,'stroke-width':2},S.heatTag);
+ S.heatTxt=inkTxt(320,203,'',{'font-size':20},S.heatTag);
+ S.heatLines=el('g',{opacity:0,filter:'url(#wob)'});
+ for(const x of [236,272,368,404])el('path',{d:`M${x} 352 q6 -8 0 -16 q-6 -8 0 -16 q6 -8 0 -16`,fill:'none',stroke:'var(--bal)','stroke-width':2.4,'stroke-linecap':'round'},S.heatLines);
+ S.hint=inkTxt(320,200,'Tap anywhere on the ramp to put the ball there',{'font-size':21,fill:'var(--soft)'});
+ fxG=el('g',{'pointer-events':'none'});
  drawBall();
 }
-function pos(s){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}return{x:p.x+nx*16,y:p.y+ny*16,p}}
-function drawBall(){if(S.s==null){ballEl.setAttribute('opacity',0);return}const q=pos(S.s);ballEl.setAttribute('cx',q.x);ballEl.setAttribute('cy',q.y);ballEl.setAttribute('opacity',1)}
+// the ball's clip for its dot shading
+function ballClip(){sv.querySelector('defs').insertAdjacentHTML('beforeend',`<clipPath id="ballClip"><circle r="${BALL}"/></clipPath>`)}
+function pos(s){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}return{x:p.x+nx*(BALL+2),y:p.y+ny*(BALL+2),p}}
+function drawBall(){if(S.s==null){ballG.setAttribute('opacity',0);return}const q=pos(S.s);ballG.setAttribute('transform',`translate(${q.x} ${q.y})`);ballG.setAttribute('opacity',1);ballSpin.setAttribute('transform',`rotate(${(S.s/BALL*180/Math.PI)%360})`);S.bx=q.x;S.by=q.y}
 const lowY=Math.max(...PT.map(p=>p[1]));const hgt=s=>lowY-at(s).y;
 function reset(keepTrack){
- cancelAnimationFrame(raf);
- S={track:keepTrack||'smooth',s:null,v:0,run:false,E0:0,heat:0,peaks:0,stopped:false,lensOn:S&&S.lensOn,lensUnlocked:S&&S.lensUnlocked,guessedTrack:(S&&S.guessedTrack)||{},askedWhere:S&&S.askedWhere,seenGalileo:S&&S.seenGalileo,felt:false,heard:false,lastSign:0};
+ cancelAnimationFrame(raf);document.body.classList.remove('acting');
+ S={track:keepTrack||'smooth',s:null,v:0,run:false,E0:0,peaks:0,stopped:false,lensOn:S&&S.lensOn,lensUnlocked:S&&S.lensUnlocked,guessedTrack:(S&&S.guessedTrack)||{},askedWhere:S&&S.askedWhere,seenGalileo:S&&S.seenGalileo,countAsked:S&&S.countAsked,askedWarm:S&&S.askedWarm,askedSound:S&&S.askedSound,askedSlip:S&&S.askedSlip,felt:false,heard:false};
  ['t1','t2','t3'].forEach((id,i)=>$(id).classList.toggle('on',['smooth','bumpy','slippery'][i]===S.track));
  $('bgo').disabled=true;$('bfeel').disabled=true;$('blisten').disabled=true;$('ask').hidden=true;busy=false;document.body.classList.remove('asking');
- build();lens();
+ build();ballClip();lens();
  if(!S.lensUnlocked)say("Here's a fun one. Tap somewhere on the ramp to put the ball there. Up high, down low, wherever you like.");
  else say(`A ${NAME[S.track]} track this time. Put the ball somewhere and let's see what happens.`);
 }
@@ -266,19 +122,22 @@ function place(ev){if(S.run)return;if(busy)return nudge();
  let best=0,bd=1e9;for(let i=0;i<=N;i++){const d=Math.hypot(PT[i][0]-x,PT[i][1]-y);if(d<bd){bd=d;best=i}}
  let s=L[best];if(hgt(s)<25)return say("That's right at the bottom. It wouldn't roll anywhere from there! Try somewhere higher up.");
  s=Math.min(Math.max(s,22),TOT-22);
- S.s=s;S.v=0;S.heat=0;S.peaks=0;S.stopped=false;S.E0=G*hgt(s);marksG.innerHTML='';S.heatTag.setAttribute('opacity',0);
- const sy=at(s).y;startLine.setAttribute("y1",sy);startLine.setAttribute("y2",sy);startLine.setAttribute('opacity',1);
+ S.s=s;S.v=0;S.peaks=0;S.stopped=false;S.E0=G*hgt(s);marksG.innerHTML='';S.heatTag.setAttribute('opacity',0);S.heatLines.setAttribute('opacity',0);
+ const sy=at(s).y;startLine.setAttribute("y1",sy);startLine.setAttribute("y2",sy);
  S.hint.setAttribute('opacity',0);drawBall();lens();
- $('bgo').disabled=false;
- say("Nice spot. The dashed line shows how high it starts. Ready? Tap Let go!");
+ // drop it in: a little fall, a squash, a PLOP
+ const tx=S.bx,ty=S.by;tween(330,t=>{const u=Math.min(1,t/.7);ballG.setAttribute('transform',`translate(${tx} ${ty-34*(1-u*u)})`);squash(ballG,t<.7?-.08:t<.85?.22:.08)},()=>{squash(ballG,0);startLine.setAttribute('opacity',1);sfx(tx+(tx>320?-46:46),ty-26,'PLOP',tx>320?-8:8,24);$('bgo').disabled=false;
+  say("Nice spot. The dashed line shows how high it starts. Ready? Tap Let go!")});
 }
 function letGo(){if(S.run||S.s==null)return;if(busy)return nudge();
  if(!S.guessedTrack[S.track]){
   return ask(`How high up the other side will it get on the ${NAME[S.track]} track?`,[['higher','higher than it started'],['same','just as high'],['lower','not as high'],['unsure','not sure']],`Rolled on the ${NAME[S.track]} track`,g=>{S.guessedTrack[S.track]=g;go()})}
  go();
 }
-function go(){S.run=true;$('bgo').disabled=true;$('bfeel').disabled=true;$('blisten').disabled=true;say("Here it goes…");S.lastSign=0;S.t0=performance.now();last=performance.now();raf=requestAnimationFrame(step)}
-let last=0;
+let last=0,lastFx=0,lastDraw=0;const FRAME=1000/24;
+function go(){S.run=true;$('bgo').disabled=true;$('bfeel').disabled=true;$('blisten').disabled=true;document.body.classList.add('acting');
+ say("Here it goes… watch where it turns around.");sfx(S.bx+(S.bx>320?-40:40),S.by-34,'WHOOSH',S.bx>320?8:-8,28);
+ S.t0=performance.now();last=performance.now();lastDraw=0;raf=requestAnimationFrame(step)}
 function step(now){
  let dt=Math.min(.033,(now-last)/1000);last=now;const n=8;dt/=n;
  for(let i=0;i<n;i++){
@@ -287,57 +146,90 @@ function step(now){
   if(Math.abs(S.v)<3&&Math.abs(g)<f){S.v=0;break}
   const a=g-Math.sign(S.v||g)*f;const v0=S.v;S.v+=a*dt;
   if(v0&&Math.sign(S.v)!==Math.sign(v0)&&Math.abs(g)>f){mark()}
-  const ds=S.v*dt;S.s+=ds;
+  S.s+=S.v*dt;
   if(S.s<4){S.s=4;S.v=Math.abs(S.v)*.2}if(S.s>TOT-4){S.s=TOT-4;S.v=-Math.abs(S.v)*.2}
  }
- drawBall();lens();
+ // drawn "on twos" like a cartoon, so the motion reads as hand-drawn
+ if(now-lastDraw>=FRAME){lastDraw=now;drawBall();lens();
+  if(Math.abs(S.v)>260&&now-lastFx>260){lastFx=now;trail()}}
  const still=S.v===0&&Math.abs(G*at(S.s).dy)<MU[S.track]*G*Math.max(Math.abs(at(S.s).dx),.25);
- if(still||performance.now()-S.t0>40000){S.run=false;S.v=0;stopped();return}
+ if(still||performance.now()-S.t0>40000){S.run=false;S.v=0;drawBall();lens();document.body.classList.remove('acting');stopped();return}
  raf=requestAnimationFrame(step);
 }
+// speed lines trailing the ball
+function trail(){const p=at(S.s),dir=Math.sign(S.v),g=el('g',{},fxG);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}
+ for(const o of [-9,0,9]){const x=S.bx+nx*o-p.dx*dir*(BALL+6),y=S.by+ny*o-p.dy*dir*(BALL+6),l=18+Math.abs(o)*-1+12;el('line',{x1:x,y1:y,x2:x-p.dx*dir*l,y2:y-p.dy*dir*l,stroke:INK,'stroke-width':1.8,'stroke-linecap':'round'},g)}
+ const t0=performance.now();(function k(n){const u=Math.min(1,Math.floor((n-t0)/FPS2)*FPS2/300);g.setAttribute('opacity',1-u);if(u<1)requestAnimationFrame(k);else g.remove()})(t0)}
 function mark(){S.peaks++;const p=at(S.s);if(S.peaks>8)return;
- el('line',{x1:p.x-18,x2:p.x+18,y1:p.y,y2:p.y,stroke:'var(--acc)','stroke-width':2},marksG);
- if(S.peaks<=4)txt(p.x+(p.x>320?-44:44),p.y+5,'roll '+S.peaks,{fill:'var(--acc)','font-size':13},marksG);
- if(S.peaks===1){
-  const g=S.guessedTrack[S.track];
-  say(S.track==='slippery'?"Look at the first mark compared to the dashed line. What do you see?":"See the mark it left? Compare it with the dashed line. How did that go with your guess?");
-  if(!S.seenGalileo){S.seenGalileo=true;addAsideK('past','Back in time · the 1600s',"Galileo rolled balls down ramps just like this one. He noticed something odd about how high they came back up, and wondered what a perfectly smooth ramp would do. What do you think?")}
- }
+ const g=el('g',{filter:'url(#wob)'},marksG);
+ el('line',{x1:p.x-18,x2:p.x+18,y1:p.y,y2:p.y,stroke:'var(--acc)','stroke-width':3,'stroke-linecap':'round'},g);
+ if(S.peaks<=4)inkTxt(p.x+(p.x>320?-46:46),p.y+6,'roll '+S.peaks,{fill:'var(--acc)','font-size':18},g);
 }
 function stopped(){
  S.stopped=true;$('bfeel').disabled=false;$('blisten').disabled=false;
- const warm=(S.E0-G*hgt(S.s))/S.E0;S.heatTxt.textContent='';
- if(!S.askedWhere){S.askedWhere=true;
-  ask("Each roll was a bit lower, and now it's stopped. So where did all that go-power go?",[['vanish','it just disappeared'],['track','into the track'],['air','into the air'],['unsure','not sure']],'Where did the go-power go?',()=>{
-   say("Interesting idea! How could you check? Be a detective: feel the track, or listen closely.",[]);
-   addAsideK('now','Real world',"Ever noticed the first hill of a roller coaster is always the tallest one? Hmm, wonder why.");
-  });
-  say("It stopped! Each roll was a bit lower than the one before.");
- } else if(S.track==='slippery')say("That took ages to stop! What's different about this track?");
- else say("Stopped. Want to feel the track or listen? Or try a different track?");
  if(S.lensUnlocked)$('blens').hidden=false;
+ if(!S.askedWhere){S.askedWhere=true;
+  ask("It stopped! Look at roll 1 and the dashed line. How high did the ball get?",[['lower','not as high as it started'],['same','just as high'],['higher','higher than it started'],['unsure','not sure']],'Roll 1 compared with the start',()=>{
+   say("Have a close look: roll 1 sits a little under the dashed line, and every roll after it came back a bit lower still.");
+   setTimeout(()=>{if(busy)return;ask("Each roll was a bit lower, and now it's stopped. So where did all that go-power go?",[['vanish','it just disappeared'],['track','into the track'],['air','into the air'],['unsure','not sure']],'Where did the go-power go?',()=>{
+    say("Ooh, interesting idea! How could you check it? Be a detective: feel the track, or listen closely.");
+    if(!S.seenGalileo){S.seenGalileo=true;queueAside('past','Back in time · the 1600s',"Galileo rolled balls down ramps just like this one. He noticed they never quite came back up as high as they started, and he wondered what a perfectly smooth ramp would do.")}
+    queueAside('now','Real world',"Ever noticed the first hill of a roller coaster is always the tallest one? There's a reason, and you're getting close to it.");
+   })},3400);
+  });
+ } else if(S.track==='slippery'&&!S.askedSlip){S.askedSlip=true;
+  think("That took ages to stop!","Why do you think it kept going so long on this track?",[
+   ['slip',"it's slippery, so less rubbing","Nice. You can check: tap Feel track and see if it got as warm as before."],
+   ['heavy','the ball got faster',"Hmm, it started from the same kind of spot. Feel the track and see if anything's different this time."],
+   ['air','less air in the way',"Could be part of it! Feel the track too, and see how warm it got."],
+   ['unsure','not sure yet',"That's fine. Feel the track and compare it with the smooth one."]],'Why the slippery track kept going');
+ }
+ else say("Stopped. Want to feel the track or listen? Or try a different track?");
 }
-function feel(){if(!S.stopped)return;S.felt=true;const w=S.E0-G*hgt(S.s);
+function feel(){if(!S.stopped)return;S.felt=true;
  S.heatTxt.textContent=S.track==='slippery'?'barely warmer':S.track==='bumpy'?'a bit warmer':'a tiny bit warmer';S.heatTag.setAttribute('opacity',1);
- say("Feel that? The track is a tiny bit warmer than before. Funny… where would warmth come from?");unlock()}
+ tween(500,t=>S.heatLines.setAttribute('opacity',t),()=>{});
+ if(!S.askedWarm){S.askedWarm=true;
+  think("Feel that? The track is a tiny bit warmer than before.","Where could that warmth come from?",[
+   ['track','the ball rubbing on the track',"Ooh, rubbing! Try it: rub your hands together fast. What do you feel?"],
+   ['air','the air around it',"Could be! Keep that idea in your notebook, and try Listen next."],
+   ['vanish','out of nowhere',"Hmm, can warmth pop up out of nowhere? Rub your hands together fast and see if that gives you a clue."],
+   ['unsure','not sure yet',"That's fine. Try rubbing your hands together fast and see what you feel."]],'Where did the warmth come from?',unlock);
+ } else {say("Warmer again. Want to listen too?");unlock()}}
 function listen(){if(!S.stopped)return;S.heard=true;
- say("While it rolled, it made a quiet rumbling sound. Sound needs something to make it. Where did that come from?");unlock()}
+ sfx(320,330,'rumble rumble…',-3,24);
+ if(!S.askedSound){S.askedSound=true;
+  think("While it rolled, it made a quiet rumbling sound.","Where did that sound come from?",[
+   ['shake','the ball shaking the track',"Here's a test: hum, and put your fingers on your throat. Feel the buzz? Sounds come from things shaking."],
+   ['ball','the ball itself',"Try this: hum with your fingers on your throat. Feel the buzz? Sounds come from things shaking."],
+   ['air','the air',"Air carries sound to your ears! Hum with your fingers on your throat. Feel the buzz? That's where it starts."],
+   ['unsure','not sure yet',"Try this: hum with your fingers on your throat. Feel the buzz?"]],'Where did the sound come from?',unlock);
+ } else {say("Rumble rumble. Same sound again. Hmm.");unlock()}}
 function unlock(){if(S.lensUnlocked)return;S.lensUnlocked=true;
- setTimeout(()=>{if(busy)return;say("Scientists have one word for go-power in all its forms: energy. Height, movement, warmth and sound are all kinds of it. Want a lens that shows it?",[['Show me the energy lens',()=>toggleLens(true),1]]);$('blens').hidden=false},2600)}
+ const go=()=>{if(busy||document.body.classList.contains('acting'))return setTimeout(go,500);
+  say("Scientists have one word for go-power in all its forms: energy. Height, moving, warmth and sound are all kinds of it. Want a lens that shows it?",[['Show me the energy lens',()=>toggleLens(true),1]]);$('blens').hidden=false};
+ setTimeout(go,1400)}
 function toggleLens(on){S.lensOn=on===undefined?!S.lensOn:on;$('lens').hidden=!S.lensOn;$('blens').classList.toggle('on',!!S.lensOn);lens();
- if(S.lensOn&&!S.countAsked){S.countAsked=true;say("Count all the blocks at the start. Now count all the blocks right now. What do you notice?",[['I counted!',counted,1]])}}
-function counted(){say("What does that tell you about where the go-power went? Try a bumpy or super-slippery track and keep counting.");
- addAsideK('past','Back in time · the 1840s',"James Joule spun a paddle in a tub of water and measured the water getting warmer. He found that the same amount of movement always made the same amount of warmth. Nothing went missing.")}
+ if(S.lensOn&&!S.countAsked){S.countAsked=true;say("Count all the blocks at the start. Then count all the blocks right now.",[['I counted!',counted,1]])}}
+function counted(){
+ think("Nice counting.","What did you notice?",[
+  ['sameN','same number of blocks',"Hmm! Try a bumpy or super-slippery track and count again. Does it happen every time?"],
+  ['fewer','fewer blocks now',"Count once more, and don't forget the warmth and sound rows. Then try another track."],
+  ['more','more blocks now',"Count once more, row by row. Then try another track and count again."],
+  ['unsure','not sure yet',"Take your time. Count the start, then right now, row by row. Then try another track."]],'Counting energy blocks',()=>{
+   queueAside('past','Back in time · the 1840s',"James Joule spun a paddle in a tub of water and measured the water getting warmer. He found that the same amount of movement always made the same amount of warmth.")});
+}
 function blocks(parts){const tot=parts.reduce((a,b)=>a+b[1],0)||1,raw=parts.map(([k,v])=>[k,v*10/tot]);
  const fl=raw.map(([k,v])=>[k,Math.floor(v),v-Math.floor(v)]);let left=10-fl.reduce((a,b)=>a+b[1],0);
  [...fl].sort((a,b)=>b[2]-a[2]).forEach(r=>{if(left>0){r[1]++;left--}});return fl}
 function rows(parts){const lab={up:'up high',moving:'moving',warm:'warmth',sound:'sound'};
  return blocks(parts).map(([k,n])=>`<div class="row"><b>${lab[k]}</b><span class="blk">${n?Array(n).fill(`<i style="background:${COL[k]}"></i>`).join(''):'<em>none</em>'}</span></div>`).join('')}
-function lens(){if(!S.lensOn||!S.E0){$('l0').innerHTML=S.E0?'':'<em class="lab">Put the ball on the ramp first.</em>';$('l1').innerHTML='';if(!S.lensOn)return;if(!S.E0)return}
+let lastL1='';
+function lens(){if(!S.lensOn||!S.E0){$('l0').innerHTML=S.E0?'':'<em class="lab">Put the ball on the ramp first.</em>';$('l1').innerHTML='';lastL1='';return}
  const up=G*hgt(S.s),mv=.5*S.v*S.v,heat=Math.max(0,S.E0-up-mv);
  $('l0').innerHTML=rows([['up',S.E0],['moving',0],['warm',0],['sound',0]]);
- $('l1').innerHTML=rows([['up',up],['moving',mv],['warm',heat*.85],['sound',heat*.15]]);}
-function setTrack(t){if(S.run)return;reset(t)}
+ const h=rows([['up',up],['moving',mv],['warm',heat*.85],['sound',heat*.15]]);if(h!==lastL1){$('l1').innerHTML=h;lastL1=h}}
+function setTrack(t){if(S.run)return;if(busy)return nudge();reset(t)}
 $('bgo').onclick=letGo;$('bfeel').onclick=feel;$('blisten').onclick=listen;$('blens').onclick=()=>toggleLens();
 $('breset').onclick=()=>confirmReset(()=>{S=null;clearLog();$('lens').hidden=true;$('blens').hidden=true;$('blens').classList.remove('on');reset()});
 $('t1').onclick=()=>setTrack('smooth');$('t2').onclick=()=>setTrack('bumpy');$('t3').onclick=()=>setTrack('slippery');

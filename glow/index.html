@@ -5,136 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where does the glow come from?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sketch.css">
 <style>
-:root{color-scheme:light dark;
---bg1:light-dark(#f5f5f7,#000);--bg2:light-dark(#e9ebf0,#121214);
---glass:light-dark(rgba(255,255,255,.72),rgba(44,44,46,.62));--glass2:light-dark(rgba(255,255,255,.9),rgba(58,58,60,.8));
---edge:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));
---ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);--faint:light-dark(#86868b,#7c7c80);
---hair:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
---card:light-dark(#fff,#1c1c1e);--card2:light-dark(#fff,#2c2c2e);
---acc:light-dark(#d4521f,#ff8a5c);--accbg:light-dark(#e2602a,#ff7a45);--accsoft:light-dark(#fdeee6,#3d2418);
---wire:light-dark(#c7c3ba,#48484a);--copper:light-dark(#c98a5a,#b9794b);--y:#f2b740;
---sh:light-dark(0 0 0 .5px rgba(0,0,0,.04),0 0 0 .5px rgba(255,255,255,.06)),light-dark(0 2px 6px rgba(0,0,0,.04),0 2px 6px rgba(0,0,0,.3)),light-dark(0 18px 48px -12px rgba(30,30,60,.16),0 18px 48px -12px rgba(0,0,0,.6));
---r:24px;--rs:16px;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;color:var(--ink);
- background:radial-gradient(1200px 700px at 15% -10%,light-dark(#fff3ea,#1d130d),transparent 60%),radial-gradient(1000px 700px at 110% 110%,light-dark(#e8eefb,#0c1220),transparent 60%),linear-gradient(var(--bg1),var(--bg2));
- font:400 16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--sh),inset 0 1px 0 var(--edge);border-radius:var(--r)}
-header{flex:none;display:flex;align-items:center;gap:12px;padding:14px 24px 8px}
-.eyebrow{font-size:13px;font-weight:600;color:var(--faint)}
-h1{font:700 clamp(22px,2.4vw,28px)/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.025em;margin:0}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr);gap:14px 16px;padding:4px 24px 20px}
-/* Volt */
-#volt{grid-column:1;grid-row:1;display:flex;gap:12px;align-items:flex-end;min-height:64px}
-#volt>svg{flex:none;animation:breathe 4s ease-in-out infinite;filter:drop-shadow(0 6px 14px light-dark(rgba(226,96,42,.35),rgba(0,0,0,.5)))}
-@keyframes breathe{50%{transform:scale(1.05)}}
-#volt>svg.ping{animation:ping .6s var(--spring)}
-@keyframes ping{40%{transform:scale(1.18) rotate(-8deg)}}
-#say{position:relative;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 18px;border-radius:22px 22px 22px 6px;max-width:760px;background:var(--glass2);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--sh);transform-origin:0 100%}
-#say p{margin:0;flex:1 1 260px;font-size:clamp(17px,1.55vw,20px);line-height:1.38;letter-spacing:-.015em}
-#say.typing p{display:none}#say .dots{display:none;gap:5px;padding:6px 2px}#say.typing .dots{display:flex}
-#say .dots i{width:8px;height:8px;border-radius:50%;background:var(--faint);animation:dot 1s infinite}
-#say .dots i:nth-child(2){animation-delay:.15s}#say .dots i:nth-child(3){animation-delay:.3s}
-@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-#say.in{animation:bub .5s var(--spring)}
-@keyframes bub{from{transform:scale(.92);opacity:.4}}
-#sayb{display:flex;gap:8px;flex-wrap:wrap}
-/* stage */
-#stage{grid-column:1;grid-row:2;position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:0;padding:12px 12px 84px}
-#stage svg{flex:1;min-height:0;width:100%;height:100%;display:block;touch-action:manipulation}
-.hint{position:absolute;left:24px;top:18px;font-size:13px;color:var(--faint)}
-#tools{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--glass2);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--sh);transition:transform .45s var(--spring),opacity .3s}
-body.asking #tools{transform:translateX(-50%) translateY(120%);opacity:0;pointer-events:none}
-#tools button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;min-width:72px;padding:6px 12px;border-radius:999px;background:transparent;font-size:12px;font-weight:500;color:var(--soft)}
-#tools button svg{width:22px;height:22px}
-#tools button:hover{background:var(--fill);color:var(--ink)}
-#tools button.on{background:var(--accsoft);color:var(--acc)}
-/* side */
-aside{grid-column:2;grid-row:1/3;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
-aside::-webkit-scrollbar{display:none}
-.box{padding:16px 18px}
-.box h2{font-size:13px;font-weight:600;color:var(--faint);margin:0 0 10px;letter-spacing:0}
-button{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:var(--fill);border:0;border-radius:999px;min-height:44px;padding:8px 18px;cursor:pointer;transition:transform .35s var(--spring),background .2s,color .2s,box-shadow .2s;-webkit-user-select:none;user-select:none}
-button:active{transform:scale(.94);transition-duration:.08s}
-button:focus-visible{outline:3px solid light-dark(rgba(226,96,42,.45),rgba(255,138,92,.5));outline-offset:2px}
-button.go{background:var(--accbg);color:#fff;box-shadow:0 8px 20px -8px light-dark(rgba(226,96,42,.7),rgba(0,0,0,.6))}
-button.quiet{margin-left:auto;background:transparent;color:var(--soft);font-size:14px;min-height:40px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px}
-button.quiet:hover{background:var(--fill);color:var(--ink)}
-/* lens */
-.row{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:10px;font-size:14px;margin:7px 0}
-.row b{font-weight:400;color:var(--soft)}
-.blk{display:grid;grid-template-columns:repeat(20,minmax(0,10px));gap:2px;min-height:10px;align-items:center}
-.blk i{aspect-ratio:1;width:100%;border-radius:3px;display:block;animation:blk .45s var(--spring)}
-.blk em{grid-column:1/-1;color:var(--faint);font-style:normal;font-size:13px}
-@keyframes blk{from{transform:scale(0)}}
-.lab{font-size:13px;color:var(--soft);margin-top:10px;padding-top:10px;border-top:.5px solid var(--hair)}
-.lab b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-#lens{animation:rise .5s var(--spring)}
-@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.97)}}
-/* discover */
-#discl{display:flex;flex-direction:column;gap:2px;margin:0 -8px}
-.disc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border-radius:14px;padding:8px;min-height:56px;font-weight:400}
-.disc:hover{background:var(--fill)}
-.disc .ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff}
-.disc .ic svg{width:21px;height:21px}
-.disc .ic.past{background:linear-gradient(160deg,#f0a45a,#d4702c)}
-.disc .ic.now{background:linear-gradient(160deg,#5aa0e8,#2f6fc4)}
-.disc .tx{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
-.disc .tx b{font-size:14px;font-weight:600}
-.disc .tx span{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.disc .badge{display:none;width:9px;height:9px;border-radius:50%;background:var(--accbg)}
-.disc.new .badge{display:block}
-.disc.new{animation:rise .55s var(--spring)}
-.chev{font-size:22px;line-height:1;color:var(--faint);flex:none}
-#discl .disc:nth-child(n+3){display:none}
-#chips{display:flex}
-.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:44px;padding:8px 16px}
-/* guess sheet */
-#ask{position:fixed;left:50%;bottom:16px;width:min(720px,calc(100vw - 32px));transform:translateX(-50%);z-index:5;padding:18px 18px 16px;background:var(--glass2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:var(--sh),0 -10px 60px -20px rgba(0,0,0,.25);border-radius:28px;animation:sheetin .55s var(--spring)}
-#ask:before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--hair);margin:-8px auto 10px}
-@keyframes sheetin{from{transform:translateX(-50%) translateY(110%)}}
-#ask.nudge{animation:nudge .45s var(--spring)}
-@keyframes nudge{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
-#ask h2{font-size:19px;font-weight:600;color:var(--ink);margin:0 4px 14px;letter-spacing:-.02em}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.cards button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:108px;padding:14px 8px;border-radius:18px;background:var(--card2);font-size:14px;line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.cards button:hover{box-shadow:0 0 0 2px var(--acc)}
-.cards button.picked{background:var(--accsoft);box-shadow:0 0 0 2.5px var(--acc);transform:scale(1.04)}
-.cards svg{width:58px;height:40px}
-/* popup sheet */
-#sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9;animation:fade .25s}
-#sheet .card{background:var(--glass2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-radius:28px;padding:24px 26px 20px;max-width:460px;width:100%;box-shadow:var(--sh);animation:pop .5s var(--spring);max-height:80vh;overflow:auto}
-#sheet small{display:block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:8px}
-#sheet p{margin:0 0 16px;font-size:18px;line-height:1.5;letter-spacing:-.015em}
-#sheet ul{margin:0 0 16px;padding:0;list-style:none;font-size:15px;color:var(--soft)}
-#sheet li{padding:9px 0;border-top:.5px solid var(--hair)}#sheet li:first-child{border-top:0}
-#sheet li b{color:var(--ink);font-weight:500}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-@keyframes fade{from{opacity:0}}
-@keyframes pop{from{opacity:0;transform:scale(.9)}}
-[hidden]{display:none!important}
-.tap-ring{pointer-events:none}
-@media (orientation:portrait),(max-width:900px){
- main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:4px 16px 16px;gap:12px}
- #volt{grid-column:1/-1}#stage{grid-column:1/-1;grid-row:2}
- aside{display:contents}
- #lens{grid-row:3;grid-column:1}#disc{grid-row:3;grid-column:2}#chips{grid-row:3;grid-column:2;align-self:end;justify-content:flex-end}
- #disc:not([hidden])~#chips{display:none}
- header{padding:12px 16px 6px}
-}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-header>div{flex:1}
-header .quiet{margin-left:0}
-main{grid-template-columns:minmax(0,1fr) 0;column-gap:0}
-main:has(#lens:not([hidden])),main:has(#disc:not([hidden])){grid-template-columns:minmax(0,1fr) 320px;column-gap:16px}
-.disc .badge{font-size:0;padding:0}
-#tools button{white-space:nowrap}
-@media (orientation:portrait),(max-width:900px){main,main:has(#lens:not([hidden])),main:has(#disc:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}}
+#stage .hint{font-family:"Patrick Hand",system-ui,sans-serif;font-size:17px;z-index:1}
+#lens .blk i{animation:none}
 </style>
 
 <link rel="stylesheet" href="../shared/lab.css">
@@ -163,160 +38,152 @@ main:has(#lens:not([hidden])),main:has(#disc:not([hidden])){grid-template-column
 </aside>
 </main>
 <div class="box" id="ask" hidden role="dialog" aria-label="Make a guess"><h2 id="askq"></h2><div class="cards" id="askc"></div></div>
+<script src="../shared/sketch.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
-function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
-function txt(x,y,t,a,p){const e=el('text',Object.assign({x,y,'font-family':'Inter','font-size':14,fill:'var(--soft)','text-anchor':'middle'},a||{}),p);e.textContent=t;return e}
-let busy=false,nlog=0,T0;
-let sayTok=0,sayTO;function say(t,btns){clearTimeout(T0);const P=$('sayt'),B=$('say');if(P.textContent!==t){P.textContent=t;const k=++sayTok;clearTimeout(sayTO);B.classList.add('typing');B.classList.remove('in');sayTO=setTimeout(()=>{if(k!==sayTok)return;B.classList.remove('typing');void B.offsetWidth;B.classList.add('in')},420)}const b=$('sayb');b.innerHTML='';for(const[l,f,go] of (btns||[])){const e=document.createElement('button');e.textContent=l;if(go)e.className='go';e.onclick=f;b.appendChild(e)}}
-function later(ms,f){clearTimeout(T0);T0=setTimeout(f,ms)}
-function ask(q,opts,action,then){busy=true;document.body.classList.add('asking');$('ask').hidden=false;$('askq').textContent=q;say("Make a guess first. Tap the card that fits what you think.");
- const c=$('askc');c.innerHTML='';for(const[ic,l] of opts){const e=document.createElement('button');e.innerHTML=`<svg viewBox="0 0 64 44" aria-hidden="true">${ICON[ic]||ICON.unsure}</svg><span></span>`;e.querySelector('span').textContent=l;
-  e.onclick=()=>{if(e.dataset.p)return;e.dataset.p=1;e.classList.add('picked');note(action,l);setTimeout(()=>{$('ask').hidden=true;document.body.classList.remove('asking');busy=false;then(l)},260)};c.appendChild(e)}
- $('ask').scrollIntoView({block:'nearest',behavior:'smooth'})}
-const guesses=[];function note(a,g){guesses.unshift([a,g]);const c=$('gchip');c.hidden=false;c.querySelector('span').textContent=`My guesses · ${guesses.length}`}
-function sheet(build,btns){close_();const s=document.createElement('div');s.id='sheet';s.innerHTML='<div class="card" role="dialog" aria-modal="true"></div>';const card=s.firstChild;build(card);const row=document.createElement('div');row.className='btns';card.appendChild(row);let b;for(const[l,f,go] of (btns||[['Got it',null,1]])){const e=document.createElement('button');e.textContent=l;if(go)e.className='go';e.onclick=()=>{close_();if(f)f()};row.appendChild(e);if(!b)b=e}s.onclick=e=>{if(e.target===s)close_()};document.body.appendChild(s);b.focus()}
-function close_(){const s=$('sheet');if(s)s.remove()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close_()});
-function showGuesses(){sheet(card=>{card.innerHTML='<small>My guesses</small><ul></ul>';const ul=card.querySelector('ul');for(const[a,g] of guesses){const li=document.createElement('li');li.innerHTML='<b></b> · I guessed: <span></span>';li.querySelector('b').textContent=a;li.querySelector('span').textContent=g;ul.appendChild(li)}})}
-const shown={},ASD=[];const AIC={past:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',now:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'};
-function addAside(id,label,t,open){if(shown[id])return;shown[id]=1;const kind=/^Back/.test(label)?'past':'now';const c=document.createElement('button');c.className='disc new';
- c.innerHTML=`<span class="ic ${kind}">${AIC[kind]}</span><span class="tx"><b></b><span></span></span><span class="badge">New</span><span class="chev" aria-hidden="true">›</span>`;
- c.querySelector('b').textContent=label;c.querySelector('.tx span').textContent=t.split(' ').slice(0,6).join(' ')+'…';c.setAttribute('aria-label',label+'. Tap to read.');
- const show=()=>{c.classList.remove('new');sheet(card=>{card.innerHTML='<small></small><p></p>';card.querySelector('small').textContent=label;card.querySelector('p').textContent=t})};c.onclick=show;$('disc').hidden=false;$('discl').prepend(c);ASD.unshift([label,t]);const n=ASD.length,m=$('discall');m.hidden=n<3;m.textContent=`See all ${n} ›`;
- const v=$('volt').querySelector('svg');v.classList.remove('ping');void v.offsetWidth;v.classList.add('ping');if(open)show()}
-function clearLog(){guesses.length=0;$('gchip').hidden=true;$('discl').innerHTML='';$('disc').hidden=true;ASD.length=0;$('discall').hidden=true;for(const k in shown)delete shown[k];close_()}
-const ICON={unsure:'<text x="32" y="32" text-anchor="middle" font-size="28" font-family="Inter" fill="currentColor">?</text>'};
-
-function nudge(){const a=$('ask');a.classList.remove('nudge');void a.offsetWidth;a.classList.add('nudge')}
-function ring(x,y){const c=el('circle',{cx:x,cy:y,r:6,fill:'none',stroke:'var(--acc)','stroke-width':2,class:'tap-ring'});const t0=performance.now();(function k(n){const t=Math.min(1,(n-t0)/420);c.setAttribute('r',6+t*26);c.setAttribute('opacity',1-t);if(t<1)requestAnimationFrame(k);else c.remove()})(t0)}
-
-$('gchip').onclick=showGuesses;
-function svgPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
-
-function confirmReset(f){sheet(card=>{card.innerHTML='<small>Start over?</small><p>This clears your guesses and starts the lab fresh.</p>'},[['Keep going',null,1],['Start over',f]])}
-
-$('discall').onclick=()=>{$('discl').querySelectorAll('.disc').forEach(d=>d.classList.remove('new'));sheet(card=>{card.innerHTML='<small>More to discover</small>';for(const[l,t] of ASD){const h=document.createElement('p');h.innerHTML='<b style="display:block;font-size:13px;font-weight:600;color:var(--acc)"></b><span></span>';h.querySelector('b').textContent=l;h.querySelector('span').textContent=t;card.appendChild(h)}})};
-
-const sv=$('sv');
+const E='#3d7fd6',GOLD='#f2b740',LIGHT='#f6c945',WARM='#ef5b3a';
+const ib='stroke="currentColor" stroke-width="2"';
 Object.assign(ICON,{
- stay:'<circle cx="32" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="2"/><rect x="28" y="16" width="8" height="8" fill="#d9b26a"/>',
- light:'<circle cx="32" cy="20" r="10" fill="#e8b84a"/><path d="M32 2v6M14 20h6M44 20h6M19 7l4 4M45 7l-4 4" stroke="currentColor" stroke-width="2"/>',
- both:'<circle cx="32" cy="20" r="10" fill="#e8b84a"/><path d="M32 2v6M19 7l4 4M45 7l-4 4" stroke="currentColor" stroke-width="2"/><path d="M12 40 q3 -6 0 -12 M52 40 q3 -6 0 -12" stroke="#c8674a" stroke-width="2.5" fill="none"/>',
- electrons:'<g fill="#3d6f9c"><circle cx="14" cy="22" r="4"/><circle cx="26" cy="22" r="4"/><circle cx="38" cy="22" r="4"/><circle cx="50" cy="22" r="4"/></g>',
- energy:'<rect x="10" y="14" width="40" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="17" width="6" height="12" fill="#d9b26a"/><rect x="50" y="19" width="4" height="8" fill="currentColor"/>',
- bothran:'<g fill="#3d6f9c"><circle cx="10" cy="22" r="4"/><circle cx="20" cy="22" r="4"/></g><rect x="30" y="14" width="26" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>'
+ stay:`<path d="M20 30c-4-4-6-8-6-12a18 18 0 0 1 36 0c0 4-2 8-6 12z" fill="none" ${ib}/><rect x="27" y="14" width="10" height="10" fill="${GOLD}" ${ib}/>`,
+ light:`<circle cx="32" cy="22" r="10" fill="${LIGHT}" ${ib}/><path d="M32 2v6M14 22h6M44 22h6M19 9l4 4M45 9l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+ both:`<circle cx="32" cy="20" r="10" fill="${LIGHT}" ${ib}/><path d="M32 2v5M19 7l4 4M45 7l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 42q4-6 0-12q-4-6 0-10M52 42q4-6 0-12q-4-6 0-10" stroke="${WARM}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+ vanish:`<rect x="24" y="14" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M46 8l5-4M48 22h7M46 36l5 4M18 8l-5-4M16 22H9M18 36l-5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+ electrons:`<g fill="${E}" ${ib}><circle cx="14" cy="22" r="4"/><circle cx="26" cy="22" r="4"/><circle cx="38" cy="22" r="4"/><circle cx="50" cy="22" r="4"/></g>`,
+ energy:`<rect x="10" y="12" width="40" height="20" rx="3" fill="#f3e6c8" ${ib}/><rect x="14" y="16" width="7" height="12" fill="${GOLD}" ${ib}/><rect x="50" y="18" width="5" height="8" fill="currentColor"/>`,
+ bothran:`<g fill="${E}" ${ib}><circle cx="10" cy="22" r="4"/><circle cx="20" cy="22" r="4"/></g><rect x="30" y="13" width="26" height="18" rx="3" fill="#f3e6c8" ${ib}/>`,
+ yes:'<path d="M18 22l9 9 18-18" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ no:'<path d="M20 10l24 24M44 10L20 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+ leave:`<path d="M8 30h26" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g fill="${E}" ${ib}><circle cx="42" cy="22" r="4"/><circle cx="54" cy="14" r="4"/></g>`,
+ stayin:`<path d="M6 22h52" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><g fill="${E}" ${ib}><circle cx="16" cy="22" r="3.5"/><circle cx="32" cy="22" r="3.5"/><circle cx="48" cy="22" r="3.5"/></g>`,
+ unsure:'<text x="32" y="34" text-anchor="middle" font-size="32" font-family="Patrick Hand, cursive" fill="currentColor">?</text>'
 });
 const X0=70,X1=570,Y0=80,Y1=320,P=1480,SP=14,BAT=[1170,1290],SW=860,BULBS=490,TOTAL=20;
 const mod=s=>((s%P)+P)%P;
 function pt(s){s=mod(s);if(s<240)return[X0,Y1-s];if(s<740)return[X0+(s-240),Y0];if(s<980)return[X1,Y0+(s-740)];return[X1-(s-980),Y1]}
-let S,dots=[],packG,bulbC,glow,swL,battCells=[],ecount;
-function reset(keep){S={on:false,bat:TOTAL,light:0,warm:0,moving:[],kind:keep||'old',xray:false,off:0,guessed:{},seen:{},spawnT:0,sent:0,lensAsked:false};build();update();
- say(keep?"Fresh battery. What do you want to try?":"A battery, a bulb and a switch. The bulb needs energy to glow. Where does it come from? Tap the switch to find out.")}
-function build(){sv.innerHTML='';
- sv.insertAdjacentHTML('beforeend',`<defs>
- <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="var(--hair)"/></pattern>
- <radialGradient id="glowG"><stop offset="0" stop-color="#ffd773" stop-opacity=".95"/><stop offset=".35" stop-color="#f5b942" stop-opacity=".45"/><stop offset="1" stop-color="#f5b942" stop-opacity="0"/></radialGradient>
- <radialGradient id="glassG" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="var(--card2)" stop-opacity=".35"/><stop offset="1" stop-color="var(--fill)" stop-opacity=".6"/></radialGradient>
- <radialGradient id="litG" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#ffd773"/><stop offset="1" stop-color="#f2a93b"/></radialGradient>
- <linearGradient id="batG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a38"/><stop offset="1" stop-color="#1f1f1e"/></linearGradient>
- <linearGradient id="capG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a46f"/><stop offset="1" stop-color="#b37244"/></linearGradient>
- <linearGradient id="baseG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9a6a0"/><stop offset=".5" stop-color="#e2e0db"/><stop offset="1" stop-color="#9c9993"/></linearGradient>
- <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
- <filter id="pk" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- </defs>`);
- el('rect',{x:0,y:-30,width:640,height:430,fill:'url(#grid)'});
- const path=`M${X0} ${Y1} V${Y0} H${X1} V${Y1} Z`;
- el('path',{d:path,fill:'none',stroke:'var(--wire)','stroke-width':12,'stroke-linejoin':'round'});
- el('path',{d:path,fill:'none',stroke:'var(--copper)','stroke-width':3,'stroke-linejoin':'round',opacity:.55});
- const dg=el('g',{});dots=[];for(let i=0;i<P/SP;i++)dots.push(el('circle',{r:4,fill:'#4a7fb5',opacity:0},dg));
+let S,dots=[],packG,bulbC,halo,rays,swL,battCells=[],ecount,lensT;
+function reset(){clearTimeout(lensT);S={on:false,bat:TOTAL,light:0,warm:0,moving:[],xray:false,off:0,guessed:{},seen:{},asked:{},spawnT:0,sent:0,lensAsked:false};build();update();
+ say("A battery, a bulb and a switch. The bulb needs energy to glow. Tap the switch and let's find out where it comes from.")}
+function build(){sv.innerHTML='';sketchDefs();
+ sv.querySelector('defs').insertAdjacentHTML('beforeend',`<pattern id="ytone" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.5" fill="${GOLD}"/></pattern><clipPath id="haloClip"><circle cx="320" cy="24" r="96"/></clipPath>`);
+ el('rect',{x:-20,y:-40,width:680,height:460,fill:'var(--paper)'});el('rect',{x:-20,y:-40,width:680,height:460,fill:'url(#ruled)'});el('line',{x1:34,y1:-40,x2:34,y2:420,stroke:'var(--margin)','stroke-width':1.2});
+ // the glow, drawn as dot shading rather than a soft blur
+ halo=el('g',{opacity:0});el('circle',{cx:320,cy:Y0-56,r:96,fill:'url(#ytone)'},halo);el('circle',{cx:320,cy:Y0-56,r:60,fill:'url(#ytone)'},halo);
+ const path=`M${X0} ${Y1} V${Y0} H${X1} V${Y1} Z`;const wg=el('g',{filter:'url(#wob)'});
+ el('path',{d:path,fill:'none',stroke:INK,'stroke-width':15,'stroke-linejoin':'round'},wg);
+ el('path',{d:path,fill:'none',stroke:'var(--paper)','stroke-width':10,'stroke-linejoin':'round'},wg);
+ el('path',{d:path,fill:'none',stroke:'var(--copper)','stroke-width':3,'stroke-linejoin':'round',opacity:.6},wg);
+ const dg=el('g',{});dots=[];for(let i=0;i<P/SP;i++)dots.push(el('circle',{r:4.4,fill:E,stroke:INK,'stroke-width':1.3,opacity:0},dg));
  // switch
- el('rect',{x:X1-22,y:166,width:44,height:68,rx:12,fill:'var(--card)'});
- el('rect',{x:X1-16,y:170,width:32,height:60,rx:9,fill:'var(--fill)'});
- for(const yy of [176,224]){el('circle',{cx:X1,cy:yy,r:6.5,fill:'var(--card)',stroke:'var(--soft)','stroke-width':1.5});el('circle',{cx:X1,cy:yy,r:2.5,fill:'var(--soft)'})}
- swL=el('g',{style:`transform-box:view-box;transform-origin:${X1}px 224px;transition:transform .32s cubic-bezier(.3,1.4,.5,1)`});
- el('line',{x1:X1,y1:224,x2:X1,y2:178,stroke:'var(--ink)','stroke-width':4.5,'stroke-linecap':'round'},swL);
- el('circle',{cx:X1,cy:174,r:6,fill:'var(--accbg)'},swL);
- txt(X1-36,204,'switch',{'text-anchor':'end'});
+ const sg=el('g',{filter:'url(#wob)'});
+ el('rect',{x:X1-24,y:164,width:48,height:72,rx:10,fill:'#f3e6c8',stroke:INK,'stroke-width':2.6},sg);
+ el('rect',{x:X1-24,y:206,width:48,height:30,fill:'url(#tone)',opacity:.3},sg);
+ for(const yy of [176,224]){el('circle',{cx:X1,cy:yy,r:6.5,fill:'#cfd3d6',stroke:INK,'stroke-width':2},sg)}
+ swL=el('g',{style:`transform-box:view-box;transform-origin:${X1}px 224px`});
+ el('line',{x1:X1,y1:224,x2:X1,y2:178,stroke:INK,'stroke-width':5,'stroke-linecap':'round'},swL);
+ el('circle',{cx:X1,cy:174,r:7,fill:'var(--accbg)',stroke:INK,'stroke-width':2},swL);
+ inkTxt(X1-36,206,'switch',{'text-anchor':'end','font-size':18,fill:'var(--soft)'});
  const hit=el('rect',{x:X1-50,y:150,width:100,height:100,fill:'transparent',style:'cursor:pointer'});
  hit.addEventListener('click',e=>{const q=svgPt(e);ring(q.x,q.y);if(navigator.vibrate)navigator.vibrate(8);toggle()});
- // battery
- el('ellipse',{cx:320,cy:Y1+36,rx:84,ry:7,fill:'#000',opacity:.08,filter:'url(#soft)'});
- el('rect',{x:240,y:Y1-30,width:160,height:60,rx:14,fill:'url(#batG)'});
- el('path',{d:`M378 ${Y1-30} h8 a14 14 0 0 1 14 14 v32 a14 14 0 0 1 -14 14 h-8 z`,fill:'url(#capG)'});
- el('rect',{x:400,y:Y1-9,width:7,height:18,rx:3,fill:'#b37244'});
- txt(256,Y1+5,'−',{fill:'#cfcdc7','font-size':17,'text-anchor':'middle'});txt(390,Y1+5,'+',{fill:'#fff','font-size':15,'text-anchor':'middle','font-weight':600});
- el('rect',{x:268,y:Y1-13,width:102,height:26,rx:7,fill:'#141413'});
- battCells=[];for(let i=0;i<TOTAL;i++)battCells.push(el('rect',{x:272+i*4.75,y:Y1-9,width:3.4,height:18,rx:1.4,fill:'#f0b445',style:'transition:opacity .4s'}));
- txt(320,Y1+56,'battery',{});
+ // battery, with a window that shows its energy blocks
+ const bg=el('g',{filter:'url(#wob)'});
+ el('rect',{x:240,y:Y1-30,width:160,height:60,rx:12,fill:'#f3e6c8'},bg);
+ el('rect',{x:240,y:Y1+8,width:160,height:22,fill:'url(#tone)',opacity:.35},bg);
+ el('rect',{x:374,y:Y1-30,width:26,height:60,fill:'var(--copper)'},bg);
+ el('rect',{x:240,y:Y1-30,width:160,height:60,rx:12,fill:'none',stroke:INK,'stroke-width':2.8},bg);
+ el('line',{x1:374,y1:Y1-30,x2:374,y2:Y1+30,stroke:INK,'stroke-width':2.2},bg);
+ el('rect',{x:400,y:Y1-9,width:8,height:18,rx:2,fill:'var(--copper)',stroke:INK,'stroke-width':2},bg);
+ el('rect',{x:266,y:Y1-14,width:104,height:28,rx:4,fill:'var(--card2)',stroke:INK,'stroke-width':2},bg);
+ inkTxt(254,Y1+8,'−',{'font-size':24});inkTxt(387,Y1+8,'+',{'font-size':24});
+ battCells=[];for(let i=0;i<TOTAL;i++)battCells.push(el('rect',{x:270+i*4.8,y:Y1-9,width:3.6,height:18,fill:GOLD}));
+ inkTxt(320,Y1+56,'battery',{'font-size':18,fill:'var(--soft)'});
  // bulb
- glow=el('circle',{cx:320,cy:Y0-30,r:110,fill:'url(#glowG)',opacity:0,style:'transition:opacity .5s'});
- S.bulbOld=el('g',{});S.bulbLed=el('g',{});
- // old-style bulb: glass, filament, screw base
- el('rect',{x:308,y:Y0-12,width:24,height:24,rx:4,fill:'url(#baseG)'},S.bulbOld);
- for(const yy of [-6,0,6])el('line',{x1:309,y1:Y0+yy,x2:331,y2:Y0+yy,stroke:'#8d8a84','stroke-width':1,opacity:.6},S.bulbOld);
- bulbC=el('path',{d:`M310 ${Y0-12} C306 ${Y0-24} 290 ${Y0-34} 290 ${Y0-56} A30 30 0 0 1 350 ${Y0-56} C350 ${Y0-34} 334 ${Y0-24} 330 ${Y0-12} Z`,fill:'url(#glassG)',stroke:'var(--soft)','stroke-width':1.2,style:'transition:fill .3s'},S.bulbOld);
- S.fil=el('path',{d:`M314 ${Y0-12} L314 ${Y0-44} q3 -8 6 0 q3 8 6 0 L326 ${Y0-12}`,fill:'none',stroke:'var(--soft)','stroke-width':1.4,'stroke-linejoin':'round'},S.bulbOld);
- // LED: small dome on a base with two legs
- el('rect',{x:308,y:Y0-12,width:24,height:24,rx:4,fill:'url(#baseG)'},S.bulbLed);
- S.ledC=el('path',{d:`M302 ${Y0-12} V${Y0-40} A18 18 0 0 1 338 ${Y0-40} V${Y0-12} Z`,fill:'url(#glassG)',stroke:'var(--soft)','stroke-width':1.2},S.bulbLed);
- el('rect',{x:299,y:Y0-16,width:42,height:5,rx:2.5,fill:'var(--soft)',opacity:.5},S.bulbLed);
- el('rect',{x:313,y:Y0-34,width:14,height:9,rx:2,fill:'var(--soft)',opacity:.55},S.bulbLed);
- txt(320,Y0+34,'bulb',{});S.kindTxt=txt(320,Y0+50,'',{'font-size':12,fill:'var(--faint)'});
- packG=el('g',{filter:'url(#pk)'});
- ecount=txt(320,205,'',{fill:'#4a7fb5','font-size':14,'font-weight':600});
+ rays=el('g',{opacity:0});
+ for(let i=0;i<16;i++){const a=-Math.PI*1.05+i/15*Math.PI*1.1,r0=46+(i%2)*6,r1=r0+18+(i%3)*7;el('line',{x1:320+Math.cos(a)*r0,y1:Y0-50+Math.sin(a)*r0,x2:320+Math.cos(a)*r1,y2:Y0-50+Math.sin(a)*r1,stroke:INK,'stroke-width':2.2,'stroke-linecap':'round'},rays)}
+ const ug=el('g',{filter:'url(#wob)'});
+ el('rect',{x:307,y:Y0-12,width:26,height:24,rx:3,fill:'#cfd3d6',stroke:INK,'stroke-width':2.2},ug);
+ for(const yy of [-4,4])el('line',{x1:308,y1:Y0+yy,x2:332,y2:Y0+yy,stroke:INK,'stroke-width':1.4},ug);
+ const bd=`M310 ${Y0-12} C306 ${Y0-24} 290 ${Y0-34} 290 ${Y0-56} A30 30 0 0 1 350 ${Y0-56} C350 ${Y0-34} 334 ${Y0-24} 330 ${Y0-12} Z`;
+ bulbC=el('path',{d:bd,fill:'var(--card2)'},ug);
+ S.fil=el('path',{d:`M314 ${Y0-12} L314 ${Y0-44} q3 -8 6 0 q3 8 6 0 L326 ${Y0-12}`,fill:'none',stroke:INK,'stroke-width':1.8,'stroke-linejoin':'round'},ug);
+ el('path',{d:bd,fill:'none',stroke:INK,'stroke-width':2.6},ug);
+ el('path',{d:`M302 ${Y0-62} q2 -10 10 -14`,fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},ug);
+ inkTxt(320,Y0+36,'bulb',{'font-size':18,fill:'var(--soft)'});
+ packG=el('g',{});
+ ecount=inkTxt(320,205,'',{fill:E,'font-size':20});
+ fxG=el('g',{'pointer-events':'none'});
 }
 function toggle(){if(busy)return nudge();
- if(!S.on&&S.bat<=0){S.on=true;update();return say("The switch is closed, but the bulb stays dark. Hmm. What do you think is going on?")}
- const doIt=()=>{S.on=!S.on;update();
+ if(!S.on&&S.bat<=0){S.on=true;update();sfx(X1+46,150,'CLICK',8,24);return say("The switch is on, but the bulb stays dark. Try a new battery.")}
+ const doIt=()=>{S.on=!S.on;update();sfx(X1+46,150,'CLICK',8,24);
   if(S.on&&!S.seen.first){S.seen.first=1;say("It's on! Switch on the energy lens and watch where the blocks go.",[['Show me',()=>lensOn(true),1]])}
-  else if(!S.on)say(S.bat>0?"Switched off. Did the battery's blocks keep moving?":"Switched off.")};
+  else if(!S.on)say(S.bat>0?"Switched off. Watch the battery's blocks now.":"Switched off.")};
  if(!S.on&&!S.guessed.first){S.guessed.first=1;ask("When the bulb is on, where will the battery's energy go?",[['stay','into the bulb, and it stays there'],['light','out as light'],['both','out as light and warmth'],['unsure','not sure']],'Switched it on',doIt)}else doIt()}
 function lensOn(v){S.lens=v===undefined?!S.lens:v;$('lens').hidden=!S.lens;$('blens').classList.toggle('on',!!S.lens);$('blens').setAttribute('aria-pressed',!!S.lens);update();
- if(S.lens&&!S.lensAsked){S.lensAsked=true;later(4500,()=>{if(S.on)say("Watch the blocks. Where are they ending up? Do any of them vanish?")})}}
+ if(S.lens&&!S.lensAsked){S.lensAsked=true;const go=()=>{if(busy)return lensT=setTimeout(go,500);if(!S.on||S.bat<=0)return;
+  think("Watch the blocks for a bit.","Where are they ending up?",[
+   ['light','out as light',"Keep an eye on \"Blocks in all\" under the lens. Watch it as the battery runs down."],
+   ['both','out as light and warmth',"Count the light row and the warmth row. Which one gets more?"],
+   ['vanish','some of them vanish',"Watch \"Blocks in all\" under the lens. If any vanished, that number would drop."],
+   ['unsure','not sure yet',"Watch one block go round, all the way to the bulb."]],'Where do the blocks end up?')};lensT=setTimeout(go,4500)}}
 function setRow(id,n,col){const r=$(id);let em=r.querySelector('em');const is=r.getElementsByTagName('i');
  while(is.length>n)is[is.length-1].remove();
  while(is.length<n){const i=document.createElement('i');i.style.background=col;r.appendChild(i)}
  if(!n&&!em){em=document.createElement('em');em.textContent='none';r.appendChild(em)}else if(n&&em)em.remove()}
 function update(){
  swL.style.transform=S.on?'rotate(0deg)':'rotate(36deg)';
- const lit=S.on&&S.bat>0,led=S.kind==='led';S.bulbOld.style.display=led?'none':'';S.bulbLed.style.display=led?'':'none';
- bulbC.setAttribute('fill',lit?'url(#litG)':'url(#glassG)');S.ledC.setAttribute('fill',lit?'url(#litG)':'url(#glassG)');S.fil.setAttribute('stroke',lit?'#fff4c9':'var(--soft)');glow.setAttribute('opacity',lit?(led?.55:.9):0);
- 
- battCells.forEach((c,i)=>c.setAttribute('opacity',i<S.bat?1:.12));
- setRow('lb',S.bat,'#f0b445');setRow('lm',S.moving.length,'#f0b445');setRow('ll',S.light,'#ffd34d');setRow('lw',S.warm,'#d9694a');
+ const lit=S.on&&S.bat>0;
+ bulbC.setAttribute('fill',lit?LIGHT:'var(--card2)');S.fil.setAttribute('stroke',lit?'#b5651d':INK);halo.setAttribute('opacity',lit?.55:0);rays.setAttribute('opacity',lit?1:0);
+ battCells.forEach((c,i)=>c.setAttribute('opacity',i<S.bat?1:.1));
+ setRow('lb',S.bat,GOLD);setRow('lm',S.moving.length,GOLD);setRow('ll',S.light,LIGHT);setRow('lw',S.warm,WARM);
  $('ltot').textContent=`${S.bat+S.moving.length+S.light+S.warm}`;
  ecount.textContent=S.xray?`electrons in the wire: ${dots.length}`:'';
 }
-let last=performance.now(),tick=0;
+let last=performance.now(),tick=0,lastDraw=0;const FRAME=1000/24;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tick+=dt;
  const flowing=S.on&&S.bat>0;
  if(flowing)S.off-=30*dt;
- for(let i=0;i<dots.length;i++){const s=mod(i*SP+S.off),d=dots[i];
+ const draw=now-lastDraw>=FRAME;if(draw)lastDraw=now;
+ if(draw)for(let i=0;i<dots.length;i++){const s=mod(i*SP+S.off),d=dots[i];
   const hide=!S.xray||(s>=BAT[0]&&s<=BAT[1])||(s>SW-20&&s<SW+20&&!S.on);
-  if(hide){d.setAttribute('opacity',0);continue}const[x,y]=pt(s);d.setAttribute('cx',x+Math.sin(tick*3+i)*1);d.setAttribute('cy',y+Math.cos(tick*2.7+i*1.3)*1);d.setAttribute('opacity',.9)}
- if(flowing){S.spawnT+=dt;if(S.spawnT>.7){S.spawnT=0;S.bat--;S.sent++;const r=el('rect',{width:13,height:13,x:-6.5,y:-6.5,rx:4,fill:'#f0b445'},packG);S.moving.push({r,s:1290,n:S.sent});update();
+  if(hide){d.setAttribute('opacity',0);continue}const[x,y]=pt(s);d.setAttribute('cx',x+Math.sin(tick*3+i)*1);d.setAttribute('cy',y+Math.cos(tick*2.7+i*1.3)*1);d.setAttribute('opacity',1)}
+ if(flowing){S.spawnT+=dt;if(S.spawnT>.7){S.spawnT=0;S.bat--;S.sent++;const r=el('rect',{width:13,height:13,x:-6.5,y:-6.5,fill:GOLD,stroke:INK,'stroke-width':1.8},packG);S.moving.push({r,s:1290,n:S.sent});update();
   if(S.bat===0)setTimeout(()=>dead(),2200)}}
  for(const m of [...S.moving]){m.s=m.s+260*dt;const ss=mod(m.s);
-  if(m.s>=P+BULBS){S.moving.splice(S.moving.indexOf(m),1);m.r.remove();const isLight=S.kind==='led'?m.n%4===0:m.n===10;if(isLight)S.light++;else S.warm++;fly(isLight);update();
-   if(!S.seen.out&&S.light+S.warm>=1){S.seen.out=1;addAside('swan','Back in time · 1879 and 1880',"Joseph Swan in England and Thomas Edison in America both made working light bulbs, each with a thin glowing thread inside. Soon whole streets were lit by electricity.")}
+  if(m.s>=P+BULBS){S.moving.splice(S.moving.indexOf(m),1);m.r.remove();const isLight=m.n===10;if(isLight)S.light++;else S.warm++;fly(isLight);update();
+   if(!S.seen.out&&S.light+S.warm>=1){S.seen.out=1;queueAside('swan','Back in time · 1879 and 1880',"Joseph Swan in England and Thomas Edison in America both made working light bulbs, each with a thin glowing thread inside. Soon whole streets were lit by electricity.")}
    continue}
-  const[x,y]=pt(ss);m.r.setAttribute('transform',`translate(${x} ${y})`)}
+  if(draw){const[x,y]=pt(ss);m.r.setAttribute('transform',`translate(${x} ${y})`)}}
  requestAnimationFrame(loop)}
-function fly(isLight){const r=el('rect',{width:11,height:11,x:-5.5,y:-5.5,rx:3.5,fill:isLight?'#ffd34d':'#d9694a'},packG);const a=isLight?-Math.PI/2+(Math.random()-.5)*1.6:-Math.PI/2+(Math.random()-.5)*.8,t0=performance.now();
- (function k(n){const t=(n-t0)/900;const d=40+t*90;r.setAttribute('transform',`translate(${320+Math.cos(a)*d} ${Y0-40+Math.sin(a)*d*(isLight?1:.7)})`);r.setAttribute('opacity',1-t);if(t<1)requestAnimationFrame(k);else r.remove()})(t0)}
+function fly(isLight){const r=el('rect',{width:11,height:11,x:-5.5,y:-5.5,fill:isLight?LIGHT:WARM,stroke:INK,'stroke-width':1.6},packG);const a=isLight?-Math.PI/2+(Math.random()-.5)*1.6:-Math.PI/2+(Math.random()-.5)*.8,t0=performance.now();
+ (function k(n){const t=Math.min(1,Math.floor((n-t0)/FPS2)*FPS2/900);const d=40+t*90;r.setAttribute('transform',`translate(${320+Math.cos(a)*d} ${Y0-40+Math.sin(a)*d*(isLight?1:.7)})`);r.setAttribute('opacity',1-t);if(t<1)requestAnimationFrame(k);else r.remove()})(t0)}
 function dead(){update();
  if(!S.guessed.dead){S.guessed.dead=1;ask("The bulb's gone out. What ran out?",[['electrons','the electrons'],['energy',"the battery's energy"],['bothran','both'],['unsure','not sure']],'The bulb went out',()=>{
-  say("Let's check like a detective. Turn on x-ray and count the electrons. Then look at the battery and the energy lens. What ran out?",[['Turn on x-ray',()=>{if(!S.xray)xray()},1]])})}
- else say("Out again. Same as last time?");
- if(!shown.waste)addAside('waste','Real world',"A bulb like this turns only about 1 in every 20 blocks into light. The rest just warms the room. People spent the next hundred years trying to make bulbs that waste less. You'll get to try one later.");
- else addAside('phone','Real world',"Your phone works the same way. Charging puts energy into its battery, and using it lets the energy out as light, sound and warmth. That's why phones get warm when you play games.")}
-function xray(){S.xray=!S.xray;$('bx').classList.toggle('on',S.xray);$('bx').setAttribute('aria-pressed',S.xray);update();
- if(S.xray&&S.bat===0&&S.guessed.dead)say(`Still ${dots.length} electrons in the wire, the same as before. So what ran out?`);
- else if(S.xray)say("There are the electrons. Do they go anywhere when the battery's energy goes?")}
-function feel(){say(S.warm?(S.kind==='led'?"A little warm. Warmer or cooler than the old bulb?":"Ouch, that's hot! Lots of the energy is warming the bulb. Is that what a bulb is for?"):"Not warm yet. Try switching it on for a bit first.")}
-function newBat(){const k=S.kind,g=S.guessed,sn=S.seen,lens=S.lens,x=S.xray,la=S.lensAsked;S.on=false;reset(k);Object.assign(S,{guessed:g,seen:sn,lens,xray:x,lensAsked:la});update();say(k==='led'?"An LED this time, with a fresh battery. Count where the blocks end up. Any different?":"Fresh battery. What do you want to try?")}
+  say("Let's check like a detective. Turn on x-ray and count the electrons. Then look at the battery and the energy lens.",[['Turn on x-ray',()=>{if(!S.xray)xray()},1]])})}
+ else say("Out again, just like last time.");
+ if(!shown.waste)queueAside('waste','Real world',"A bulb like this turns only about 1 in every 20 blocks into light. The rest just warms the room. People spent the next hundred years trying to make bulbs that waste less. You'll get to try one later.");
+ else queueAside('phone','Real world',"Your phone works the same way. Charging puts energy into its battery, and using it lets the energy out as light, sound and warmth. That's why phones get warm when you play games.")}
+function xray(){if(busy)return nudge();S.xray=!S.xray;$('bx').classList.toggle('on',S.xray);$('bx').setAttribute('aria-pressed',S.xray);update();
+ if(!S.xray)return say("X-ray's off. The electrons are still in there.");
+ if(!S.asked.xray1)sfx(150,200,'X-RAY!',-4,32);
+ if(S.bat===0&&S.guessed.dead&&!S.asked.ran){S.asked.ran=1;S.asked.xray1=1;return think(`Still ${dots.length} electrons in the wire, the same as before.`,"So what ran out?",[
+  ['electrons','the electrons',`Count them on screen: ${dots.length}. Now look at the battery's window, and compare it with a new battery.`],
+  ['energy',"the battery's energy","Check the battery's window and the energy lens, then try a new battery and watch them fill up."],
+  ['bothran','both',`Count them on screen: ${dots.length}. Then look at the battery's window and compare it with a new battery.`],
+  ['unsure','not sure yet',"Look at the battery's window, then try a new battery and compare."]],'What ran out, after x-ray?')}
+ if(!S.asked.xray1){S.asked.xray1=1;return think("There are the electrons.","When the battery's energy goes, do the electrons go too?",[
+  ['leave','yes, they leave',"Remember how many there are now. Let the battery run down, then count again."],
+  ['stayin','no, they stay in the wire',"Remember how many there are now. Let the battery run down, then count again."],
+  ['unsure','not sure yet',"Remember how many there are now. Let the battery run down, then count again."]],'Do the electrons go too?')}
+ say("X-ray's on. There are the electrons.")}
+function feel(){if(busy)return nudge();
+ if(!S.warm)return say("Not warm yet. Try switching it on for a bit first.");
+ sfx(380,-10,'HOT!',8,30);
+ if(S.asked.feel)return say("Still hot. Most of the blocks are turning into warmth.");
+ S.asked.feel=1;think("Ouch, that's hot! Lots of the energy is warming the bulb.","Is warming up what a bulb is for?",[
+  ['yes','yes',"Hmm! Count on the energy lens how many blocks turn into light, and how many into warmth."],
+  ['light',"no, it's for light","Count on the energy lens how many blocks turn into light, and how many into warmth."],
+  ['unsure','not sure yet',"Count on the energy lens how many blocks turn into light, and how many into warmth."]],'Is a bulb for warming?')}
+function newBat(){if(busy)return nudge();const g=S.guessed,sn=S.seen,as=S.asked,lens=S.lens,x=S.xray,la=S.lensAsked;S.on=false;reset();Object.assign(S,{guessed:g,seen:sn,asked:as,lens,xray:x,lensAsked:la});update();say("Fresh battery. Over to you.")}
 $('bx').onclick=xray;$('blens').onclick=()=>lensOn();$('bfeel').onclick=feel;$('bnew').onclick=newBat;
 $('bpoyn').onclick=()=>{$('bpoyn').hidden=true;addAside('poynting','Back in time · 1884',"John Henry Poynting worked out something amazing: the energy doesn't really ride inside the wire at all. It travels through the space around it! The blocks are just our way of counting.",true)};
 $('breset').onclick=()=>confirmReset(()=>{clearLog();$('bpoyn').hidden=false;reset();S.lens=false;$('lens').hidden=true;$('blens').classList.remove('on');$('bx').classList.remove('on')});
