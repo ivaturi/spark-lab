@@ -189,3 +189,6 @@ main{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:var(--volth) m
 body.asking #say p{font-size:clamp(18px,1.65vw,21px)}
 #ask h2{margin:2px 2px 6px}
 @keyframes bub{from{opacity:.35}}
+
+/* electrons marked as having moved (all electrons are really identical) */
+:root{--moved:light-dark(#8e4fd8,#b996f2)}
