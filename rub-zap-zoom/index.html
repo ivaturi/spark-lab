@@ -83,7 +83,8 @@ function build(){
 function setBit(r,x,y){r.setAttribute('transform',`translate(${x} ${y}) rotate(${r._up?r._rot*2:r._rot})`);r._x=x;r._y=y}
 function home(cb){dropBits();const x0=B1._x,y0=B1._y;tween(500,t=>{const e=ease(t);mv(B1,x0+(HOME.x-x0)*e,y0+(HOME.y-y0)*e)},cb)}
 function dropBits(){bitEls.forEach(r=>{if(r._up){r._up=0;const x0=r._x,y0=r._y;const [hx,hy]=r._h;const t0=performance.now();(function k(n){const t=Math.min(1,(n-t0)/450);setBit(r,x0+(hx-x0)*t,y0+(hy-y0)*t*t);if(t<1)requestAnimationFrame(k)})(t0)}})}
-function reset(){S={rubs:0,paperTries:0,lastN:0,two:false,zoom:false,named:false,stuck:false,guessed:{}};busy=false;build();$('bwhat').hidden=true;$('model').hidden=true;$('bzoom').querySelector('span').textContent='Zoom way in';
+keep(()=>S,['guessed','named']);
+function reset(){S={rubs:0,paperTries:0,lastN:0,two:false,zoom:false,named:false,stuck:false,guessed:{}};restore(S);busy=false;build();$('bwhat').hidden=true;$('model').hidden=true;$('bzoom').querySelector('span').textContent='Zoom way in';
  say("Here's a balloon, a woolly jumper and some tiny bits of paper. Let's play detective. Pick something to try from the buttons at the bottom.")}
 function prep(cb){if(busy)return;if(S.zoom){zoom()}if(S.two){S.two=false;tween(400,t=>B2.setAttribute('opacity',1-t))}
  if(S.stuck||B1._x!==HOME.x||B1._y!==HOME.y){S.stuck=false;home(cb)}else cb()}

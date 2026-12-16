@@ -18,18 +18,21 @@ function ask(q,opts,action,then,hint){busy=true;document.body.classList.add('ask
   e.onclick=()=>{if(e.dataset.p)return;e.dataset.p=1;e.classList.add('picked');if(action)note(action,l);setTimeout(()=>{$('ask').hidden=true;document.body.classList.remove('asking');busy=false;then(l)},260)};c.appendChild(e)}
  clearTimeout(askT);askT=setTimeout(()=>{if(document.body.classList.contains('asking'))$('ask').hidden=false},440)}
 let askT;$('say').appendChild($('ask'));
-const guesses=[];function note(a,g){guesses.unshift([a,g]);const c=$('gchip');c.hidden=false;c.querySelector('span').textContent=`My guesses · ${guesses.length}`}
+const guesses=[];function note(a,g){guesses.unshift([a,g]);showCount();labSave()}
+function showCount(){const c=$('gchip');c.hidden=!guesses.length;c.querySelector('span').textContent=`My guesses · ${guesses.length}`}
 function sheet(build,btns){close_();const s=document.createElement('div');s.id='sheet';s.innerHTML='<div class="card" role="dialog" aria-modal="true"></div>';const card=s.firstChild;build(card);const row=document.createElement('div');row.className='btns';card.appendChild(row);let b;for(const[l,f,go] of (btns||[['Got it',null,1]])){const e=document.createElement('button');e.textContent=l;if(go)e.className='go';e.onclick=()=>{close_();if(f)f()};row.appendChild(e);if(!b)b=e}s.onclick=e=>{if(e.target===s)close_()};document.body.appendChild(s);b.focus()}
 function close_(){const s=$('sheet');if(s)s.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close_()});
 function showGuesses(){sheet(card=>{card.innerHTML='<small>My guesses</small><ul></ul>';const ul=card.querySelector('ul');for(const[a,g] of guesses){const li=document.createElement('li');li.innerHTML='<b></b> · I guessed: <span></span>';li.querySelector('b').textContent=a;li.querySelector('span').textContent=g;ul.appendChild(li)}})}
 const shown={},ASD=[];const AIC={past:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',now:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'};
-function addAside(id,label,t,open){if(shown[id])return;shown[id]=1;const kind=/^Back/.test(label)?'past':'now';const c=document.createElement('button');c.className='disc new';
+const ASREC=[];let restoring=false;
+function addAside(id,label,t,open){if(shown[id])return;shown[id]=1;const rec={id,label,t,read:false};ASREC.push(rec);const kind=/^Back/.test(label)?'past':'now';const c=document.createElement('button');c.className='disc new';
  c.innerHTML=`<span class="ic ${kind}">${AIC[kind]}</span><span class="tx"><b></b><span></span></span><span class="badge">New</span><span class="chev" aria-hidden="true">›</span>`;
  c.querySelector('b').textContent=label;c.querySelector('.tx span').textContent=t.split(' ').slice(0,6).join(' ')+'…';c.setAttribute('aria-label',label+'. Tap to read.');
- const show=()=>{c.classList.remove('new');sheet(card=>{card.innerHTML='<small></small><p></p>';card.querySelector('small').textContent=label;card.querySelector('p').textContent=t})};c.onclick=show;$('disc').hidden=false;$('discl').prepend(c);ASD.unshift([label,t]);const n=ASD.length,m=$('discall');m.hidden=n<3;m.textContent=`See all ${n} ›`;
- const v=$('volt').querySelector('svg');v.classList.remove('ping');void v.offsetWidth;v.classList.add('ping');if(open)show()}
-function clearLog(){guesses.length=0;$('gchip').hidden=true;$('discl').innerHTML='';$('disc').hidden=true;ASD.length=0;$('discall').hidden=true;for(const k in shown)delete shown[k];close_()}
+ const show=()=>{c.classList.remove('new');rec.read=true;labSave();sheet(card=>{card.innerHTML='<small></small><p></p>';card.querySelector('small').textContent=label;card.querySelector('p').textContent=t})};c.onclick=show;$('disc').hidden=false;$('discl').prepend(c);ASD.unshift([label,t]);const n=ASD.length,m=$('discall');m.hidden=n<3;m.textContent=`See all ${n} ›`;
+ if(restoring)return c;labSave();
+ const v=$('volt').querySelector('svg');v.classList.remove('ping');void v.offsetWidth;v.classList.add('ping');if(open)show();return c}
+function clearLog(){guesses.length=0;ASREC.length=0;labForget();$('gchip').hidden=true;$('discl').innerHTML='';$('disc').hidden=true;ASD.length=0;$('discall').hidden=true;for(const k in shown)delete shown[k];close_()}
 const ICON={unsure:'<text x="32" y="32" text-anchor="middle" font-size="28" font-family="Inter" fill="currentColor">?</text>'};
 
 function nudge(){const a=$('ask');a.classList.remove('nudge');void a.offsetWidth;a.classList.add('nudge')}
@@ -40,7 +43,7 @@ function svgPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return
 
 function confirmReset(f){sheet(card=>{card.innerHTML='<small>Start over?</small><p>This clears your guesses and starts the lab fresh.</p>'},[['Keep going',null,1],['Start over',f]])}
 
-$('discall').onclick=()=>{$('discl').querySelectorAll('.disc').forEach(d=>d.classList.remove('new'));sheet(card=>{card.innerHTML='<small>More to discover</small>';for(const[l,t] of ASD){const h=document.createElement('p');h.innerHTML='<b style="display:block;font-size:13px;font-weight:600;color:var(--acc)"></b><span></span>';h.querySelector('b').textContent=l;h.querySelector('span').textContent=t;card.appendChild(h)}})};
+$('discall').onclick=()=>{$('discl').querySelectorAll('.disc').forEach(d=>d.classList.remove('new'));ASREC.forEach(r=>r.read=true);labSave();sheet(card=>{card.innerHTML='<small>More to discover</small>';for(const[l,t] of ASD){const h=document.createElement('p');h.innerHTML='<b style="display:block;font-size:13px;font-weight:600;color:var(--acc)"></b><span></span>';h.querySelector('b').textContent=l;h.querySelector('span').textContent=t;card.appendChild(h)}})};
 
 function tween(ms,f,done){const t0=performance.now();busy=true;document.body.classList.add('acting');(function k(now){const t=Math.min(1,Math.floor((now-t0)/FPS2)*FPS2/ms);f(t);if(t<1)requestAnimationFrame(k);else{busy=false;document.body.classList.remove('acting');done&&done()}})(t0)}
 // ---- sketchbook layer ----
@@ -73,3 +76,22 @@ let asideQ=[],asideT;function queueAside(...a){asideQ.push(a);clearTimeout(aside
 // His pick goes in My guesses, never marked right or wrong. Volt replies by pointing to a test.
 // after(label) runs a few seconds later, once he has had time to read the reply.
 let thinkT;function think(lead,q,opts,action,after){clearTimeout(thinkT);const go=()=>{if(busy){thinkT=setTimeout(go,300);return}ask((lead?lead+' ':'')+q,opts.map(o=>[o[0],o[1]]),action,l=>{const o=opts.find(o=>o[1]===l);say(o[2],o[3]||[]);if(after)setTimeout(()=>after(l),3200)},"Tap the idea closest to yours. Any idea is a good start.");};thinkT=setTimeout(go,900)}
+
+// ---- remembering, on this device only ----
+// His guesses, what he has discovered, and which questions he has already met are kept in
+// this browser's storage, per step. Nothing is sent anywhere. The preview copy keeps its own.
+// A step calls keep(()=>S, [keys]) once, and restore(S) whenever it builds a fresh S.
+const LAB_KEY=/\/preview\//.test(location.pathname)?'sparklab.preview.v1':'sparklab.v1';
+const STEP=location.pathname.split('/').filter(p=>p&&!/\.html?$/.test(p)).pop()||'step';
+function labLoad(){try{return JSON.parse(localStorage.getItem(LAB_KEY))||{}}catch(e){return{}}}
+let labSaved=(labLoad().steps||{})[STEP]||{},keepGet=null,keepKeys=[];
+function keep(get,keys){keepGet=get;keepKeys=keys}
+function restore(S){const f=labSaved.flags||{};for(const k of keepKeys)if(k in f)S[k]=JSON.parse(JSON.stringify(f[k]))}
+function labSave(){if(restoring)return;try{const d=labLoad();d.steps=d.steps||{};const st={saved:Date.now(),guesses:guesses.slice(),asides:ASREC.map(r=>({...r})),flags:{}};
+ const S=keepGet&&keepGet();if(S)for(const k of keepKeys)if(S[k]!==undefined)st.flags[k]=S[k];d.steps[STEP]=labSaved=st;localStorage.setItem(LAB_KEY,JSON.stringify(d))}catch(e){}}
+function labForget(){labSaved={};try{const d=labLoad();if(d.steps)delete d.steps[STEP];localStorage.setItem(LAB_KEY,JSON.stringify(d))}catch(e){}}
+addEventListener('pagehide',labSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)labSave()});
+(function labRestore(){restoring=true;try{
+ for(const g of labSaved.guesses||[])guesses.push(g);showCount();
+ for(const r of labSaved.asides||[]){const c=addAside(r.id,r.label,r.t);if(c&&r.read){c.classList.remove('new');ASREC[ASREC.length-1].read=true}}
+}catch(e){}restoring=false})();

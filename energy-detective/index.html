@@ -108,9 +108,10 @@ function ballClip(){sv.querySelector('defs').insertAdjacentHTML('beforeend',`<cl
 function pos(s){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}return{x:p.x+nx*(BALL+2),y:p.y+ny*(BALL+2),p}}
 function drawBall(){if(S.s==null){ballG.setAttribute('opacity',0);return}const q=pos(S.s);ballG.setAttribute('transform',`translate(${q.x} ${q.y})`);ballG.setAttribute('opacity',1);ballSpin.setAttribute('transform',`rotate(${(S.s/BALL*180/Math.PI)%360})`);S.bx=q.x;S.by=q.y}
 const lowY=Math.max(...PT.map(p=>p[1]));const hgt=s=>lowY-at(s).y;
+keep(()=>S,['lensUnlocked','guessedTrack','askedWhere','seenGalileo','countAsked','askedWarm','askedSound','askedSlip']);
 function reset(keepTrack){
- cancelAnimationFrame(raf);document.body.classList.remove('acting');
- S={track:keepTrack||'smooth',s:null,v:0,run:false,E0:0,peaks:0,stopped:false,lensOn:S&&S.lensOn,lensUnlocked:S&&S.lensUnlocked,guessedTrack:(S&&S.guessedTrack)||{},askedWhere:S&&S.askedWhere,seenGalileo:S&&S.seenGalileo,countAsked:S&&S.countAsked,askedWarm:S&&S.askedWarm,askedSound:S&&S.askedSound,askedSlip:S&&S.askedSlip,felt:false,heard:false};
+ cancelAnimationFrame(raf);const fresh=!S;document.body.classList.remove('acting');
+ S={track:keepTrack||'smooth',s:null,v:0,run:false,E0:0,peaks:0,stopped:false,lensOn:S&&S.lensOn,lensUnlocked:S&&S.lensUnlocked,guessedTrack:(S&&S.guessedTrack)||{},askedWhere:S&&S.askedWhere,seenGalileo:S&&S.seenGalileo,countAsked:S&&S.countAsked,askedWarm:S&&S.askedWarm,askedSound:S&&S.askedSound,askedSlip:S&&S.askedSlip,felt:false,heard:false};if(fresh)restore(S);
  ['t1','t2','t3'].forEach((id,i)=>$(id).classList.toggle('on',['smooth','bumpy','slippery'][i]===S.track));
  $('bgo').disabled=true;$('bfeel').disabled=true;$('blisten').disabled=true;$('ask').hidden=true;busy=false;document.body.classList.remove('asking');
  build();ballClip();lens();
