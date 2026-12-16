@@ -250,6 +250,45 @@
   }
   keep(() => state, ["guessed", "named"]);
 
+  // ---- One obvious next step ----
+  // Words in Volt's lines that mean a tool, and the step's own pick when a line names none.
+  /** @type {any} */ (window).toolHints = [
+    [/rub/i, "brub"],
+    [/near the paper|the paper/i, "bpaper"],
+    [/near the jumper/i, "bjumper"],
+    [/two balloons/i, "btwo"],
+    [/zoom|normal size/i, "bzoom"],
+  ];
+  /** @type {any} */ (window).nextTool = () => {
+    if (state.zoom) return state.named ? "bzoom" : "bwhat";
+    if (!state.rubs) return "brub";
+    if (!state.paperTries) return "bpaper";
+    if (!state.guessed.jumper) return "bjumper";
+    if (!state.guessed.two) return "btwo";
+    if (!state.named) return "bzoom";
+    return null;
+  };
+  // The jumper and the paper bits in the drawing work like their buttons.
+  tapTo("brub", 40, 85, 210, 335, () => !state.zoom);
+  tapTo("bpaper", 438, 342, 150, 80, () => !state.zoom);
+
+  /** Where did the balloon's extra electrons come from? Asked once he knows the word. */
+  function whereFrom() {
+    const moved = Math.min(6, Math.ceil(state.rubs / 2));
+    const sum = `Count both sides: ${16 - moved} and ${16 + moved} make 32, the same as before you rubbed.`;
+    think(
+      null,
+      "Where did the balloon's extra electrons come from?",
+      [
+        ["moved", "from the jumper", `${sum} So they came from the jumper!`],
+        ["appear", "rubbing made new ones", `${sum} None were made. They came from the jumper!`],
+        ["air", "from the air", `${sum} So they came from the jumper, not the air!`],
+        ["unsure", "not sure yet", `${sum} So they came from the jumper!`],
+      ],
+      "Where did the extra electrons come from?",
+    );
+  }
+
   // ---- The story so far ----
   /** Start (or start over): the balloon at rest, nothing rubbed. */
   function reset() {
@@ -344,7 +383,7 @@
               ],
               "How to test the balloon",
             );
-          } else say(`That's ${state.rubs / 3} lots of rubbing. Anything you want to test now?`);
+          } else say(`That's ${state.rubs / 3} lots of rubbing. Now test it!`);
         },
       );
     });
@@ -489,7 +528,7 @@
                   [
                     "sticky",
                     "the rubbing made it sticky",
-                    "Sticky like glue? How could you check? Glue would grab anything, so would it pick up paper too?",
+                    "Sticky like glue? Glue would grab anything. Test it: hold the balloon near the paper too.",
                   ],
                   [
                     "rubbed",
@@ -513,7 +552,7 @@
                 "Why it sticks",
               );
             } else {
-              say("Nothing much. It just drops back. What else could you try?");
+              say("Nothing much. It just drops back. Try something else.");
               setTimeout(() => goHome(), 700);
             }
           },
@@ -878,25 +917,26 @@
             [
               "jlost",
               "the jumper lost some blue dots",
-              "It did! Count them: 16 at the start, fewer now. So where did they go?",
-              state.named ? [] : [["What are these?", () => what(), 1]],
+              "It did! Count them: 16 at the start, fewer now.",
+              state.named ? [["Where did they go?", () => whereFrom(), 1]] : [["What are these?", () => what(), 1]],
             ],
             [
               "bgain",
               "the balloon got extra blue dots",
-              "It did! So where did those come from?",
-              state.named ? [] : [["What are these?", () => what(), 1]],
+              "It did! The balloon has more than it started with.",
+              state.named ? [["Where did they come from?", () => whereFrom(), 1]] : [["What are these?", () => what(), 1]],
             ],
             [
               "moved",
               "blue dots moved from jumper to balloon",
-              "Ooh, that's a big idea. Count them: does the total stay the same?",
+              "Ooh, that's a big idea. Count them: both sides still make 32 in all.",
               state.named ? [] : [["What are these?", () => what(), 1]],
             ],
             [
               "same",
               "they look the same",
-              "Look again at the dot counts under each picture. Same or different?",
+              "Look again at the counts under each picture. They're not the same after all!",
+              state.named ? [] : [["What are these?", () => what(), 1]],
             ],
           ],
           "What changed up close",
@@ -910,7 +950,7 @@
       scene.setAttribute("opacity", 1);
       zoomLayer.setAttribute("opacity", 0);
       $("bzoom").querySelector("span").textContent = "Zoom way in";
-      say("Back to normal size. Pick your next test from the buttons.");
+      say("Back to normal size.");
     }
   }
 
@@ -984,12 +1024,12 @@
         [
           "appear",
           "new ones appeared",
-          "Let's check! Add up the jumper and the balloon. Is the total more than 32?",
+          "Let's check! Add up the jumper and the balloon: still 32, same as before you rubbed. None appeared. They moved!",
         ],
         [
           "vanish",
           "some vanished",
-          "Let's check! Add up the jumper and the balloon. Is the total less than 32?",
+          "Let's check! Add up the jumper and the balloon: still 32, same as before you rubbed. None vanished. They moved!",
         ],
         [
           "moved",
@@ -999,7 +1039,7 @@
         [
           "unsure",
           "not sure yet",
-          "Here's a clue: add up the electrons on both sides. Was it 32 before you rubbed?",
+          "Here's a clue: add up the electrons on both sides. Still 32, same as before you rubbed. So they moved!",
         ],
       ],
       "What happened to the electrons",

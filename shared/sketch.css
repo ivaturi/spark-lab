@@ -879,3 +879,14 @@ body.asking #say p {
     transition: none !important;
   }
 }
+
+/* One obvious next step: the suggested tool. Other highlights step back while it shows. */
+#tools button.next {
+  background: var(--accsoft);
+  color: var(--acc);
+  box-shadow: inset 0 0 0 2.5px var(--acc);
+}
+#tools:has(button.next) button.go:not(.next) {
+  background: none;
+  color: inherit;
+}

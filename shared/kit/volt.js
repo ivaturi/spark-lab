@@ -72,6 +72,7 @@ function say(text, buttons) {
     button.onclick = /** @type {any} */ (onTap);
     row.appendChild(button);
   }
+  pointToNextStep(text, buttons); // see next-step.js
 }
 
 /**

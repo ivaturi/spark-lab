@@ -58,6 +58,26 @@
     lensTimer;
   keep(() => state, ["guessed", "seen", "asked", "lensAsked"]);
 
+  // ---- One obvious next step ----
+  /** @type {any} */ (window).toolHints = [
+    [/new battery/i, "bnew"],
+    [/x-ray/i, "bx"],
+    [/feel/i, "bfeel"],
+    [/energy lens|blocks in all|light row/i, "blens"],
+  ];
+  /** @type {any} */ (window).nextTool = () => {
+    if (state.bat === 0) return "bnew";
+    if (!state.on) return "@switch"; // the switch is in the drawing
+    if (!state.lens) return "blens";
+    if (state.warm && !state.asked.feel) return "bfeel";
+    if (!state.xray) return "bx";
+    return null;
+  };
+  // Tap the battery for a new one, the bulb to feel it; the switch already works by tapping.
+  tapTo("bnew", 222, 286, 180, 102);
+  tapTo("bfeel", 272, -18, 96, 144);
+  tapTo("@switch", 486, 152, 110, 104);
+
   /** Start (or start over): a full battery, switch off, and Volt's opening question. */
   function reset() {
     clearTimeout(lensTimer);
@@ -422,7 +442,7 @@
             [
               "both",
               "out as light and warmth",
-              "Count the light row and the warmth row. Which one gets more?",
+              "Count the light row and the warmth row, and see which one gets more.",
             ],
             [
               "vanish",
