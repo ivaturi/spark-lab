@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The marble run</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&family=Bangers&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../shared/sketch.css" />
+    <link rel="stylesheet" href="style.css" />
+
+    <link rel="stylesheet" href="../shared/lab.css" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="icon" href="../shared/icon.svg" />
+    <link rel="apple-touch-icon" href="../shared/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <header>
+      <a class="lab-home" href="../" aria-label="Back to all steps">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+      <div>
+        <div class="eyebrow">Spark lab · Step 4</div>
+        <h1>The marble run</h1>
+      </div>
+      <button class="quiet" id="gchip" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M12 8h3M12 12h3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>My guesses</span>
+      </button>
+      <button id="breset" class="quiet" style="margin-left: 0" aria-label="Start over">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Start over
+      </button>
+    </header>
+    <main>
+      <div id="volt">
+        <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt">
+          <defs>
+            <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8683a" />
+              <stop offset="1" stop-color="#c4441a" />
+            </linearGradient>
+          </defs>
+          <circle cx="22" cy="22" r="21" fill="url(#vg)" />
+          <path
+            d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z"
+            fill="#fff"
+            stroke="#fff"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div id="say" aria-live="polite">
+          <span class="dots" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <p id="sayt"></p>
+          <span id="sayb"></span>
+        </div>
+      </div>
+      <div id="stage" class="glass">
+        <svg
+          id="sv"
+          viewBox="0 -30 640 430"
+          role="img"
+          aria-label="A loop of marble track with a lift, a crank and a bumpy patch"
+        ></svg>
+        <div id="tools" role="toolbar">
+          <button id="bcrank">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="10" cy="14" r="6" />
+              <path d="M10 14l7-7" />
+              <circle cx="18" cy="6" r="2" />
+            </svg>
+            <span>Crank</span>
+          </button>
+          <button id="bfeel">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"
+              />
+            </svg>
+            Feel bumps
+          </button>
+          <button id="blens" disabled>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1" />
+            </svg>
+            Energy lens
+          </button>
+        </div>
+      </div>
+      <aside>
+        <div class="box glass" id="lens" hidden>
+          <h2>Energy lens</h2>
+          <div class="row">
+            <b>you cranked in</b>
+            <span class="blk" id="lc"></span>
+          </div>
+          <div class="row">
+            <b>riding on marbles</b>
+            <span class="blk" id="lr"></span>
+          </div>
+          <div class="row">
+            <b>warmth at the bumps</b>
+            <span class="blk" id="lw"></span>
+          </div>
+          <div class="lab">
+            <!-- keep on one line: a line break after </b> would show as a space before the full stop -->
+            Blocks in all: <b id="ltot"></b>. The blocks are just our way of counting go-power.
+          </div>
+        </div>
+        <div class="box glass" id="disc" hidden>
+          <h2>More to discover</h2>
+          <div id="discl"></div>
+          <button
+            id="discall"
+            class="quiet"
+            hidden
+            style="margin: 4px 0 0 -8px; padding: 4px 8px; min-height: 32px; font-size: 14px"
+          >
+            See all
+          </button>
+        </div>
+        <div id="chips"></div>
+      </aside>
+    </main>
+    <div class="box" id="ask" hidden role="dialog" aria-label="Make a guess">
+      <h2 id="askq"></h2>
+      <div class="cards" id="askc"></div>
+    </div>
+    <script src="../shared/kit/drawing.js"></script>
+    <script src="../shared/kit/sketchbook.js"></script>
+    <script src="../shared/kit/volt.js"></script>
+    <script src="../shared/kit/notebook.js"></script>
+    <script src="../shared/kit/memory.js"></script>
+    <script src="../shared/kit/next-step.js"></script>
+    <script src="icons.js"></script>
+    <script src="step.js"></script>
+    <script src="../shared/lab.js" data-step="marble-run"></script>
+  </body>
+</html>

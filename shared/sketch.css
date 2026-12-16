@@ -1,0 +1,892 @@
+/* Spark lab sketchbook kit: the shared look for every step.
+   Ink outlines, notebook paper, glass panels, Volt's hand-lettered bubble,
+   picture cards, and the "one thing at a time" dimming rule.
+
+   Sections:
+     1. Colours and sizes
+     2. Page and layout
+     3. Volt and his speech bubble
+     4. The stage and its toolbar
+     5. Side column: panels, buttons, energy lens
+     6. More to discover
+     7. Question cards (inside Volt's bubble)
+     8. Pop-up sheets
+     9. One thing at a time (dimming while something happens)
+    10. Tablet portrait and narrow screens
+    11. Reduced motion
+
+   Rule from CLAUDE.md: nothing moves or resizes between stages. Volt's bubble
+   is a fixed height, the side column is always there, and changes fade in place. */
+
+/* ---- 1. Colours and sizes ----
+   Every colour has a light and a dark value; the page follows the device setting. */
+
+:root {
+  color-scheme: light dark;
+
+  /* sketchbook */
+  --inkline: light-dark(#1d1d1f, #ecebe6);
+  --paper: light-dark(#fbf8f0, #1f1e1c);
+  --rule: light-dark(rgba(80, 120, 190, 0.16), rgba(120, 150, 210, 0.14));
+  --margin: light-dark(rgba(220, 80, 80, 0.28), rgba(220, 90, 90, 0.3));
+
+  /* things in the scenes */
+  --bal: #ef5b3a; /* balloon */
+  --jump: light-dark(#f3e6c8, #5a5140); /* jumper */
+  --e: #3d7fd6; /* electrons */
+  --moved: light-dark(#8e4fd8, #b996f2); /* electrons marked as having moved (all electrons are really identical) */
+  --wire: light-dark(#c7c3ba, #48484a);
+  --copper: light-dark(#c98a5a, #b9794b);
+  --y: #f2b740; /* energy yellow */
+
+  /* page */
+  --bg1: light-dark(#f5f5f7, #000);
+  --bg2: light-dark(#e9ebf0, #121214);
+  --glass: light-dark(rgba(255, 255, 255, 0.72), rgba(44, 44, 46, 0.62));
+  --glass2: light-dark(rgba(255, 255, 255, 0.9), rgba(58, 58, 60, 0.8));
+  --edge: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08));
+  --card: light-dark(#fff, #1c1c1e);
+  --card2: light-dark(#fff, #2c2c2e);
+
+  /* text */
+  --ink: light-dark(#1d1d1f, #f5f5f7);
+  --soft: light-dark(#6e6e73, #a1a1a6);
+  --faint: light-dark(#86868b, #7c7c80);
+  --hair: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  --fill: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
+
+  /* the one accent colour */
+  --acc: light-dark(#d4521f, #ff8a5c);
+  --accbg: light-dark(#e2602a, #ff7a45);
+  --accsoft: light-dark(#fdeee6, #3d2418);
+
+  /* shadow, corners and motion */
+  --sh:
+    light-dark(0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(255, 255, 255, 0.06)),
+    light-dark(0 2px 6px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.3)),
+    light-dark(0 18px 48px -12px rgba(30, 30, 60, 0.16), 0 18px 48px -12px rgba(0, 0, 0, 0.6));
+  --r: 24px;
+  --rs: 16px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Volt's bubble is always this tall, so nothing below it ever jumps */
+  --volth: 216px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ---- 2. Page and layout ----
+   A two-column grid: Volt above the stage on the left, the side column on the right. */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 700px at 15% -10%, light-dark(#fff3ea, #1d130d), transparent 60%),
+    radial-gradient(1000px 700px at 110% 110%, light-dark(#e8eefb, #0c1220), transparent 60%),
+    linear-gradient(var(--bg1), var(--bg2));
+  font:
+    400 16px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    var(--sh),
+    inset 0 1px 0 var(--edge);
+  border-radius: var(--r);
+}
+header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px 8px;
+}
+header > div {
+  flex: 1;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--faint);
+}
+h1 {
+  font:
+    700 clamp(22px, 2.4vw, 28px)/1.1 -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Display",
+    Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: var(--volth) minmax(0, 1fr);
+  gap: 14px 16px;
+  padding: 4px 24px 20px;
+}
+
+/* ---- 3. Volt and his speech bubble ---- */
+
+#volt {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  height: var(--volth);
+  min-height: 0;
+}
+/* Volt himself. He holds still: the breathing and "ping" animations are switched off,
+   so only the bubble moves. */
+#volt > svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 6px;
+  animation: none;
+  filter: drop-shadow(0 6px 14px light-dark(rgba(226, 96, 42, 0.35), rgba(0, 0, 0, 0.5)));
+}
+#volt > svg circle {
+  stroke: var(--inkline);
+  stroke-width: 2;
+}
+#say {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 10px 14px;
+  height: 100%;
+  max-width: 900px;
+  overflow: hidden;
+  padding: 12px 18px;
+  border-radius: 26px 26px 26px 8px;
+  background: var(--card2);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow:
+    0 0 0 2.5px var(--inkline),
+    0 6px 0 -1px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.4));
+  transform-origin: 0 100%;
+}
+/* Volt's line, hand-lettered */
+#say p {
+  margin: 0;
+  flex: 1 1 100%;
+  font-family: "Patrick Hand", -apple-system, system-ui, sans-serif;
+  font-size: clamp(20px, 1.9vw, 24px);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+/* "typing…" dots, shown for a moment before each new line */
+#say.typing p {
+  display: none;
+}
+#say .dots {
+  display: none;
+  gap: 5px;
+  padding: 6px 2px;
+}
+#say.typing .dots {
+  display: flex;
+}
+#say .dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+  animation: dot 1s infinite;
+}
+#say .dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+#say .dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+/* the new line fades in */
+#say.in {
+  animation: bub 0.5s var(--spring);
+}
+@keyframes bub {
+  from {
+    opacity: 0.35;
+  }
+}
+/* buttons under Volt's line */
+#sayb {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#sayb:empty {
+  display: none;
+}
+
+/* ---- 4. The stage and its toolbar ---- */
+
+#stage {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 12px 84px; /* room for the toolbar */
+}
+#stage svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 14px;
+  touch-action: manipulation;
+}
+.hint {
+  position: absolute;
+  left: 24px;
+  top: 18px;
+  font-size: 13px;
+  color: var(--faint);
+}
+#tools {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--glass2);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--sh);
+  transition:
+    transform 0.45s var(--spring),
+    opacity 0.3s;
+}
+#tools button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 52px;
+  min-width: 72px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--soft);
+  white-space: nowrap;
+}
+#tools button svg {
+  width: 22px;
+  height: 22px;
+}
+#tools button:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+#tools button.on {
+  background: var(--accsoft);
+  color: var(--acc);
+}
+#tools button.go {
+  background: var(--accsoft);
+  color: var(--acc);
+  box-shadow: none;
+}
+#tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: transparent;
+  color: var(--soft);
+  box-shadow: none;
+}
+.tap-ring {
+  pointer-events: none;
+}
+/* segmented control (smooth / bumpy / slippery), for steps that need one */
+.seg {
+  display: inline-flex;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  background: transparent;
+  min-height: 34px;
+  padding: 4px 14px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.seg button.on {
+  background: var(--card2);
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--inkline);
+}
+
+/* ---- 5. Side column: panels, buttons, energy lens ---- */
+
+aside {
+  grid-column: 2;
+  grid-row: 1/3;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: none;
+}
+aside::-webkit-scrollbar {
+  display: none;
+}
+.box {
+  padding: 16px 18px;
+}
+.box h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--faint);
+  margin: 0 0 10px;
+  letter-spacing: 0;
+}
+button {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--fill);
+  border: 0;
+  border-radius: 999px;
+  min-height: 44px; /* big enough for a finger */
+  padding: 8px 18px;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--spring),
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button:active {
+  transform: scale(0.94);
+  transition-duration: 0.08s;
+}
+button:focus-visible {
+  outline: 3px solid light-dark(rgba(226, 96, 42, 0.45), rgba(255, 138, 92, 0.5));
+  outline-offset: 2px;
+}
+/* the main action */
+button.go {
+  background: var(--accbg);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px light-dark(rgba(226, 96, 42, 0.7), rgba(0, 0, 0, 0.6));
+}
+button.quiet {
+  margin-left: auto;
+  background: transparent;
+  color: var(--soft);
+  font-size: 14px;
+  min-height: 40px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+button.quiet:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+/* in the header, quiet buttons sit side by side (this must come after button.quiet) */
+header .quiet {
+  margin-left: 0;
+}
+/* Energy lens: a label, then a row of energy blocks */
+.row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  margin: 7px 0;
+}
+.row b {
+  font-weight: 400;
+  color: var(--soft);
+}
+.blk {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 10px));
+  gap: 2px;
+  min-height: 10px;
+  align-items: center;
+}
+/* one block of energy, drawn in ink */
+.blk i {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1.5px var(--inkline);
+  display: block;
+  animation: blk 0.45s var(--spring);
+}
+.blk em {
+  grid-column: 1/-1;
+  color: var(--faint);
+  font-style: normal;
+  font-size: 13px;
+}
+@keyframes blk {
+  from {
+    transform: scale(0);
+  }
+}
+.lab {
+  font-size: 13px;
+  color: var(--soft);
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--hair);
+}
+.lab b {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#lens {
+  animation: rise 0.5s var(--spring);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+/* ---- 6. More to discover ----
+   Aside cards in the side column. Only the two newest show; "See all" has the rest. */
+
+#discl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+}
+#discl .disc:nth-child(n + 3) {
+  display: none;
+}
+.disc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border-radius: 14px;
+  padding: 8px;
+  min-height: 56px;
+  font-weight: 400;
+}
+.disc:hover {
+  background: var(--fill);
+}
+.disc .ic {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.disc .ic svg {
+  width: 21px;
+  height: 21px;
+}
+.disc .ic.past {
+  background: linear-gradient(160deg, #f0a45a, #d4702c);
+}
+.disc .ic.now {
+  background: linear-gradient(160deg, #5aa0e8, #2f6fc4);
+}
+.disc .tx {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+.disc .tx b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.disc .tx span {
+  font-size: 13px;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the "new" dot */
+.disc .badge {
+  display: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accbg);
+  font-size: 0;
+  padding: 0;
+}
+.disc.new .badge {
+  display: block;
+}
+.disc.new {
+  animation: rise 0.5s var(--spring);
+}
+/* Read asides go quiet: only unread ones keep their colour and dot. */
+.disc:not(.new) .ic {
+  background: var(--fill) !important;
+  color: var(--faint);
+}
+.disc:not(.new) .tx b {
+  font-weight: 500;
+  color: var(--soft);
+}
+.disc:not(.new) .tx span {
+  color: var(--faint);
+}
+.disc:not(.new) .chev {
+  opacity: 0.5;
+}
+.chev {
+  font-size: 22px;
+  line-height: 1;
+  color: var(--faint);
+  flex: none;
+}
+/* "My guesses" chip */
+#chips {
+  display: flex;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+/* ---- 7. Question cards ----
+   When Volt asks, picture cards appear inside his bubble, right under the question,
+   so the stage stays in full view. */
+
+#ask {
+  position: static;
+  z-index: 5;
+  flex: 1 1 100%;
+  width: 100%;
+  margin: 2px 0 2px;
+  padding: 0;
+  transform: none;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-radius: 0;
+  animation: rise 0.4s var(--spring);
+}
+/* a little shake when he taps the stage before guessing */
+#ask.nudge {
+  animation: nudge2 0.45s var(--spring);
+}
+@keyframes nudge2 {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+#ask h2 {
+  font:
+    400 14px/1.3 -apple-system,
+    system-ui,
+    sans-serif;
+  color: var(--faint);
+  margin: 2px 2px 6px;
+  letter-spacing: 0;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.cards button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 78px;
+  padding: 8px 6px;
+  border-radius: 18px;
+  background: var(--card2);
+  font-family: "Patrick Hand", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.25;
+  box-shadow: 0 0 0 2px var(--inkline);
+}
+.cards button:hover {
+  box-shadow: 0 0 0 2px var(--acc);
+}
+.cards button.picked {
+  background: var(--accsoft);
+  box-shadow: 0 0 0 3px var(--acc);
+  transform: scale(1.04);
+}
+.cards svg {
+  width: 52px;
+  height: 36px;
+}
+
+/* ---- 8. Pop-up sheets ---- */
+
+#sheet {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 9;
+  animation: fade 0.25s;
+}
+#sheet .card {
+  background: var(--glass2);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border-radius: 28px;
+  padding: 24px 26px 20px;
+  max-width: 460px;
+  width: 100%;
+  box-shadow: var(--sh);
+  animation: pop 0.5s var(--spring);
+  max-height: 80vh;
+  overflow: auto;
+}
+#sheet small {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acc);
+  margin-bottom: 8px;
+}
+#sheet p {
+  margin: 0 0 16px;
+  font-family: "Patrick Hand", system-ui, sans-serif;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+#sheet ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--soft);
+}
+#sheet li {
+  padding: 9px 0;
+  border-top: 0.5px solid var(--hair);
+}
+#sheet li:first-child {
+  border-top: 0;
+}
+#sheet li b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* ---- 9. One thing at a time ----
+   Only one thing should grab his attention. While something moves, the toolbar and
+   side column fade back. While Volt asks, his bubble gets an orange ring and the
+   asides fade back; the stage stays in full view because that's what he answers from. */
+
+#stage,
+#volt,
+aside {
+  transition: opacity 0.3s;
+}
+/* the toolbar slides away while Volt asks, and fades back while something moves */
+body.asking #tools {
+  transform: translateX(-50%) translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+}
+body.acting #tools {
+  opacity: 0.3;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+body.acting aside {
+  opacity: 0.35;
+}
+body.asking aside {
+  opacity: 1;
+}
+body.asking #disc {
+  opacity: 0.35;
+}
+body.asking #say {
+  box-shadow:
+    0 0 0 3px var(--acc),
+    0 6px 0 -1px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.4));
+}
+body.asking #say p {
+  font-size: clamp(18px, 1.65vw, 21px);
+}
+
+/* ---- 10. Tablet portrait and narrow screens ----
+   Volt and the stage take the full width; the side panels sit in a row underneath. */
+
+@media (orientation: portrait), (max-width: 900px) {
+  header {
+    padding: 12px 16px 6px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: var(--volth) minmax(0, 1fr) 168px;
+    padding: 4px 16px 16px;
+    gap: 12px;
+  }
+  #volt {
+    grid-column: 1/-1;
+  }
+  #stage {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  aside {
+    display: contents;
+  }
+  #lens {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  #disc {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  #chips {
+    grid-row: 3;
+    grid-column: 2;
+    align-self: end;
+    justify-content: flex-end;
+  }
+  /* the guesses chip makes way when there are asides to show */
+  #disc:not([hidden]) ~ #chips {
+    display: none;
+  }
+  #lens,
+  #disc,
+  #chips {
+    overflow: auto;
+    min-height: 0;
+    max-height: 168px;
+  }
+}
+
+/* ---- 11. Reduced motion ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* One obvious next step: the suggested tool. Other highlights step back while it shows. */
+#tools button.next {
+  background: var(--accsoft);
+  color: var(--acc);
+  box-shadow: inset 0 0 0 2.5px var(--acc);
+}
+#tools:has(button.next) button.go:not(.next) {
+  background: none;
+  color: inherit;
+}
