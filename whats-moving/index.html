@@ -22,7 +22,7 @@
 <main>
 <div id="volt"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8683a"/><stop offset="1" stop-color="#c4441a"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#vg)"/><path d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
 <div id="say" aria-live="polite"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><p id="sayt"></p><span id="sayb"></span></div></div>
-<div id="stage" class="glass"><svg id="sv" viewBox="0 -10 640 400" role="img" aria-label="A loop of wire with a battery and a bulb"></svg><span class="hint">Tap the wire to cut it. Tap a gap to close it.</span><div id="tools" role="toolbar"><button id="bx"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/></svg>X-ray</button><button id="bf"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>Flip battery</button><button id="bm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="7" height="6" rx="1.5"/><rect x="14" y="9" width="7" height="6" rx="1.5"/><path d="M10 12h4"/></svg>Swap a piece</button><button id="bc"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/></svg>Cut wire</button><button id="bn" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5M12 17h.01"/></svg>What are the dots?</button></div></div>
+<div id="stage" class="glass"><svg id="sv" viewBox="0 -10 640 400" role="img" aria-label="A loop of wire with a battery and a bulb"></svg><div id="tools" role="toolbar"><button id="bx"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/></svg>X-ray</button><button id="bf"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>Flip battery</button><button id="bm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="7" height="6" rx="1.5"/><rect x="14" y="9" width="7" height="6" rx="1.5"/><path d="M10 12h4"/></svg>Swap a piece</button><button id="bc"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/></svg>Cut wire</button><button id="bn" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5M12 17h.01"/></svg>What are the dots?</button></div></div>
 <aside>
 <div class="box glass" id="model" hidden><h2>Our model, not the real thing</h2><p id="modelp" style="margin:0;font-size:15px;line-height:1.5"></p></div>
 <div class="box glass" id="disc" hidden><h2>More to discover</h2><div id="discl"></div><button id="discall" class="quiet" hidden style="margin:4px 0 0 -8px;padding:4px 8px;min-height:32px;font-size:14px">See all</button></div>
@@ -80,6 +80,9 @@ Object.assign(ICON,{
 });
 let S,countT;
 keep(()=>S,['named','cutDone','seenX','flowSeen','asked']);
+window.toolHints=[[/x-ray/i,'bx'],[/cut/i,'bc'],[/flip/i,'bf'],[/swap|eraser|coin|pencil lead|pieces/i,'bm']];
+window.nextTool=()=>S.gaps.length?null:!S.seenX?'bx':!S.named?'bn':!S.cutDone?'bc':!S.asked.flip?'bf':!S.asked.eraser?'bm':null;
+tapTo('bf',244,288,142,100);tapTo('bm',38,158,128,100);
 function reset(){
  clearTimeout(countT);
  S={named:false,gaps:[860],dir:-1,mat:'wire',xray:false,off:0,count:0,cutDone:false,seenX:false,flowSeen:false,flipSeen:false,asked:{}};restore(S);
@@ -208,7 +211,7 @@ function xrayOn(){if(busy)return nudge();S.xray=!S.xray;$('bx').classList.toggle
   else think("Whoa, look at all those dots! They're all through the wire.","What do you think they are?",[
    ['tiny','tiny bits of the wire',"Keep that idea in your notebook. Now close the gap and watch what they do."],
    ['zap','bits of electricity',"Keep that idea in your notebook. Now close the gap and watch what they do."],
-   ['dust','dust or dirt',"Hmm! Close the gap and watch what they do. Does dust do that?"],
+   ['dust','dust or dirt',"Hmm! Close the gap and watch whether they move the way dust would."],
    ['unsure','not sure yet',"That's fine. Close the gap and watch what they do."]],'What are the dots?')}
  else if(S.xray)say(`X-ray's on. Look closely at the ${D()}.`);
  else say(`X-ray's off. The ${D()} are still in there, you just can't see them.`)}
@@ -217,12 +220,12 @@ function closeGap(g){if(busy)return nudge();
  const doIt=()=>{S.gaps=rest;resetCount();build();const[x,y]=pt(g);sfx(x+(x>320?-40:40),y-30,'CLICK',-6,26);
   if(willFlow&&!S.flowSeen){S.flowSeen=true;queueAside('volta','Back in time · 1800',"Alessandro Volta stacked discs of two different metals with salty cardboard between them, and made the very first battery. For the first time, people could keep electricity flowing.");
    if(S.xray)think("It lit up!",`Are only the ${D()} near the battery moving, or all of them?`,[
-    ['nearbat','only near the battery',`Look at the ${D()} up by the bulb, far from the battery. What are they doing?`],
+    ['nearbat','only near the battery',`Look at the ${D()} up by the bulb, far from the battery, and see what they're doing.`],
     ['allmove','all of them, all the way round',`Check the ${D()} on the far side, up by the bulb, to be sure.`],
     ['unsure','not sure yet',`Watch the ${D()} up by the bulb for a bit.`]],'Which dots move?',countLater);
    else say("It lit up! Want to see inside the wire?",[['Look inside with x-ray',xrayOn,1]])}
   else if(willFlow)say("It's back on.");
-  else if(rest.length)say("Still off. There must be another gap. Can you find it?");
+  else if(rest.length)say("Still off. There must be another gap somewhere. Find it and tap it.");
   else if(!S.asked.eraser){S.asked.eraser=1;think("Hmm, still off, and there's no gap.","What's different about this loop?",[
    ['eraser','the eraser is in it',"Try x-ray and look inside the eraser. Then swap in something else."],
    ['gap',"there's a gap I can't see","Look really closely. Then try x-ray and look inside the eraser."],
@@ -269,9 +272,9 @@ function swap(m){
   if(!rest)return say(`Swapped in the ${MATS[m].n}. There's still a gap somewhere, though.`);
   if(m==='wire')return say("Back to plain wire.");
   if(m==='coin'&&!S.asked.coin){S.asked.coin=1;return think("It lit up with the coin in.","What do you think the coin is made of?",[
-   ['metal','metal',"Try the other pieces too. Which ones light the bulb, and which don't?"],
-   ['plastic','plastic',"Try the eraser too. Which pieces light the bulb, and which don't?"],
-   ['paper','paper',"Try the other pieces too. Which ones light the bulb, and which don't?"],
+   ['metal','metal',"Try the other pieces too, and see which ones light the bulb."],
+   ['plastic','plastic',"Try the eraser too, and see which pieces light the bulb."],
+   ['paper','paper',"Try the other pieces too, and see which ones light the bulb."],
    ['unsure','not sure yet',"Try the other pieces too, and see which ones light the bulb."]],'What is the coin made of?')}
   if(m==='pencil'&&!S.asked.pencil){S.asked.pencil=1;return think("The bulb looks dimmer.","Why do you think it's dimmer?",[
    ['slow',`the ${D()} get through more slowly`,`Turn on x-ray and watch the ${D()} in the pencil lead. Compare with plain wire.`],

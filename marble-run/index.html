@@ -25,7 +25,7 @@
 <main>
 <div id="volt"><svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Volt"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8683a"/><stop offset="1" stop-color="#c4441a"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#vg)"/><path d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
 <div id="say" aria-live="polite"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><p id="sayt"></p><span id="sayb"></span></div></div>
-<div id="stage" class="glass"><svg id="sv" viewBox="0 -30 640 430" role="img" aria-label="A loop of marble track with a lift, a crank and a bumpy patch"></svg><span class="hint">Tap Crank to turn the handle. Tap again to stop.</span><div id="tools" role="toolbar"><button id="bcrank"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M10 14l7-7"/><circle cx="18" cy="6" r="2"/></svg><span>Crank</span></button><button id="bfeel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"/></svg>Feel bumps</button><button id="blens" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1"/></svg>Energy lens</button></div></div>
+<div id="stage" class="glass"><svg id="sv" viewBox="0 -30 640 430" role="img" aria-label="A loop of marble track with a lift, a crank and a bumpy patch"></svg><div id="tools" role="toolbar"><button id="bcrank"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M10 14l7-7"/><circle cx="18" cy="6" r="2"/></svg><span>Crank</span></button><button id="bfeel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 15.5L4 12.5a1.4 1.4 0 0 1 2.4-1.3L8 13"/></svg>Feel bumps</button><button id="blens" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 9.5h1M11 8.5v5M12.5 11.5h1"/></svg>Energy lens</button></div></div>
 <aside>
 <div class="box glass" id="lens" hidden><h2>Energy lens</h2>
 <div class="row"><b>you cranked in</b><span class="blk" id="lc"></span></div>
@@ -73,10 +73,13 @@ function pt(s){s=mod(s);for(const[a,b,s0,l] of SEG)if(s<=s0+l){const u=(s-s0)/l;
 function off(s,d){const[x,y]=pt(s),[x2,y2]=pt(s+1);let nx=-(y2-y),ny=x2-x;const m=Math.hypot(nx,ny)||1;nx/=m;ny/=m;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}if(mod(s)<LIFT){nx=1;ny=0}return[x+nx*d,y+ny*d]}
 let S,M=[],mG,crankG,chain,heatG,tag,tagT,lastT=performance.now(),lastDraw=0,stillT=0;
 keep(()=>S,['asked','counted','lensUnlocked','lensDone','finished']);
+window.toolHints=[[/stop cranking|stopping the crank|\bcrank\b(?!ing)/i,'bcrank'],[/feel/i,'bfeel'],[/energy lens|warmth row/i,'blens']];
+window.nextTool=()=>S.cranking?(S.warmth&&!S.asked.felt?'bfeel':S.lensUnlocked&&!S.lens?'blens':null):!S.stopped?null:S.lensUnlocked&&!S.lens?'blens':'bcrank';
+tapTo('bcrank',62,344,118,54);tapTo('bfeel',268,304,194,82);
 function reset(){S={cranking:false,crankIn:0,warmth:0,lens:false,asked:{},counted:false,lensUnlocked:false,lensDone:false,finished:false,stopped:true};restore(S);
  M=[];for(let i=0;i<N;i++)M.push({s:mod(-i*GAP-1),carry:false});
  build();setLens();$('bcrank').classList.remove('on');$('blens').disabled=!S.lensUnlocked;$('lens').hidden=true;$('blens').classList.remove('on');
- say("Here's a marble run. All the marbles are waiting at the bottom. Tap Crank to turn the handle.")}
+ say("Here's a marble run. All the marbles are waiting at the bottom. Tap the crank to turn the handle.")}
 function build(){sv.innerHTML='';sketchDefs();
  el('rect',{x:-20,y:-40,width:680,height:460,fill:'var(--paper)'});el('rect',{x:-20,y:-40,width:680,height:460,fill:'url(#ruled)'});el('line',{x1:34,y1:-40,x2:34,y2:420,stroke:'var(--margin)','stroke-width':1.2});
  const d='M'+PTS.map(p=>p.join(' ')).join(' L')+'Z';const tg=el('g',{filter:'url(#wob)'});
@@ -156,8 +159,8 @@ function feel(){if(busy)return nudge();
  if(!w)return say("Still cool. Crank for a while first.");
  if(!S.asked.felt){S.asked.felt=1;queueAside('coaster','Real world',"Roller coasters do this! A chain lift hauls the cars up the first hill. After that they just roll, and at the end the brakes turn what's left into warmth.");
   return think("The bumps are getting warm!","Where's that warmth coming from?",[
-   ['rub','marbles rubbing on the bumps',"Try this: stop cranking, wait, then feel again. Does it keep getting warmer?"],
-   ['crank','your cranking',"Hmm! Stop cranking, wait, then feel again. Does it keep getting warmer?"],
+   ['rub','marbles rubbing on the bumps',"Try this: stop cranking, wait, then feel again to see if it keeps getting warmer."],
+   ['crank','your cranking',"Hmm! Stop cranking, wait, then feel again to see if it keeps getting warmer."],
    ['air','the air',"Try stopping the crank, wait, then feel again."],
    ['unsure','not sure yet',"Try stopping the crank, wait, then feel again."]],'Where does the warmth at the bumps come from?',()=>{if(!S.lensUnlocked){unlockLens();say("Want to see the go-power? Here's the energy lens from the ramp.",lensBtn())}})}
  say(S.cranking?`${S.tagT.textContent[0].toUpperCase()+S.tagT.textContent.slice(1)}. Still cranking, still warming.`:`${S.tagT.textContent[0].toUpperCase()+S.tagT.textContent.slice(1)}. Not getting any warmer now you've stopped.`)}

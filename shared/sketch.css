@@ -192,3 +192,7 @@ body.asking #say p{font-size:clamp(18px,1.65vw,21px)}
 
 /* electrons marked as having moved (all electrons are really identical) */
 :root{--moved:light-dark(#8e4fd8,#b996f2)}
+
+/* the one suggested next tool; other highlights step back while it shows */
+#tools button.next{background:var(--accsoft);color:var(--acc);box-shadow:inset 0 0 0 2.5px var(--acc)}
+#tools:has(button.next) button.go:not(.next){background:none;color:inherit}

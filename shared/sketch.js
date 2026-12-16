@@ -9,7 +9,11 @@ const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
 function txt(x,y,t,a,p){const e=el('text',Object.assign({x,y,'font-family':'Inter','font-size':14,fill:'var(--soft)','text-anchor':'middle'},a||{}),p);e.textContent=t;return e}
 let busy=false,nlog=0,T0;
-let sayTok=0,sayTO;function say(t,btns){clearTimeout(T0);const P=$('sayt'),B=$('say');if(P.textContent!==t){P.textContent=t;const k=++sayTok;clearTimeout(sayTO);B.classList.add('typing');B.classList.remove('in');sayTO=setTimeout(()=>{if(k!==sayTok)return;B.classList.remove('typing');void B.offsetWidth;B.classList.add('in')},420)}const b=$('sayb');b.innerHTML='';for(const[l,f,go] of (btns||[])){const e=document.createElement('button');e.textContent=l;if(go)e.className='go';e.onclick=f;b.appendChild(e)}}
+let sayTok=0,sayTO;function say(t,btns){clearTimeout(T0);const P=$('sayt'),B=$('say');if(P.textContent!==t){P.textContent=t;const k=++sayTok;clearTimeout(sayTO);B.classList.add('typing');B.classList.remove('in');sayTO=setTimeout(()=>{if(k!==sayTok)return;B.classList.remove('typing');void B.offsetWidth;B.classList.add('in')},420)}const b=$('sayb');b.innerHTML='';for(const[l,f,go] of (btns||[])){const e=document.createElement('button');e.textContent=l;if(go)e.className='go';e.onclick=f;b.appendChild(e)}
+ // one obvious next step: a line with no buttons points at the tool it names, or the step's own pick
+ if(!busy&&!(btns&&btns.length)){const nx=window.nextTool&&window.nextTool(),nb=toolFor(t)||toolById(nx);suggest(nb);if(!nb&&nx&&nx[0]==='@'){NEXTID=nx;hintTaps()}
+  if(nb){const e=document.createElement('button');e.className='go';e.textContent='Next: '+nb.textContent.trim();e.onclick=()=>nb.click();b.appendChild(e)}}
+ else suggest(null)}
 function later(ms,f){clearTimeout(T0);T0=setTimeout(f,ms)}
 // ask: Volt asks, and the picture cards sit right under the question, in the same bubble.
 // The stage stays fully visible, because that's what he looks at to answer. Only the toolbar steps aside.
@@ -95,3 +99,28 @@ addEventListener('pagehide',labSave);document.addEventListener('visibilitychange
  for(const g of labSaved.guesses||[])guesses.push(g);showCount();
  for(const r of labSaved.asides||[]){const c=addAside(r.id,r.label,r.t);if(c&&r.read){c.classList.remove('new');ASREC[ASREC.length-1].read=true}}
 }catch(e){}restoring=false})();
+
+// ---- the suggested next tool ----
+// A step can set window.toolHints = [[/words/i,'toolId'], ...] and window.nextTool = () => 'toolId' or null.
+function toolById(id){const b=id&&$(id);return b&&!b.hidden&&!b.disabled&&!b.classList.contains('on')?b:null}
+function toolFor(t){let best=null,at=1e9;
+ for(const[re,id] of (window.toolHints||[])){const m=t.search(re),b=toolById(id);if(m>=0&&m<at&&b){best=b;at=m}}
+ if(best)return best;const lt=t.toLowerCase();
+ for(const b of document.querySelectorAll('#tools button')){const l=b.textContent.trim().toLowerCase();if(l&&lt.includes(l)&&toolById(b.id))return b}return null}
+function suggest(b){document.querySelectorAll('#tools button.next').forEach(x=>x.classList.remove('next'));if(b)b.classList.add('next');NEXTID=b?b.id:null;hintTaps()}
+document.addEventListener('click',e=>{if(e.target.closest('#tools button'))suggest(null)},true);
+
+// ---- the scene is the controls ----
+// tapTo('toolId',x,y,w,h) makes that patch of the drawing work like the tool's button.
+// The patch of the suggested next tool gets a quiet dashed outline.
+const TAPS=[];let tapL=null,NEXTID=null;
+function tapTo(id,x,y,w,h,when){TAPS.push({id,x,y,w,h,when});drawTaps()}
+function drawTaps(){if(!TAPS.length)return;if(!tapL){tapL=document.createElementNS('http://www.w3.org/2000/svg','g');tapL.setAttribute('class','taps')}
+  for(const t of TAPS){if(t.hint)continue;t.hint=el('rect',{x:t.x,y:t.y,width:t.w,height:t.h,rx:16,fill:'none',stroke:'var(--acc)','stroke-width':2.5,'stroke-dasharray':'8 6',opacity:0,'pointer-events':'none'},tapL);
+   if(t.id[0]==='@')continue;
+   t.hit=el('rect',{x:t.x,y:t.y,width:t.w,height:t.h,fill:'transparent',style:'cursor:pointer'},tapL);
+   t.hit.addEventListener('click',e=>{e.stopPropagation();const b=$(t.id);if(b&&!b.hidden&&!b.disabled)b.click()})}
+ if(sv.lastElementChild!==tapL)sv.appendChild(tapL);hintTaps()}
+function hintTaps(){for(const t of TAPS){if(t.id[0]==='@'){if(t.hint)t.hint.setAttribute('opacity',NEXTID===t.id?.85:0);continue}if(!t.hit)continue;const b=$(t.id),ok=b&&!b.hidden&&!b.disabled&&(!t.when||(()=>{try{return t.when()}catch(e){return false}})());
+ t.hit.setAttribute('pointer-events',ok?'all':'none');t.hint.setAttribute('opacity',ok&&NEXTID===t.id?.85:0)}}
+new MutationObserver(()=>{if(tapL&&sv.lastElementChild!==tapL)drawTaps()}).observe(sv,{childList:true});

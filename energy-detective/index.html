@@ -109,6 +109,8 @@ function pos(s){const p=at(s);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}return
 function drawBall(){if(S.s==null){ballG.setAttribute('opacity',0);return}const q=pos(S.s);ballG.setAttribute('transform',`translate(${q.x} ${q.y})`);ballG.setAttribute('opacity',1);ballSpin.setAttribute('transform',`rotate(${(S.s/BALL*180/Math.PI)%360})`);S.bx=q.x;S.by=q.y}
 const lowY=Math.max(...PT.map(p=>p[1]));const hgt=s=>lowY-at(s).y;
 keep(()=>S,['lensUnlocked','guessedTrack','askedWhere','seenGalileo','countAsked','askedWarm','askedSound','askedSlip']);
+window.toolHints=[[/let go/i,'bgo'],[/feel/i,'bfeel'],[/listen/i,'blisten'],[/energy lens|row by row/i,'blens'],[/bumpy/i,'t2'],[/slippery/i,'t3']];
+window.nextTool=()=>S.run||S.s==null?null:!S.stopped?'bgo':!S.felt?'bfeel':!S.heard?'blisten':S.lensUnlocked&&!S.lensOn?'blens':({smooth:'t2',bumpy:'t3',slippery:'t1'})[S.track];
 function reset(keepTrack){
  cancelAnimationFrame(raf);const fresh=!S;document.body.classList.remove('acting');
  S={track:keepTrack||'smooth',s:null,v:0,run:false,E0:0,peaks:0,stopped:false,lensOn:S&&S.lensOn,lensUnlocked:S&&S.lensUnlocked,guessedTrack:(S&&S.guessedTrack)||{},askedWhere:S&&S.askedWhere,seenGalileo:S&&S.seenGalileo,countAsked:S&&S.countAsked,askedWarm:S&&S.askedWarm,askedSound:S&&S.askedSound,askedSlip:S&&S.askedSlip,felt:false,heard:false};if(fresh)restore(S);
@@ -181,7 +183,7 @@ function stopped(){
   ask("It stopped! Look at roll 1 and the dashed line. How high did the ball get?",[['lower','not as high as it started'],['same','just as high'],['higher','higher than it started'],['unsure','not sure']],'Roll 1 compared with the start',()=>{
    say("Have a close look: roll 1 sits a little under the dashed line, and every roll after it came back a bit lower still.");
    setTimeout(()=>{if(busy)return;ask("Each roll was a bit lower, and now it's stopped. So where did all that go-power go?",[['vanish','it just disappeared'],['track','into the track'],['air','into the air'],['unsure','not sure']],'Where did the go-power go?',()=>{
-    say("Ooh, interesting idea! How could you check it? Be a detective: feel the track, or listen closely.");
+    say("Ooh, interesting idea! Be a detective and check it: feel the track, or listen closely.");
     if(!S.seenGalileo){S.seenGalileo=true;queueAside('past','Back in time · the 1600s',"Galileo rolled balls down ramps just like this one. He noticed they never quite came back up as high as they started, and he wondered what a perfectly smooth ramp would do.")}
     queueAside('now','Real world',"Ever noticed the first hill of a roller coaster is always the tallest one? There's a reason, and you're getting close to it.");
    })},3400);
@@ -193,18 +195,18 @@ function stopped(){
    ['air','less air in the way',"Could be part of it! Feel the track too, and see how warm it got."],
    ['unsure','not sure yet',"That's fine. Feel the track and compare it with the smooth one."]],'Why the slippery track kept going');
  }
- else say("Stopped. Want to feel the track or listen? Or try a different track?");
+ else say("Stopped. Now feel the track, or listen.");
 }
 function feel(){if(!S.stopped)return;S.felt=true;
  S.heatTxt.textContent=S.track==='slippery'?'barely warmer':S.track==='bumpy'?'a bit warmer':'a tiny bit warmer';S.heatTag.setAttribute('opacity',1);
  tween(500,t=>S.heatLines.setAttribute('opacity',t),()=>{});
  if(!S.askedWarm){S.askedWarm=true;
   think("Feel that? The track is a tiny bit warmer than before.","Where could that warmth come from?",[
-   ['track','the ball rubbing on the track',"Ooh, rubbing! Try it: rub your hands together fast. What do you feel?"],
+   ['track','the ball rubbing on the track',"Ooh, rubbing! Try it: rub your hands together fast, and notice what you feel."],
    ['air','the air around it',"Could be! Keep that idea in your notebook, and try Listen next."],
    ['vanish','out of nowhere',"Hmm, can warmth pop up out of nowhere? Rub your hands together fast and see if that gives you a clue."],
    ['unsure','not sure yet',"That's fine. Try rubbing your hands together fast and see what you feel."]],'Where did the warmth come from?',unlock);
- } else {say("Warmer again. Want to listen too?");unlock()}}
+ } else {say("Warmer again. Listen too.");unlock()}}
 function listen(){if(!S.stopped)return;S.heard=true;
  sfx(320,330,'rumble rumble…',-3,24);
  if(!S.askedSound){S.askedSound=true;
@@ -212,7 +214,7 @@ function listen(){if(!S.stopped)return;S.heard=true;
    ['shake','the ball shaking the track',"Here's a test: hum, and put your fingers on your throat. Feel the buzz? Sounds come from things shaking."],
    ['ball','the ball itself',"Try this: hum with your fingers on your throat. Feel the buzz? Sounds come from things shaking."],
    ['air','the air',"Air carries sound to your ears! Hum with your fingers on your throat. Feel the buzz? That's where it starts."],
-   ['unsure','not sure yet',"Try this: hum with your fingers on your throat. Feel the buzz?"]],'Where did the sound come from?',unlock);
+   ['unsure','not sure yet',"Try this: hum with your fingers on your throat. Feel the buzz? Sounds come from things shaking."]],'Where did the sound come from?',unlock);
  } else {say("Rumble rumble. Same sound again. Hmm.");unlock()}}
 function unlock(){if(S.lensUnlocked)return;S.lensUnlocked=true;
  const go=()=>{if(busy||document.body.classList.contains('acting'))return setTimeout(go,500);
@@ -222,7 +224,7 @@ function toggleLens(on){S.lensOn=on===undefined?!S.lensOn:on;$('lens').hidden=!S
  if(S.lensOn&&!S.countAsked){S.countAsked=true;say("Count all the blocks at the start. Then count all the blocks right now.",[['I counted!',counted,1]])}}
 function counted(){
  think("Nice counting.","What did you notice?",[
-  ['sameN','same number of blocks',"Hmm! Try a bumpy or super-slippery track and count again. Does it happen every time?"],
+  ['sameN','same number of blocks',"Hmm! Try a bumpy or super-slippery track and count again, to see if it happens every time."],
   ['fewer','fewer blocks now',"Count once more, and don't forget the warmth and sound rows. Then try another track."],
   ['more','more blocks now',"Count once more, row by row. Then try another track and count again."],
   ['unsure','not sure yet',"Take your time. Count the start, then right now, row by row. Then try another track."]],'Counting energy blocks',()=>{
