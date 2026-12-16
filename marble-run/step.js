@@ -100,6 +100,26 @@
     stillFor = 0;
   keep(() => state, ["asked", "counted", "lensUnlocked", "lensDone", "finished"]);
 
+  // ---- One obvious next step ----
+  /** @type {any} */ (window).toolHints = [
+    [/stop cranking|stopping the crank|\bcrank\b(?!ing)/i, "bcrank"],
+    [/feel/i, "bfeel"],
+    [/energy lens|warmth row/i, "blens"],
+  ];
+  /** @type {any} */ (window).nextTool = () => {
+    if (state.cranking) {
+      if (state.warmth && !state.asked.felt) return "bfeel";
+      if (state.lensUnlocked && !state.lens) return "blens";
+      return null; // let him watch
+    }
+    if (!state.stopped) return null; // still rolling to a stop
+    if (state.lensUnlocked && !state.lens) return "blens";
+    return "bcrank";
+  };
+  // The crank and the bumpy patch in the drawing work like their buttons.
+  tapTo("bcrank", 62, 344, 118, 54);
+  tapTo("bfeel", 268, 304, 194, 82);
+
   /** Start (or start over): all marbles waiting at the bottom of the lift. */
   function reset() {
     state = {
@@ -124,7 +144,7 @@
     $("lens").hidden = true;
     $("blens").classList.remove("on");
     say(
-      "Here's a marble run. All the marbles are waiting at the bottom. Tap Crank to turn the handle.",
+      "Here's a marble run. All the marbles are waiting at the bottom. Tap the crank to turn the handle.",
     );
   }
 
@@ -603,12 +623,12 @@
           [
             "rub",
             "marbles rubbing on the bumps",
-            "Try this: stop cranking, wait, then feel again. Does it keep getting warmer?",
+            "Try this: stop cranking, wait, then feel again to see if it keeps getting warmer.",
           ],
           [
             "crank",
             "your cranking",
-            "Hmm! Stop cranking, wait, then feel again. Does it keep getting warmer?",
+            "Hmm! Stop cranking, wait, then feel again to see if it keeps getting warmer.",
           ],
           ["air", "the air", "Try stopping the crank, wait, then feel again."],
           ["unsure", "not sure yet", "Try stopping the crank, wait, then feel again."],

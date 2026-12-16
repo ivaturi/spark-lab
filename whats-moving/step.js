@@ -45,6 +45,26 @@
   let state, countTimer;
   keep(() => state, ["named", "cutDone", "seenX", "flowSeen", "asked"]);
 
+  // ---- One obvious next step ----
+  /** @type {any} */ (window).toolHints = [
+    [/x-ray/i, "bx"],
+    [/cut/i, "bc"],
+    [/flip/i, "bf"],
+    [/swap|eraser|coin|pencil lead|pieces/i, "bm"],
+  ];
+  /** @type {any} */ (window).nextTool = () => {
+    if (state.gaps.length) return null; // Volt asks him to tap the gap
+    if (!state.seenX) return "bx";
+    if (!state.named) return "bn";
+    if (!state.cutDone) return "bc";
+    if (!state.asked.flip) return "bf";
+    if (!state.asked.eraser) return "bm";
+    return null;
+  };
+  // The battery flips, and the swap spot swaps, when tapped in the drawing.
+  tapTo("bf", 244, 288, 142, 100);
+  tapTo("bm", 38, 158, 128, 100);
+
   /** Start (or start over): one gap in the wire, x-ray off. */
   function reset() {
     clearTimeout(countTimer);
@@ -776,7 +796,7 @@
             [
               "dust",
               "dust or dirt",
-              "Hmm! Close the gap and watch what they do. Does dust do that?",
+              "Hmm! Close the gap and watch whether they move the way dust would.",
             ],
             ["unsure", "not sure yet", "That's fine. Close the gap and watch what they do."],
           ],
@@ -813,7 +833,7 @@
               [
                 "nearbat",
                 "only near the battery",
-                `Look at the ${dotsName()} up by the bulb, far from the battery. What are they doing?`,
+                `Look at the ${dotsName()} up by the bulb, far from the battery, and see what they're doing.`,
               ],
               [
                 "allmove",
@@ -828,7 +848,7 @@
         else
           say("It lit up! Want to see inside the wire?", [["Look inside with x-ray", xrayOn, 1]]);
       } else if (willFlow) say("It's back on.");
-      else if (rest.length) say("Still off. There must be another gap. Can you find it?");
+      else if (rest.length) say("Still off. There must be another gap somewhere. Find it and tap it.");
       else if (!state.asked.eraser) {
         state.asked.eraser = 1;
         think(
@@ -1073,17 +1093,17 @@
             [
               "metal",
               "metal",
-              "Try the other pieces too. Which ones light the bulb, and which don't?",
+              "Try the other pieces too, and see which ones light the bulb.",
             ],
             [
               "plastic",
               "plastic",
-              "Try the eraser too. Which pieces light the bulb, and which don't?",
+              "Try the eraser too, and see which pieces light the bulb.",
             ],
             [
               "paper",
               "paper",
-              "Try the other pieces too. Which ones light the bulb, and which don't?",
+              "Try the other pieces too, and see which ones light the bulb.",
             ],
             [
               "unsure",

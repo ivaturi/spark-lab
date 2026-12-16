@@ -358,6 +358,24 @@
     ],
   );
 
+  // ---- One obvious next step ----
+  /** @type {any} */ (window).toolHints = [
+    [/let go/i, "bgo"],
+    [/feel/i, "bfeel"],
+    [/listen/i, "blisten"],
+    [/energy lens|row by row/i, "blens"],
+    [/bumpy/i, "t2"],
+    [/slippery/i, "t3"],
+  ];
+  /** @type {any} */ (window).nextTool = () => {
+    if (state.run || state.s == null) return null; // rolling, or he still has to place the ball
+    if (!state.stopped) return "bgo";
+    if (!state.felt) return "bfeel";
+    if (!state.heard) return "blisten";
+    if (state.lensUnlocked && !state.lensOn) return "blens";
+    return { smooth: "t2", bumpy: "t3", slippery: "t1" }[state.track];
+  };
+
   /**
    * Start (or start over) with no ball placed. Choosing a track also calls this;
    * what he's found out so far is kept.
@@ -710,7 +728,7 @@
               "Where did the go-power go?",
               () => {
                 say(
-                  "Ooh, interesting idea! How could you check it? Be a detective: feel the track, or listen closely.",
+                  "Ooh, interesting idea! Be a detective and check it: feel the track, or listen closely.",
                 );
                 if (!state.seenGalileo) {
                   state.seenGalileo = true;
@@ -759,7 +777,7 @@
         ],
         "Why the slippery track kept going",
       );
-    } else say("Stopped. Want to feel the track or listen? Or try a different track?");
+    } else say("Stopped. Now feel the track, or listen.");
   }
 
   /** Feel the track: a little warmer, more on bumpy, barely on slippery. */
@@ -787,7 +805,7 @@
           [
             "track",
             "the ball rubbing on the track",
-            "Ooh, rubbing! Try it: rub your hands together fast. What do you feel?",
+            "Ooh, rubbing! Try it: rub your hands together fast, and notice what you feel.",
           ],
           [
             "air",
@@ -809,7 +827,7 @@
         unlock,
       );
     } else {
-      say("Warmer again. Want to listen too?");
+      say("Warmer again. Listen too.");
       unlock();
     }
   }
@@ -843,7 +861,7 @@
           [
             "unsure",
             "not sure yet",
-            "Try this: hum with your fingers on your throat. Feel the buzz?",
+            "Try this: hum with your fingers on your throat. Feel the buzz? Sounds come from things shaking.",
           ],
         ],
         "Where did the sound come from?",
@@ -894,7 +912,7 @@
         [
           "sameN",
           "same number of blocks",
-          "Hmm! Try a bumpy or super-slippery track and count again. Does it happen every time?",
+          "Hmm! Try a bumpy or super-slippery track and count again, to see if it happens every time.",
         ],
         [
           "fewer",
