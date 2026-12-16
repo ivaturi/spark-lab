@@ -3,10 +3,11 @@
 Newest first. Each release says what's new for him, what we're testing, and what's not there yet.
 A release is `dev` merged into `main`; see "Preview and releases" in the README.
 
-## v0.2 · Sketchbook look, and his guesses remembered · 2026-12-16
+## v0.2 · Sketchbook look, remembered guesses, and the marble run · 2026-12-16
 
 **What's new for him**
-- All four steps now share the manga sketchbook look: ink drawings on notebook paper, dot shading, hand-lettered sound effects (PLOP, WHOOSH, SNIP!, CLICK) and cartoon-style motion.
+- A new step 4, the marble run. He turns a crank to lift marbles, they roll round over a bumpy patch that warms up, and he finds out what gets used up (his cranking, never the marbles). It's the bridge from the rolling ball to the battery and bulb, so Where does the glow come from? is now step 5 and asks which part of the circuit is like the crank.
+- All steps now share the manga sketchbook look: ink drawings on notebook paper, dot shading, hand-lettered sound effects (PLOP, WHOOSH, SNIP!, CLICK) and cartoon-style motion.
 - Every question Volt asks now has picture cards to tap. His pick goes in My guesses, is never marked right or wrong, and Volt answers by pointing him to a test.
 - The question and its cards sit together in Volt's bubble. The scene stays fully visible, so what he needs to look at is always in view.
 - Only one thing asks for his attention at a time. "More to discover" items he has already read go grey; new ones keep their colour and dot.
@@ -15,6 +16,7 @@ A release is `dev` merged into `main`; see "Preview and releases" in the README.
 - His guesses, what he has discovered, and the questions he has already met are remembered when he closes a step and comes back. Start over clears just that step. The preview keeps its own separate copy.
 
 **What we're testing**
+- Does the marble run carry him from the ramp to the circuit? Listen for whether he links the battery to the crank and the hot bulb to the warm bumps.
 - Playtest 1, now on one consistent version: does the sketchbook look keep him playing longer, and do the idea cards help him think out loud instead of guessing at random?
 
 **Known gaps**

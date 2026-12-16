@@ -65,7 +65,8 @@ footer{margin-top:28px;font-size:13px;color:var(--faint);text-align:center}
 <li><a class="step" href="energy-detective/" data-step="energy-detective"><span class="num">1</span><span class="tx"><b>Energy detective</b><span>Roll a ball. Where does it all go?</span></span><span class="done">✓ Tried it</span><span class="go">Start</span></a></li>
 <li><a class="step" href="rub-zap-zoom/" data-step="rub-zap-zoom"><span class="num">2</span><span class="tx"><b>Rub, zap, zoom</b><span>Rub a balloon and see what happens.</span></span><span class="done">✓ Tried it</span><span class="go">Next</span></a></li>
 <li><a class="step" href="whats-moving/" data-step="whats-moving"><span class="num">3</span><span class="tx"><b>What's moving?</b><span>Something happens inside a wire. What?</span></span><span class="done">✓ Tried it</span><span class="go">Next</span></a></li>
-<li><a class="step" href="glow/" data-step="glow"><span class="num">4</span><span class="tx"><b>Where does the glow come from?</b><span>Light a bulb and follow the clues.</span></span><span class="done">✓ Tried it</span><span class="go">Next</span></a></li>
+<li><a class="step" href="marble-run/" data-step="marble-run"><span class="num">4</span><span class="tx"><b>The marble run</b><span>Turn a crank. What gets used up?</span></span><span class="done">✓ Tried it</span><span class="go">Next</span></a></li>
+<li><a class="step" href="glow/" data-step="glow"><span class="num">5</span><span class="tx"><b>Where does the glow come from?</b><span>Light a bulb and follow the clues.</span></span><span class="done">✓ Tried it</span><span class="go">Next</span></a></li>
 </ol>
 <footer>Your progress stays on this device.</footer>
 </div>
@@ -76,7 +77,7 @@ footer{margin-top:28px;font-size:13px;color:var(--faint);text-align:center}
   links.forEach(function(a){if(v[a.dataset.step]){a.classList.add('seen');n++}else if(!next)next=a});
   if(next)next.classList.add('next');
   var say=document.getElementById('say');
-  if(n===links.length)say.textContent="You've tried all four! Go back to any of them. Things often look different the second time.";
+  if(n===links.length)say.textContent="You've tried them all! Go back to any of them. Things often look different the second time.";
   else if(n>0)say.textContent="Welcome back. Pick up where you left off, or go back to any step you like.";
 })();
 </script>
