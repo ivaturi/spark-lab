@@ -79,11 +79,12 @@ Object.assign(ICON,{
  gap:'<path d="M6 22h18M40 22h18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="22" r="11" fill="none" stroke="#e2602a" stroke-width="2" stroke-dasharray="3 3"/>'
 });
 let S,countT;
+keep(()=>S,['named','cutDone','seenX','flowSeen','asked']);
 function reset(){
  clearTimeout(countT);
- S={named:false,gaps:[860],dir:-1,mat:'wire',xray:false,off:0,count:0,cutDone:false,seenX:false,flowSeen:false,flipSeen:false,asked:{}};
+ S={named:false,gaps:[860],dir:-1,mat:'wire',xray:false,off:0,count:0,cutDone:false,seenX:false,flowSeen:false,flipSeen:false,asked:{}};restore(S);
  busy=false;document.body.classList.remove('asking');$('model').hidden=true;$('ask').hidden=true;
- $('bx').classList.remove('on');$('bn').hidden=true;
+ $('bx').classList.remove('on');$('bn').hidden=!S.seenX||S.named;
  say("Here's a battery, a bulb and some wire, with a gap in it. Tap the gap to close it.");
  build();
 }

@@ -61,7 +61,8 @@ const X0=70,X1=570,Y0=80,Y1=320,P=1480,SP=14,BAT=[1170,1290],SW=860,BULBS=490,TO
 const mod=s=>((s%P)+P)%P;
 function pt(s){s=mod(s);if(s<240)return[X0,Y1-s];if(s<740)return[X0+(s-240),Y0];if(s<980)return[X1,Y0+(s-740)];return[X1-(s-980),Y1]}
 let S,dots=[],packG,bulbC,halo,rays,swL,battCells=[],ecount,lensT;
-function reset(){clearTimeout(lensT);S={on:false,bat:TOTAL,light:0,warm:0,moving:[],xray:false,off:0,guessed:{},seen:{},asked:{},spawnT:0,sent:0,lensAsked:false};build();update();
+keep(()=>S,['guessed','seen','asked','lensAsked']);
+function reset(){clearTimeout(lensT);S={on:false,bat:TOTAL,light:0,warm:0,moving:[],xray:false,off:0,guessed:{},seen:{},asked:{},spawnT:0,sent:0,lensAsked:false};restore(S);build();update();
  say("A battery, a bulb and a switch. The bulb needs energy to glow. Tap the switch and let's find out where it comes from.")}
 function build(){sv.innerHTML='';sketchDefs();
  sv.querySelector('defs').insertAdjacentHTML('beforeend',`<pattern id="ytone" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.5" fill="${GOLD}"/></pattern><clipPath id="haloClip"><circle cx="320" cy="24" r="96"/></clipPath>`);
