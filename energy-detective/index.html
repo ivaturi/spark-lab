@@ -47,7 +47,7 @@ const TOT=L[N];
 function at(s){s=Math.max(0,Math.min(TOT,s));let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(L[m]<s)lo=m;else hi=m}
  const f=(s-L[lo])/((L[hi]-L[lo])||1),x=PT[lo][0]+(PT[hi][0]-PT[lo][0])*f,y=PT[lo][1]+(PT[hi][1]-PT[lo][1])*f;
  const dx=(PT[hi][0]-PT[lo][0])/((L[hi]-L[lo])||1),dy=(PT[hi][1]-PT[lo][1])/((L[hi]-L[lo])||1);return{x,y,dx,dy}}
-const G=700,MU={smooth:.035,bumpy:.11,slippery:.004},NAME={smooth:'smooth',bumpy:'bumpy',slippery:'super-slippery'};
+const G=700,MU={smooth:.06,bumpy:.11,slippery:.02},NAME={smooth:'smooth',bumpy:'bumpy',slippery:'super-slippery'};
 const COL={up:'#6f8fa8',moving:'#e8b84a',warm:'#ef5b3a',sound:'#b9b6ae'};
 const BALL=14;
 Object.assign(ICON,{
@@ -140,6 +140,8 @@ function go(){S.run=true;$('bgo').disabled=true;$('bfeel').disabled=true;$('blis
  say("Here it goes… watch where it turns around.");sfx(S.bx+(S.bx>320?-40:40),S.by-34,'WHOOSH',S.bx>320?8:-8,28);
  S.t0=performance.now();last=performance.now();lastDraw=0;raf=requestAnimationFrame(step)}
 function step(now){
+ // once the rolls he compares are done, skip the long wobble: the ball settles at the bottom
+ if(S.peaks>=SETTLE[S.track]&&!S.settling)return settle();
  let dt=Math.min(.033,(now-last)/1000);last=now;const n=8;dt/=n;
  for(let i=0;i<n;i++){
   const p=at(S.s),dhds=-p.dy,cos=Math.abs(p.dx);
@@ -157,6 +159,12 @@ function step(now){
  if(still||performance.now()-S.t0>40000){S.run=false;S.v=0;drawBall();lens();document.body.classList.remove('acting');stopped();return}
  raf=requestAnimationFrame(step);
 }
+const SETTLE={smooth:4,bumpy:4,slippery:8};
+const sLow=L[PT.findIndex(p=>p[1]===lowY)];
+function settle(){S.settling=true;const s0=S.s,t0=performance.now(),D=900;
+ (function k(now){const u=Math.min(1,(now-t0)/D),e=1-Math.pow(1-u,3);S.s=s0+(sLow-s0)*e;S.v=0;
+  if(now-lastDraw>=FRAME||u>=1){lastDraw=now;drawBall();lens()}
+  if(u<1)raf=requestAnimationFrame(k);else{S.run=false;S.settling=false;document.body.classList.remove('acting');stopped()}})(t0)}
 // speed lines trailing the ball
 function trail(){const p=at(S.s),dir=Math.sign(S.v),g=el('g',{},fxG);let nx=p.dy,ny=-p.dx;if(ny>0){nx=-nx;ny=-ny}
  for(const o of [-9,0,9]){const x=S.bx+nx*o-p.dx*dir*(BALL+6),y=S.by+ny*o-p.dy*dir*(BALL+6),l=18+Math.abs(o)*-1+12;el('line',{x1:x,y1:y,x2:x-p.dx*dir*l,y2:y-p.dy*dir*l,stroke:INK,'stroke-width':1.8,'stroke-linecap':'round'},g)}

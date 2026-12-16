@@ -10,6 +10,8 @@ A release is `dev` merged into `main`; see "Preview and releases" in the README.
 - Every question Volt asks now has picture cards to tap. His pick goes in My guesses, is never marked right or wrong, and Volt answers by pointing him to a test.
 - The question and its cards sit together in Volt's bubble. The scene stays fully visible, so what he needs to look at is always in view.
 - Only one thing asks for his attention at a time. "More to discover" items he has already read go grey; new ones keep their colour and dot.
+- Nothing on screen jumps. Volt's bubble keeps one size whether it holds a line, a button or picture cards, and the lab never moves or resizes between stages.
+- In Energy detective the ball no longer wobbles for ages: once the rolls he compares are done, it settles at the bottom. A smooth track now stops in about 9 seconds instead of over 30.
 - His guesses, what he has discovered, and the questions he has already met are remembered when he closes a step and comes back. Start over clears just that step. The preview keeps its own separate copy.
 
 **What we're testing**

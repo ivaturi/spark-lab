@@ -124,11 +124,8 @@ button.quiet:hover{background:var(--fill);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 header>div{flex:1}
 header .quiet{margin-left:0}
-main{grid-template-columns:minmax(0,1fr) 0;column-gap:0}
-main:has(#lens:not([hidden])),main:has(#disc:not([hidden])){grid-template-columns:minmax(0,1fr) 320px;column-gap:16px}
 .disc .badge{font-size:0;padding:0}
 #tools button{white-space:nowrap}
-@media (orientation:portrait),(max-width:900px){main,main:has(#lens:not([hidden])),main:has(#disc:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}}
 #tools button.go{background:var(--accsoft);color:var(--acc);box-shadow:none}
 #stage svg{border-radius:14px}
 #say{background:var(--card2);box-shadow:0 0 0 2.5px var(--inkline),0 6px 0 -1px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.4));border-radius:26px 26px 26px 8px}
@@ -167,9 +164,28 @@ body.asking #say{box-shadow:0 0 0 3px var(--acc),0 6px 0 -1px light-dark(rgba(0,
 body.asking #stage,body.asking #volt{opacity:1}
 body.asking aside{opacity:1}
 body.asking #disc{opacity:.35}
-body.asking #stage{padding-bottom:12px}
 /* read asides go quiet: only unread ones keep their colour and dot */
 .disc:not(.new) .ic{background:var(--fill)!important;color:var(--faint)}
 .disc:not(.new) .tx b{font-weight:500;color:var(--soft)}
 .disc:not(.new) .tx span{color:var(--faint)}
 .disc:not(.new) .chev{opacity:.5}
+/* No jumps: every region keeps its size at every stage.
+   Volt's bubble is a fixed-height box; the side column is always there; the
+   question cards appear inside the bubble, so the lab never moves or resizes. */
+:root{--volth:216px}
+main{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:var(--volth) minmax(0,1fr)}
+#volt{height:var(--volth);min-height:0;align-items:stretch}
+#volt>svg{align-self:flex-start}
+#say{height:100%;align-items:flex-start;align-content:flex-start;overflow:hidden;border-radius:26px 26px 26px 8px}
+#say p{flex:1 1 100%}
+#sayb:empty{display:none}
+@media (orientation:portrait),(max-width:900px){
+ :root{--volth:216px}
+ main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:var(--volth) minmax(0,1fr) 168px}
+ #lens,#disc,#chips{overflow:auto;min-height:0;max-height:168px}
+}
+.cards button{min-height:78px;padding:8px 6px}
+#ask h2{margin-bottom:8px}
+body.asking #say p{font-size:clamp(18px,1.65vw,21px)}
+#ask h2{margin:2px 2px 6px}
+@keyframes bub{from{opacity:.35}}
