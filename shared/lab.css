@@ -1,0 +1,4 @@
+/* Shared bits that every step page uses. Keep this small. */
+.lab-home{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-8px;border-radius:999px;color:var(--soft,#6e6e73);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.lab-home:hover,.lab-home:focus-visible{background:var(--fill,rgba(118,118,128,.12));color:var(--ink,#1d1d1f);outline:none}
+.lab-home:active{transform:scale(.94)}

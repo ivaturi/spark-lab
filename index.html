@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark lab</title>
+<meta name="description" content="A hands-on lab for finding out how electricity works, one experiment at a time.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="shared/icon.svg">
+<link rel="apple-touch-icon" href="shared/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spark lab">
+<meta name="theme-color" content="#f5f5f7">
+<style>
+:root{color-scheme:light dark;
+--bg1:light-dark(#f5f5f7,#000);--bg2:light-dark(#e9ebf0,#121214);
+--glass:light-dark(rgba(255,255,255,.78),rgba(44,44,46,.66));
+--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);--faint:light-dark(#86868b,#7c7c80);
+--hair:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+--acc:light-dark(#d4521f,#ff8a5c);--accbg:light-dark(#e2602a,#ff7a45);--accsoft:light-dark(#fdeee6,#3d2418);
+--sh:0 0 0 .5px light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06)),0 2px 6px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.3)),0 18px 48px -12px light-dark(rgba(30,30,60,.16),rgba(0,0,0,.6));
+--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;min-height:100dvh;color:var(--ink);display:flex;flex-direction:column;align-items:center;
+ background:radial-gradient(1200px 700px at 15% -10%,light-dark(#fff3ea,#1d130d),transparent 60%),radial-gradient(1000px 700px at 110% 110%,light-dark(#e8eefb,#0c1220),transparent 60%),linear-gradient(var(--bg1),var(--bg2));
+ font:400 17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.wrap{width:min(720px,100%);padding:clamp(20px,5vh,56px) 20px 40px}
+header{display:flex;align-items:flex-end;gap:14px;margin-bottom:22px}
+header svg{flex:none;filter:drop-shadow(0 6px 14px light-dark(rgba(226,96,42,.35),rgba(0,0,0,.5)));animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+h1{font:700 clamp(30px,5vw,40px)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.03em;margin:0}
+.say{margin:0 0 26px;padding:14px 20px;border-radius:22px 22px 22px 6px;background:var(--glass);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--sh);font-size:clamp(17px,2.2vw,20px);line-height:1.4;max-width:600px}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;position:relative}
+ol:before{content:"";position:absolute;left:39px;top:30px;bottom:30px;width:2px;background:var(--hair)}
+a.step{position:relative;display:flex;align-items:center;gap:16px;padding:14px 18px 14px 14px;min-height:84px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--sh);color:inherit;text-decoration:none;transition:transform .35s var(--spring),box-shadow .2s}
+a.step:active{transform:scale(.97);transition-duration:.08s}
+a.step:hover{box-shadow:var(--sh),0 0 0 2px var(--acc)}
+a.step:focus-visible{outline:3px solid light-dark(rgba(226,96,42,.45),rgba(255,138,92,.5));outline-offset:2px}
+.num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:20px;background:var(--fill);color:var(--soft)}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tx b{font-size:clamp(18px,2.4vw,21px);font-weight:600;letter-spacing:-.02em}
+.tx span{color:var(--soft);font-size:15px}
+.done{display:none;flex:none;font-size:13px;color:var(--soft);align-items:center;gap:6px}
+.step.seen .done{display:flex}
+.step.seen .num{background:light-dark(#e6f2ea,#1f3326);color:light-dark(#2f7d4f,#7fd19f)}
+.go{display:none;flex:none;font-size:15px;font-weight:600;color:#fff;background:var(--accbg);border-radius:999px;padding:10px 18px;box-shadow:0 8px 20px -8px light-dark(rgba(226,96,42,.7),rgba(0,0,0,.6))}
+.step.next .go{display:block}
+.step.next .num{background:var(--accbg);color:#fff}
+.step.next{box-shadow:var(--sh),0 0 0 2px var(--acc)}
+footer{margin-top:28px;font-size:13px;color:var(--faint);text-align:center}
+@media (max-width:520px){.tx span{display:none}.go{padding:8px 14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg width="52" height="52" viewBox="0 0 44 44" role="img" aria-label="Volt"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8683a"/><stop offset="1" stop-color="#c4441a"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#vg)"/><path d="M24.5 9 L14.5 24 H21.5 L18.5 35 L29.5 19 H22.5 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+<h1>Spark lab</h1>
+</header>
+<p class="say" id="say">Hi, I'm Volt. Four little experiments, one after another. No right or wrong answers, just finding things out.</p>
+<ol id="steps">
+<li><a class="step" href="energy-detective/" data-step="energy-detective"><span class="num">1</span><span class="tx"><b>Energy detective</b><span>Roll a ball. Where does it all go?</span></span><span class="done">✓ Tried it</span><span class="go">Start</span></a></li>
+<li><a class="step" href="rub-zap-zoom/" data-step="rub-zap-zoom"><span class="num">2</span><span class="tx"><b>Rub, zap, zoom</b><span>Rub a balloon and see what happens.</span></span><span class="done">✓ Tried it</span><span class="go">Next</span></a></li>
+<li><a class="step" href="whats-moving/" data-step="whats-moving"><span class="num">3</span><span class="tx"><b>What's moving?</b><span>Something happens inside a wire. What?</span></span><span class="done">✓ Tried it</span><span class="go">Next</span></a></li>
+<li><a class="step" href="glow/" data-step="glow"><span class="num">4</span><span class="tx"><b>Where does the glow come from?</b><span>Light a bulb and follow the clues.</span></span><span class="done">✓ Tried it</span><span class="go">Next</span></a></li>
+</ol>
+<footer>Your progress stays on this device.</footer>
+</div>
+<script src="shared/lab.js"></script>
+<script>
+(function(){
+  var d=SparkLab.load(),v=d.visited||{},links=document.querySelectorAll('a.step'),next=null,n=0;
+  links.forEach(function(a){if(v[a.dataset.step]){a.classList.add('seen');n++}else if(!next)next=a});
+  if(next)next.classList.add('next');
+  var say=document.getElementById('say');
+  if(n===links.length)say.textContent="You've tried all four! Go back to any of them. Things often look different the second time.";
+  else if(n>0)say.textContent="Welcome back. Pick up where you left off, or go back to any step you like.";
+})();
+</script>
+</body>
+</html>
