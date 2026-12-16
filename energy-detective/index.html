@@ -95,8 +95,8 @@ function build(){
  el('circle',{r:BALL,fill:'none',stroke:INK,'stroke-width':2.6},b);
  el('path',{d:'M-8 -5 q2 -5 7 -7',fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},b);
  S.heatTag=el('g',{opacity:0});
- el('rect',{x:240,y:236,width:160,height:34,rx:17,fill:'var(--card2)',stroke:INK,'stroke-width':2},S.heatTag);
- S.heatTxt=inkTxt(320,259,'',{'font-size':20},S.heatTag);
+ el('rect',{x:240,y:180,width:160,height:34,rx:17,fill:'var(--card2)',stroke:INK,'stroke-width':2},S.heatTag);
+ S.heatTxt=inkTxt(320,203,'',{'font-size':20},S.heatTag);
  S.heatLines=el('g',{opacity:0,filter:'url(#wob)'});
  for(const x of [236,272,368,404])el('path',{d:`M${x} 352 q6 -8 0 -16 q-6 -8 0 -16 q6 -8 0 -16`,fill:'none',stroke:'var(--bal)','stroke-width':2.4,'stroke-linecap':'round'},S.heatLines);
  S.hint=inkTxt(320,200,'Tap anywhere on the ramp to put the ball there',{'font-size':21,fill:'var(--soft)'});

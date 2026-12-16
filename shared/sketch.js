@@ -15,7 +15,7 @@ function later(ms,f){clearTimeout(T0);T0=setTimeout(f,ms)}
 // The stage stays fully visible, because that's what he looks at to answer. Only the toolbar steps aside.
 function ask(q,opts,action,then,hint){busy=true;document.body.classList.add('asking');say(q);$('askq').textContent=hint||"Make a guess first. Any guess is fine.";
  const c=$('askc');c.innerHTML='';for(const[ic,l] of opts){const e=document.createElement('button');e.innerHTML=`<svg viewBox="0 0 64 44" aria-hidden="true">${ICON[ic]||ICON.unsure}</svg><span></span>`;e.querySelector('span').textContent=l;
-  e.onclick=()=>{if(e.dataset.p)return;e.dataset.p=1;e.classList.add('picked');note(action,l);setTimeout(()=>{$('ask').hidden=true;document.body.classList.remove('asking');busy=false;then(l)},260)};c.appendChild(e)}
+  e.onclick=()=>{if(e.dataset.p)return;e.dataset.p=1;e.classList.add('picked');if(action)note(action,l);setTimeout(()=>{$('ask').hidden=true;document.body.classList.remove('asking');busy=false;then(l)},260)};c.appendChild(e)}
  clearTimeout(askT);askT=setTimeout(()=>{if(document.body.classList.contains('asking'))$('ask').hidden=false},440)}
 let askT;$('say').appendChild($('ask'));
 const guesses=[];function note(a,g){guesses.unshift([a,g]);const c=$('gchip');c.hidden=false;c.querySelector('span').textContent=`My guesses · ${guesses.length}`}
